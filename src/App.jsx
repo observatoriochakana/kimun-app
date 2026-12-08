@@ -1,0 +1,371 @@
+import { useState, useMemo } from 'react';
+import {
+  BookOpen,
+  Mic,
+  BookMarked,
+  Brain,
+  Layers,
+  Languages,
+  FlaskConical,
+  RotateCw,
+  Volume2,
+  Shuffle,
+  ChevronLeft,
+  ChevronRight,
+  CheckCircle2,
+  Sparkles,
+} from 'lucide-react';
+import Conjugacion from './components/Conjugacion';
+import EstudioVoz from './components/EstudioVoz';
+import Diccionario from './components/Diccionario';
+import Quiz from './components/Quiz';
+import LaboratorioMorfologico from './components/LaboratorioMorfologico';
+import { DICCIONARIO_ITEMS } from './utils/diccionarioData';
+
+function TarjetasFlashcards() {
+  const [categoria, setCategoria] = useState('Todas');
+  const [indice, setIndice] = useState(0);
+  const [volteada, setVolteada] = useState(false);
+  const [aprendidas, setAprendidas] = useState([]);
+  const [barajadas, setBarajadas] = useState(null);
+
+  const categorias = useMemo(() => {
+    const unicas = Array.from(new Set(DICCIONARIO_ITEMS.map((i) => i.categoria)));
+    return ['Todas', ...unicas];
+  }, []);
+
+  const listaFiltrada = useMemo(() => {
+    if (barajadas) return barajadas;
+    if (categoria === 'Todas') return DICCIONARIO_ITEMS;
+    return DICCIONARIO_ITEMS.filter((item) => item.categoria === categoria);
+  }, [categoria, barajadas]);
+
+  const tarjetaActual = listaFiltrada[indice] || listaFiltrada[0];
+
+  const cambiarCategoria = (nuevaCat) => {
+    setCategoria(nuevaCat);
+    setBarajadas(null);
+    setIndice(0);
+    setVolteada(false);
+  };
+
+  const mezclarTarjetas = () => {
+    const base =
+      categoria === 'Todas'
+        ? [...DICCIONARIO_ITEMS]
+        : DICCIONARIO_ITEMS.filter((item) => item.categoria === categoria);
+    for (let i = base.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [base[i], base[j]] = [base[j], base[i]];
+    }
+    setBarajadas(base);
+    setIndice(0);
+    setVolteada(false);
+  };
+
+  const siguienteTarjeta = () => {
+    setVolteada(false);
+    setIndice((prev) => (prev + 1) % listaFiltrada.length);
+  };
+
+  const anteriorTarjeta = () => {
+    setVolteada(false);
+    setIndice((prev) => (prev - 1 + listaFiltrada.length) % listaFiltrada.length);
+  };
+
+  const marcarAprendida = () => {
+    if (!tarjetaActual) return;
+    setAprendidas((prev) =>
+      prev.includes(tarjetaActual.id)
+        ? prev.filter((id) => id !== tarjetaActual.id)
+        : [...prev, tarjetaActual.id]
+    );
+  };
+
+  const escucharPronunciacion = (e, texto) => {
+    e.stopPropagation();
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(texto);
+    utterance.lang = 'es-CL';
+    utterance.rate = 0.88;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  if (!tarjetaActual) return null;
+
+  const esAprendida = aprendidas.includes(tarjetaActual.id);
+
+  return (
+    <section className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl space-y-6">
+      {/* Barra superior de controles */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={categoria}
+            onChange={(e) => cambiarCategoria(e.target.value)}
+            className="bg-slate-800 border border-slate-700 text-white rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:border-emerald-500"
+          >
+            {categorias.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat === 'Todas'
+                  ? `Todas las categorías (${DICCIONARIO_ITEMS.length})`
+                  : cat}
+              </option>
+            ))}
+          </select>
+
+          <button
+            onClick={mezclarTarjetas}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white rounded-xl text-sm font-medium transition"
+            title="Mezclar tarjetas aleatoriamente"
+          >
+            <Shuffle className="w-4 h-4" /> Aleatorio
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3 text-xs text-slate-400">
+          <span className="bg-slate-800/90 px-3 py-1.5 rounded-lg border border-slate-700">
+            Tarjeta <strong className="text-white">{indice + 1}</strong> de{' '}
+            <strong className="text-white">{listaFiltrada.length}</strong>
+          </span>
+          <span className="bg-emerald-950/60 text-emerald-300 px-3 py-1.5 rounded-lg border border-emerald-800/50">
+            Aprendidas: <strong>{aprendidas.length}</strong>
+          </span>
+        </div>
+      </div>
+
+      {/* Tarjeta interactiva */}
+      <div
+        onClick={() => setVolteada((v) => !v)}
+        className={`cursor-pointer select-none rounded-2xl border p-6 md:p-10 min-h-[260px] flex flex-col justify-between transition-all duration-300 shadow-lg ${
+          volteada
+            ? 'bg-slate-950/90 border-emerald-500/60'
+            : 'bg-gradient-to-br from-slate-800/90 to-slate-900/90 border-slate-700 hover:border-emerald-500/50'
+        }`}
+      >
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            {tarjetaActual.categoria} · #{tarjetaActual.id}
+          </span>
+          <button
+            onClick={(e) => escucharPronunciacion(e, tarjetaActual.mapudungun)}
+            className="p-2.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white transition"
+            title="Escuchar pronunciación"
+          >
+            <Volume2 className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="my-6 text-center space-y-3">
+          {!volteada ? (
+            <>
+              <p className="text-xs uppercase tracking-widest text-slate-400">
+                Mapudungun (Alfabeto Unificado)
+              </p>
+              <h2 className="text-2xl md:text-4xl font-bold text-white leading-snug">
+                {tarjetaActual.mapudungun}
+              </h2>
+            </>
+          ) : (
+            <>
+              <p className="text-xs uppercase tracking-widest text-emerald-400">
+                Significado en Español
+              </p>
+              <h2 className="text-xl md:text-3xl font-bold text-emerald-300 leading-snug">
+                {tarjetaActual.espanol}
+              </h2>
+              {tarjetaActual.ejemplo && (
+                <div className="mt-4 pt-4 border-t border-slate-800 max-w-xl mx-auto">
+                  <p className="text-xs text-slate-400 mb-1 flex items-center justify-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-400" /> Ejemplo de uso:
+                  </p>
+                  <p className="text-sm md:text-base text-slate-200 italic">
+                    “{tarjetaActual.ejemplo}”
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center justify-center gap-2 text-xs text-slate-400">
+          <RotateCw className="w-3.5 h-3.5" />
+          <span>
+            Haz clic en la tarjeta para ver{' '}
+            {volteada ? 'el mapudungun' : 'su traducción y ejemplo'}
+          </span>
+        </div>
+      </div>
+
+      {/* Controles inferiores de navegación */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button
+          onClick={anteriorTarjeta}
+          className="flex items-center gap-1.5 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-sm font-medium transition"
+        >
+          <ChevronLeft className="w-4 h-4" /> Anterior
+        </button>
+
+        <button
+          onClick={marcarAprendida}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition ${
+            esAprendida
+              ? 'bg-emerald-600/20 border-emerald-500 text-emerald-300'
+              : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
+          }`}
+        >
+          <CheckCircle2 className="w-4 h-4" />
+          {esAprendida ? 'Marcada como aprendida' : 'Marcar como aprendida'}
+        </button>
+
+        <button
+          onClick={siguienteTarjeta}
+          className="flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-medium transition shadow"
+        >
+          Siguiente <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export default function App() {
+  const [pestana, setPestana] = useState('diccionario');
+  const [glosarioPersonal, setGlosarioPersonal] = useState([]);
+
+  return (
+    <div
+      className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 font-sans bg-cover bg-center bg-fixed relative"
+      style={{ backgroundImage: "url('/fondo-mapuche.png')" }}
+    >
+      {/* Velo oscuro para mantener contraste legible */}
+      <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-[1px] pointer-events-none" />
+
+      <div className="relative z-10 max-w-5xl mx-auto space-y-6">
+         {/* Encabezado */}
+        <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="bg-emerald-600 p-2 rounded-xl shadow-lg shadow-emerald-900/30">
+              <BookOpen className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-white">Kimün App</h1>
+              <p className="text-[11px] text-slate-400">
+                Alfabeto Mapuche Unificado · {DICCIONARIO_ITEMS.length} entradas
+              </p>
+            </div>
+          </div>
+
+          {/* Navegación por pestañas */}
+          <nav className="flex items-center bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-slate-800 gap-1 overflow-x-auto">
+            <button
+              onClick={() => setPestana('diccionario')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+                pestana === 'diccionario'
+                  ? 'bg-emerald-600 text-white shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <BookMarked className="w-4 h-4" /> Diccionario
+            </button>
+
+            <button
+              onClick={() => setPestana('flashcards')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+                pestana === 'flashcards'
+                  ? 'bg-emerald-600 text-white shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Layers className="w-4 h-4" /> Flashcards
+            </button>
+
+            <button
+              onClick={() => setPestana('voz')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+                pestana === 'voz'
+                  ? 'bg-emerald-600 text-white shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Mic className="w-4 h-4" /> Estudio de Voz
+            </button>
+
+            <button
+              onClick={() => setPestana('quiz')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+                pestana === 'quiz'
+                  ? 'bg-emerald-600 text-white shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Brain className="w-4 h-4" /> Quiz
+            </button>
+
+            <button
+              onClick={() => setPestana('conjugacion')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+                pestana === 'conjugacion'
+                  ? 'bg-emerald-600 text-white shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Languages className="w-4 h-4" /> Conjugación
+            </button>
+
+            <button
+              onClick={() => setPestana('laboratorio')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+                pestana === 'laboratorio'
+                  ? 'bg-emerald-600 text-white shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <FlaskConical className="w-4 h-4" /> Laboratorio
+            </button>
+          </nav>
+        </header>
+
+        {/* Contenido dinámico */}
+        {pestana === 'diccionario' && <Diccionario />}
+        {pestana === 'flashcards' && <TarjetasFlashcards />}
+        {pestana === 'voz' && <EstudioVoz />}
+        {pestana === 'quiz' && <Quiz />}
+        {pestana === 'conjugacion' && <Conjugacion />}
+        {pestana === 'laboratorio' && (
+          <div className="space-y-6">
+            <LaboratorioMorfologico
+              onGuardarPalabra={(nueva) =>
+                setGlosarioPersonal((prev) => [nueva, ...prev])
+              }
+            />
+
+            {glosarioPersonal.length > 0 && (
+              <section className="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 backdrop-blur-md space-y-3">
+                <h3 className="text-sm font-bold text-emerald-400">
+                  Mi Glosario del Laboratorio ({glosarioPersonal.length})
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {glosarioPersonal.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-xl bg-slate-950/80 border border-slate-800"
+                    >
+                      <div className="font-bold text-emerald-300 text-sm">
+                        {item.palabra}
+                      </div>
+                      <div className="text-xs text-slate-400">
+                        {item.significado}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
