@@ -1,13 +1,35 @@
-import { useState } from 'react';
-import { Search, Volume2, BookMarked, Sparkles } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import {
+  Search,
+  Volume2,
+  BookMarked,
+  Sparkles,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import { DICCIONARIO_ITEMS, CATEGORIAS_DICCIONARIO } from '../utils/diccionarioData';
 
 export default function Diccionario() {
   const [busqueda, setBusqueda] = useState('');
   const [categoriaActiva, setCategoriaActiva] = useState('Todas');
+  const [mostrarCategoriasMovil, setMostrarCategoriasMovil] = useState(false);
+
+  // Ordena alfabéticamente desde la segunda hasta la penúltima, dejando 'Todas' al inicio y 'Frases Útiles' al final
+  const categoriasOrdenadas = useMemo(() => {
+    const intermedias = CATEGORIAS_DICCIONARIO.filter(
+      (cat) => cat !== 'Todas' && cat !== 'Frases Útiles'
+    ).sort((a, b) => a.localeCompare(b, 'es'));
+
+    const lista = ['Todas', ...intermedias];
+    if (CATEGORIAS_DICCIONARIO.includes('Frases Útiles')) {
+      lista.push('Frases Útiles');
+    }
+    return lista;
+  }, []);
 
   const itemsFiltrados = DICCIONARIO_ITEMS.filter((item) => {
-    const coincideCategoria = categoriaActiva === 'Todas' || item.categoria === categoriaActiva;
+    const coincideCategoria =
+      categoriaActiva === 'Todas' || item.categoria === categoriaActiva;
     const texto = busqueda.toLowerCase();
     const coincideTexto =
       item.mapudungun.toLowerCase().includes(texto) ||
@@ -26,14 +48,18 @@ export default function Diccionario() {
   };
 
   return (
-    <section className="bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl space-y-5">
+    <section className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl space-y-5">
       {/* Título */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
         <div className="flex items-center gap-2.5">
           <BookMarked className="w-5 h-5 text-emerald-400" />
-          <h2 className="text-lg font-bold text-white">Diccionario Unificado y Frases Útiles</h2>
+          <h2 className="text-lg font-bold text-white">
+            Diccionario Unificado y Frases Útiles
+          </h2>
         </div>
-        <span className="text-xs text-slate-400">{itemsFiltrados.length} entradas disponibles</span>
+        <span className="text-xs text-slate-400">
+          {itemsFiltrados.length} entradas disponibles
+        </span>
       </div>
 
       {/* Buscador */}
@@ -48,12 +74,38 @@ export default function Diccionario() {
         />
       </div>
 
-      {/* Filtros por categoría */}
-      <div className="flex flex-wrap gap-2">
-        {CATEGORIAS_DICCIONARIO.map((cat) => (
+      {/* Selector contraíble solo visible en teléfono */}
+      <div className="sm:hidden">
+        <button
+          type="button"
+          onClick={() => setMostrarCategoriasMovil((prev) => !prev)}
+          className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-medium text-slate-200"
+        >
+          <span>
+            Categoría:{' '}
+            <strong className="text-emerald-400">{categoriaActiva}</strong>
+          </span>
+          {mostrarCategoriasMovil ? (
+            <ChevronUp className="w-4 h-4 text-slate-400" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-slate-400" />
+          )}
+        </button>
+      </div>
+
+      {/* Botones de categorías: contraíbles en teléfono, siempre visibles en computador */}
+      <div
+        className={`${
+          mostrarCategoriasMovil ? 'flex' : 'hidden'
+        } sm:flex flex-wrap gap-2`}
+      >
+        {categoriasOrdenadas.map((cat) => (
           <button
             key={cat}
-            onClick={() => setCategoriaActiva(cat)}
+            onClick={() => {
+              setCategoriaActiva(cat);
+              setMostrarCategoriasMovil(false);
+            }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
               categoriaActiva === cat
                 ? 'bg-emerald-600 text-white'
@@ -83,7 +135,9 @@ export default function Diccionario() {
                     <span className="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">
                       {item.categoria}
                     </span>
-                    <h3 className="text-lg font-bold text-white">{item.mapudungun}</h3>
+                    <h3 className="text-lg font-bold text-white">
+                      {item.mapudungun}
+                    </h3>
                   </div>
                   <button
                     onClick={() => pronunciar(item.mapudungun)}

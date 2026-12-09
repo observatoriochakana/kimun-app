@@ -258,73 +258,81 @@ export default function App() {
           </div>
 
           {/* Navegación por pestañas */}
-          <nav className="flex items-center bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-slate-800 gap-1 overflow-x-auto">
+          {/* Navegación por pestañas: cuadrícula 3x2 en móvil, fila en escritorio */}
+          <nav className="grid grid-cols-3 sm:flex sm:items-center bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 gap-1">
             <button
               onClick={() => setPestana('diccionario')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
                 pestana === 'diccionario'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <BookMarked className="w-4 h-4" /> Diccionario
+              <BookMarked className="w-4 h-4 shrink-0" />
+              <span className="truncate">Diccionario</span>
             </button>
 
             <button
               onClick={() => setPestana('flashcards')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
                 pestana === 'flashcards'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Layers className="w-4 h-4" /> Flashcards
+              <Layers className="w-4 h-4 shrink-0" />
+              <span className="truncate">Flashcards</span>
             </button>
 
             <button
               onClick={() => setPestana('voz')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
                 pestana === 'voz'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Mic className="w-4 h-4" /> Estudio de Voz
+              <Mic className="w-4 h-4 shrink-0" />
+              <span className="truncate">Voz</span>
             </button>
 
             <button
               onClick={() => setPestana('quiz')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
                 pestana === 'quiz'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Brain className="w-4 h-4" /> Quiz
+              <Brain className="w-4 h-4 shrink-0" />
+              <span className="truncate">Quiz</span>
             </button>
 
             <button
               onClick={() => setPestana('conjugacion')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
                 pestana === 'conjugacion'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Languages className="w-4 h-4" /> Conjugación
+              <Languages className="w-4 h-4 shrink-0" />
+              <span className="truncate">Conjugación</span>
             </button>
 
             <button
               onClick={() => setPestana('laboratorio')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
                 pestana === 'laboratorio'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <FlaskConical className="w-4 h-4" /> Laboratorio
+              <FlaskConical className="w-4 h-4 shrink-0" />
+              <span className="truncate">Laboratorio</span>
             </button>
           </nav>
+
         </header>
 
         {/* Contenido dinámico */}
