@@ -11,9 +11,10 @@ import {
   Check,
   X,
   RotateCcw,
+  Mic,
+  Square,
 } from 'lucide-react';
 import { DICCIONARIO_ITEMS, CATEGORIAS_DICCIONARIO } from '../utils/diccionarioData';
-
 import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
 
 const STORAGE_KEY = 'kimun_diccionario_custom';
@@ -40,13 +41,52 @@ export default function Diccionario({ onCambiarItems }) {
     espanol: '',
     ejemplo: '',
     foneticaAudio: '',
+    audioPropio: '',
   });
+
+  const [grabandoAudio, setGrabandoAudio] = useState(false);
+  const [mediaRecorderRef, setMediaRecorderRef] = useState(null);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {}
   }, [items]);
+
+    const iniciarGrabacionEdit = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setFormEdicion((prev) => ({ ...prev, audioPropio: reader.result }));
+        };
+        reader.readAsDataURL(blob);
+        stream.getTracks().forEach((t) => t.stop());
+      };
+
+      recorder.start();
+      setMediaRecorderRef(recorder);
+      setGrabandoAudio(true);
+    } catch {
+      alert('No se pudo acceder al micrófono. Verifica los permisos del navegador.');
+    }
+  };
+
+  const detenerGrabacionEdit = () => {
+    if (mediaRecorderRef && grabandoAudio) {
+      mediaRecorderRef.stop();
+      setGrabandoAudio(false);
+    }
+  };
 
   const categoriasOrdenadas = useMemo(() => {
     const intermedias = CATEGORIAS_DICCIONARIO.filter(
@@ -73,6 +113,12 @@ export default function Diccionario({ onCambiarItems }) {
   });
 
   const pronunciar = (item) => {
+    if (item.audioPropio) {
+      const audio = new Audio(item.audioPropio);
+      audio.play().catch(() => {});
+      return;
+    }
+
     const tieneGuiaManual = Boolean(item.foneticaAudio?.trim());
     const textoBase = tieneGuiaManual ? item.foneticaAudio.trim() : item.mapudungun;
 
@@ -83,11 +129,13 @@ export default function Diccionario({ onCambiarItems }) {
 
   const iniciarEdicion = (item) => {
     setEditandoId(item.id);
+    setGrabandoAudio(false);
     setFormEdicion({
       mapudungun: item.mapudungun,
       espanol: item.espanol,
       ejemplo: item.ejemplo || '',
       foneticaAudio: item.foneticaAudio || '',
+      audioPropio: item.audioPropio || '',
     });
   };
 
@@ -102,6 +150,7 @@ export default function Diccionario({ onCambiarItems }) {
               espanol: formEdicion.espanol.trim(),
               ejemplo: formEdicion.ejemplo.trim(),
               foneticaAudio: formEdicion.foneticaAudio.trim(),
+              audioPropio: formEdicion.audioPropio || '',
             }
           : item
       )
@@ -128,7 +177,7 @@ export default function Diccionario({ onCambiarItems }) {
     items.length !== DICCIONARIO_ITEMS.length ||
     Boolean(localStorage.getItem(STORAGE_KEY));
 
-  return (
+      return (
     <section className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
         <div className="flex items-center gap-2.5">
@@ -259,6 +308,60 @@ export default function Diccionario({ onCambiarItems }) {
                       placeholder="Ejemplo"
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-300"
                     />
+
+                    <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] text-slate-400">
+                        {formEdicion.audioPropio
+                          ? 'Audio personalizado guardado'
+                          : 'Grabar pronunciación con tu voz:'}
+                      </span>
+
+                      <div className="flex items-center gap-1.5">
+                        {!grabandoAudio ? (
+                          <button
+                            type="button"
+                            onClick={iniciarGrabacionEdit}
+                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition"
+                          >
+                            <Mic className="w-3.5 h-3.5" />
+                            <span>{formEdicion.audioPropio ? 'Regrabar' : 'Grabar'}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={detenerGrabacionEdit}
+                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold animate-pulse"
+                          >
+                            <Square className="w-3.5 h-3.5" />
+                            <span>Detener</span>
+                          </button>
+                        )}
+
+                        {formEdicion.audioPropio && !grabandoAudio && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => new Audio(formEdicion.audioPropio).play()}
+                              title="Escuchar grabación actual"
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white transition"
+                            >
+                              <Volume2 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFormEdicion((prev) => ({ ...prev, audioPropio: '' }))
+                              }
+                              title="Borrar audio grabado"
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
                     <div className="flex justify-end gap-2 pt-1">
                       <button
                         type="button"
@@ -277,15 +380,24 @@ export default function Diccionario({ onCambiarItems }) {
                     </div>
                   </div>
                 ) : (
-                  <>
+
+                                    <>
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <span className="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">
                             {item.categoria}
                           </span>
-                          <h3 className="text-lg font-bold text-white">
-                            {item.mapudungun}
+                          <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                            <span>{item.mapudungun}</span>
+                            {item.audioPropio && (
+                              <span
+                                title="Pronunciación grabada por ti"
+                                className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold"
+                              >
+                                <Mic className="w-3 h-3" />
+                              </span>
+                            )}
                           </h3>
                         </div>
                         <div className="flex items-center gap-1">
@@ -299,7 +411,7 @@ export default function Diccionario({ onCambiarItems }) {
                           <button
                             onClick={() => iniciarEdicion(item)}
                             className="p-2 bg-slate-900 hover:bg-amber-600 text-slate-400 hover:text-white rounded-lg transition"
-                            title="Editar palabra o guía de audio"
+                            title="Editar palabra o grabar audio"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
