@@ -38,6 +38,21 @@ export default function LaboratorioMorfologico({ onGuardarPalabra }) {
   const [grafemarioActivo, setGrafemarioActivo] = useState('unificado');
   const [guardadoOk, setGuardadoOk] = useState(false);
 
+  const GRUPOS_UNICOS = ['voz', 'direccion', 'evidencial', 'negacion', 'objeto', 'persona'];
+
+  const estaBloqueada = (particula) => {
+    if (particulasActivas.some((p) => p.id === particula.id)) return false;
+
+    if (GRUPOS_UNICOS.includes(particula.grupo)) {
+      if (particulasActivas.some((p) => p.grupo === particula.grupo)) return true;
+    }
+
+    if (particula.id === 'tu' && particulasActivas.some((p) => p.id === 'fu')) return true;
+    if (particula.id === 'fu' && particulasActivas.some((p) => p.id === 'tu')) return true;
+
+    return false;
+  };
+
   const toggleParticula = (particula) => {
     const existe = particulasActivas.some((p) => p.id === particula.id);
     if (existe) {
@@ -45,18 +60,9 @@ export default function LaboratorioMorfologico({ onGuardarPalabra }) {
       return;
     }
 
-    // Exclusión automática por grupo gramatical (excepto aspecto donde pueden convivir)
-    const gruposUnicos = ['voz', 'direccion', 'evidencial', 'negacion', 'objeto', 'persona'];
-    let filtradas = particulasActivas;
+    if (estaBloqueada(particula)) return;
 
-    if (gruposUnicos.includes(particula.grupo)) {
-      filtradas = particulasActivas.filter((p) => p.grupo !== particula.grupo);
-    } else if (particula.id === 'tu' || particula.id === 'fu') {
-      // Mantiene tu regla previa: -tu y -fu mutuamente excluyentes
-      filtradas = particulasActivas.filter((p) => p.id !== 'tu' && p.id !== 'fu');
-    }
-
-    const nuevas = [...filtradas, particula].sort((a, b) => a.orden - b.orden);
+    const nuevas = [...particulasActivas, particula].sort((a, b) => a.orden - b.orden);
     setParticulasActivas(nuevas);
   };
 
