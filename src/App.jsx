@@ -6,6 +6,8 @@ import {
 } from './utils/foneticaMapudungun';
 import RelacionesGramaticales from './components/RelacionesGramaticales';
 import {
+  Lock,
+  Unlock,
   Award,
   VolumeX,
   ArrowRightLeft,
@@ -35,6 +37,7 @@ import { DICCIONARIO_ITEMS } from './utils/diccionarioData';
 import Allkutun from './components/Allkutun';
 import Pentukun from './components/Pentukun';
 import PanelProgreso from './components/PanelProgreso';
+import ModalAcceso from './components/ModalAcceso';
 import LecturasInteractivas from './components/LecturasInteractivas';
 
 function TarjetasFlashcards({ items }) {
@@ -250,6 +253,19 @@ export default function App() {
   const [sinConexion, setSinConexion] = useState(!navigator.onLine);
   const [silenciado, setSilenciado] = useState(() => obtenerModoSilencioso());
 
+    const [desbloqueada, setDesbloqueada] = useState(
+    () => localStorage.getItem('kimun_app_desbloqueada') === '1'
+  );
+  const [modalAccesoAbierto, setModalAccesoAbierto] = useState(false);
+
+  const seleccionarPestana = (nuevaPestana) => {
+    if (!desbloqueada && nuevaPestana !== 'diccionario') {
+      setModalAccesoAbierto(true);
+      return;
+    }
+    setPestana(nuevaPestana);
+  };
+
   const alternarSilencio = () => {
     const nuevoEstado = !silenciado;
     setSilenciado(nuevoEstado);
@@ -354,6 +370,20 @@ export default function App() {
                 </span>
               )}
 
+           <button
+             type="button"
+             onClick={() => setModalAccesoAbierto(true)}
+             title={desbloqueada ? 'App desbloqueada' : 'Ingresar clave o donar para liberar'}
+             className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition active:scale-95 ${
+               desbloqueada
+                 ? 'bg-emerald-600/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-600/30'
+                 : 'bg-amber-600 hover:bg-amber-500 border-amber-400/50 text-white shadow-lg shadow-amber-950/40'
+             }`}
+           >
+             {desbloqueada ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+             <span>{desbloqueada ? 'Liberada' : 'Ingresar'}</span>
+           </button>
+
                             <button
                 type="button"
                 onClick={alternarSilencio}
@@ -406,9 +436,11 @@ export default function App() {
               <span className="truncate">Diccionario</span>
             </button>
 
-            <button
-              onClick={() => setPestana('flashcards')}
+             <button
+              onClick={() => seleccionarPestana('flashcards')}
               className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+                !desbloqueada ? 'opacity-60' : ''
+              } ${
                 pestana === 'flashcards'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -419,8 +451,10 @@ export default function App() {
             </button>
 
             <button
-              onClick={() => setPestana('voz')}
+              onClick={() => seleccionarPestana('voz')}
               className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+                !desbloqueada ? 'opacity-60' : ''
+              } ${
                 pestana === 'voz'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -431,8 +465,10 @@ export default function App() {
             </button>
 
             <button
-              onClick={() => setPestana('quiz')}
+              onClick={() => seleccionarPestana('quiz')}
               className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+                !desbloqueada ? 'opacity-60' : ''
+              } ${
                 pestana === 'quiz'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -443,8 +479,10 @@ export default function App() {
             </button>
 
             <button
-              onClick={() => setPestana('conjugacion')}
+              onClick={() => seleccionarPestana('conjugacion')}
               className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+                !desbloqueada ? 'opacity-60' : ''
+              } ${
                 pestana === 'conjugacion'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -455,8 +493,10 @@ export default function App() {
             </button>
 
             <button
-              onClick={() => setPestana('laboratorio')}
+              onClick={() => seleccionarPestana('laboratorio')}
               className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+                !desbloqueada ? 'opacity-60' : ''
+              } ${
                 pestana === 'laboratorio'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -466,35 +506,45 @@ export default function App() {
               <span className="truncate">Laboratorio</span>
             </button>
 
-         <button
-           onClick={() => setPestana('oraciones')}
-           className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
-             pestana === 'oraciones'
-               ? 'bg-emerald-600 text-white shadow'
-               : 'text-slate-400 hover:text-white'
-           }`}
-         >
-           <ArrowRightLeft className="w-4 h-4 shrink-0" />
-           <span className="truncate">Oraciones</span>
-         </button>
-                  <button
-           onClick={() => setPestana('kimunplus')}
-           className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
-             pestana === 'kimunplus'
-               ? 'bg-emerald-600 text-white shadow'
-               : 'text-slate-400 hover:text-white'
-           }`}
-         >
-           <Award className="w-4 h-4 shrink-0" />
-           <span className="truncate">Kimün+</span>
-         </button>
+            <button
+              onClick={() => seleccionarPestana('oraciones')}
+              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+                !desbloqueada ? 'opacity-60' : ''
+              } ${
+                pestana === 'oraciones'
+                  ? 'bg-emerald-600 text-white shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <ArrowRightLeft className="w-4 h-4 shrink-0" />
+              <span className="truncate">Oraciones</span>
+            </button>
+
+            <button
+              onClick={() => seleccionarPestana('kimunplus')}
+              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+                !desbloqueada ? 'opacity-60' : ''
+              } ${
+                pestana === 'kimunplus'
+                  ? 'bg-emerald-600 text-white shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Award className="w-4 h-4 shrink-0" />
+              <span className="truncate">Kimün+</span>
+            </button>
 
        </nav>
      </header>
 
         {pestana === 'diccionario' && (
-          <Diccionario onCambiarItems={() => setRefreshKey((k) => k + 1)} />
+          <Diccionario
+            onCambiarItems={() => setRefreshKey((k) => k + 1)}
+            desbloqueada={desbloqueada}
+            onPedirAcceso={() => setModalAccesoAbierto(true)}
+          />
         )}
+
         {pestana === 'flashcards' && <TarjetasFlashcards items={itemsActivos} />}
         {pestana === 'voz' && <EstudioVoz key={`voz-${refreshKey}`} />}
         {pestana === 'quiz' && <Quiz key={`quiz-${refreshKey}`} />}
@@ -547,6 +597,13 @@ export default function App() {
      )}
 
       </div>
+
+      <ModalAcceso
+        abierto={modalAccesoAbierto}
+        alCerrar={() => setModalAccesoAbierto(false)}
+        desbloqueada={desbloqueada}
+        alDesbloquear={() => setDesbloqueada(true)}
+      />
     </div>
   );
 }
