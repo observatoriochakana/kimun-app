@@ -8,6 +8,7 @@ import {
   Languages,
   FlaskConical,
   RotateCw,
+  RefreshCw,
   Volume2,
   Shuffle,
   ChevronLeft,
@@ -22,7 +23,7 @@ import Quiz from './components/Quiz';
 import LaboratorioMorfologico from './components/LaboratorioMorfologico';
 import { DICCIONARIO_ITEMS } from './utils/diccionarioData';
 
-function TarjetasFlashcards() {
+function TarjetasFlashcards({ items }) {
   const [categoria, setCategoria] = useState('Todas');
   const [indice, setIndice] = useState(0);
   const [volteada, setVolteada] = useState(false);
@@ -30,15 +31,20 @@ function TarjetasFlashcards() {
   const [barajadas, setBarajadas] = useState(null);
 
   const categorias = useMemo(() => {
-    const unicas = Array.from(new Set(DICCIONARIO_ITEMS.map((i) => i.categoria)));
-    return ['Todas', ...unicas];
-  }, []);
+    const unicas = Array.from(new Set(items.map((i) => i.categoria)));
+    const intermedias = unicas
+      .filter((c) => c !== 'Todas' && c !== 'Frases Útiles')
+      .sort((a, b) => a.localeCompare(b, 'es'));
+    const lista = ['Todas', ...intermedias];
+    if (unicas.includes('Frases Útiles')) lista.push('Frases Útiles');
+    return lista;
+  }, [items]);
 
   const listaFiltrada = useMemo(() => {
     if (barajadas) return barajadas;
-    if (categoria === 'Todas') return DICCIONARIO_ITEMS;
-    return DICCIONARIO_ITEMS.filter((item) => item.categoria === categoria);
-  }, [categoria, barajadas]);
+    if (categoria === 'Todas') return items;
+    return items.filter((item) => item.categoria === categoria);
+  }, [categoria, barajadas, items]);
 
   const tarjetaActual = listaFiltrada[indice] || listaFiltrada[0];
 
@@ -52,8 +58,8 @@ function TarjetasFlashcards() {
   const mezclarTarjetas = () => {
     const base =
       categoria === 'Todas'
-        ? [...DICCIONARIO_ITEMS]
-        : DICCIONARIO_ITEMS.filter((item) => item.categoria === categoria);
+        ? [...items]
+        : items.filter((item) => item.categoria === categoria);
     for (let i = base.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [base[i], base[j]] = [base[j], base[i]];
@@ -93,12 +99,10 @@ function TarjetasFlashcards() {
   };
 
   if (!tarjetaActual) return null;
-
   const esAprendida = aprendidas.includes(tarjetaActual.id);
 
-  return (
+    return (
     <section className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl space-y-6">
-      {/* Barra superior de controles */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -109,7 +113,7 @@ function TarjetasFlashcards() {
             {categorias.map((cat) => (
               <option key={cat} value={cat}>
                 {cat === 'Todas'
-                  ? `Todas las categorías (${DICCIONARIO_ITEMS.length})`
+                  ? `Todas las categorías (${items.length})`
                   : cat}
               </option>
             ))}
@@ -118,7 +122,6 @@ function TarjetasFlashcards() {
           <button
             onClick={mezclarTarjetas}
             className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white rounded-xl text-sm font-medium transition"
-            title="Mezclar tarjetas aleatoriamente"
           >
             <Shuffle className="w-4 h-4" /> Aleatorio
           </button>
@@ -135,7 +138,6 @@ function TarjetasFlashcards() {
         </div>
       </div>
 
-      {/* Tarjeta interactiva */}
       <div
         onClick={() => setVolteada((v) => !v)}
         className={`cursor-pointer select-none rounded-2xl border p-6 md:p-10 min-h-[260px] flex flex-col justify-between transition-all duration-300 shadow-lg ${
@@ -151,7 +153,6 @@ function TarjetasFlashcards() {
           <button
             onClick={(e) => escucharPronunciacion(e, tarjetaActual.mapudungun)}
             className="p-2.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white transition"
-            title="Escuchar pronunciación"
           >
             <Volume2 className="w-5 h-5" />
           </button>
@@ -198,7 +199,6 @@ function TarjetasFlashcards() {
         </div>
       </div>
 
-      {/* Controles inferiores de navegación */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <button
           onClick={anteriorTarjeta}
@@ -233,32 +233,72 @@ function TarjetasFlashcards() {
 export default function App() {
   const [pestana, setPestana] = useState('diccionario');
   const [glosarioPersonal, setGlosarioPersonal] = useState([]);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [actualizando, setActualizando] = useState(false);
+  const [avisoActualizado, setAvisoActualizado] = useState('');
+
+  const itemsActivos = useMemo(() => {
+    try {
+      const guardados = localStorage.getItem('kimun_diccionario_custom');
+      if (guardados) {
+        const parsed = JSON.parse(guardados);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {}
+    return DICCIONARIO_ITEMS;
+  }, [refreshKey]);
+
+  const manejarActualizarApp = () => {
+    setActualizando(true);
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setRefreshKey((prev) => prev + 1);
+    setAvisoActualizado('App y audios sincronizados');
+    setTimeout(() => setActualizando(false), 600);
+    setTimeout(() => setAvisoActualizado(''), 2800);
+  };
 
   return (
     <div
       className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 font-sans bg-cover bg-center bg-fixed relative"
       style={{ backgroundImage: "url('/fondo-mapuche.png')" }}
     >
-      {/* Velo oscuro para mantener contraste legible */}
       <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-[1px] pointer-events-none" />
 
       <div className="relative z-10 max-w-5xl mx-auto space-y-6">
-         {/* Encabezado */}
         <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="bg-emerald-600 p-2 rounded-xl shadow-lg shadow-emerald-900/30">
-              <BookOpen className="w-5 h-5 text-white" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="bg-emerald-600 p-2 rounded-xl shadow-lg shadow-emerald-900/30">
+                <BookOpen className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold tracking-tight text-white">Kimün App</h1>
+                <p className="text-[11px] text-slate-400">
+                  Alfabeto Mapuche Unificado · {itemsActivos.length} entradas
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-white">Kimün App</h1>
-              <p className="text-[11px] text-slate-400">
-                Alfabeto Mapuche Unificado · {DICCIONARIO_ITEMS.length} entradas
-              </p>
+
+            <div className="flex items-center gap-2">
+              {avisoActualizado && (
+                <span className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                  {avisoActualizado}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={manejarActualizarApp}
+                title="Actualizar y sincronizar toda la app"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-lg shadow-sky-950/40 transition active:scale-95"
+              >
+                <RefreshCw className={`w-4 h-4 ${actualizando ? 'animate-spin' : ''}`} />
+                <span>Actualizar</span>
+              </button>
             </div>
           </div>
 
-          {/* Navegación por pestañas */}
-          {/* Navegación por pestañas: cuadrícula 3x2 en móvil, fila en escritorio */}
           <nav className="grid grid-cols-3 sm:flex sm:items-center bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 gap-1">
             <button
               onClick={() => setPestana('diccionario')}
@@ -332,15 +372,15 @@ export default function App() {
               <span className="truncate">Laboratorio</span>
             </button>
           </nav>
-
         </header>
 
-        {/* Contenido dinámico */}
-        {pestana === 'diccionario' && <Diccionario />}
-        {pestana === 'flashcards' && <TarjetasFlashcards />}
-        {pestana === 'voz' && <EstudioVoz />}
-        {pestana === 'quiz' && <Quiz />}
-        {pestana === 'conjugacion' && <Conjugacion />}
+        {pestana === 'diccionario' && (
+          <Diccionario onCambiarItems={() => setRefreshKey((k) => k + 1)} />
+        )}
+        {pestana === 'flashcards' && <TarjetasFlashcards items={itemsActivos} />}
+        {pestana === 'voz' && <EstudioVoz key={`voz-${refreshKey}`} />}
+        {pestana === 'quiz' && <Quiz key={`quiz-${refreshKey}`} />}
+        {pestana === 'conjugacion' && <Conjugacion key={`conj-${refreshKey}`} />}
         {pestana === 'laboratorio' && (
           <div className="space-y-6">
             <LaboratorioMorfologico
@@ -348,7 +388,6 @@ export default function App() {
                 setGlosarioPersonal((prev) => [nueva, ...prev])
               }
             />
-
             {glosarioPersonal.length > 0 && (
               <section className="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 backdrop-blur-md space-y-3">
                 <h3 className="text-sm font-bold text-emerald-400">
