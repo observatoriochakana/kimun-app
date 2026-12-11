@@ -6,6 +6,7 @@ import {
 } from './utils/foneticaMapudungun';
 import RelacionesGramaticales from './components/RelacionesGramaticales';
 import {
+  Heart,
   Lock,
   Unlock,
   Award,
@@ -369,6 +370,16 @@ export default function App() {
                   {avisoActualizado}
                 </span>
               )}
+                          <a
+                href="https://mercadopago.cl"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Realizar una donación voluntaria (Trafkin)"
+                aria-label="Donar voluntariamente"
+                className="p-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-300 hover:text-rose-200 transition active:scale-95"
+              >
+                <Heart className="w-4 h-4 fill-rose-500/40" />
+              </a>
 
            <button
              type="button"

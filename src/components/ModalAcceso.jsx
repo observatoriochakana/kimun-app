@@ -9,6 +9,8 @@ import {
   X,
   CheckCircle2,
   Send,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 const CLAVE_MAESTRA = 'tierra12345';
@@ -16,14 +18,15 @@ const LINK_MERCADOPAGO = 'https://link.mercadopago.cl/edicioneschakana2026';
 const CORREO_DESTINO = 'edicioneschakana@gmail.com';
 
 export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloquear }) {
-  const [vista, setVista] = useState('opciones'); // 'opciones' | 'donacion'
+  const [vista, setVista] = useState('opciones');
   const [claveInput, setClaveInput] = useState('');
+  const [mostrarClave, setMostrarClave] = useState(true);
   const [errorClave, setErrorClave] = useState('');
   const [correoUsuario, setCorreoUsuario] = useState('');
   const [correoEnviado, setCorreoEnviado] = useState(false);
 
-  if (!abierto) return null;
 
+  if (!abierto) return null;
   const verificarClave = (e) => {
     e.preventDefault();
     if (claveInput.trim().toLowerCase() === CLAVE_MAESTRA) {
@@ -106,16 +109,28 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
               </label>
 
               <div className="flex gap-2">
-                <input
-                  type="password"
-                  value={claveInput}
-                  onChange={(e) => {
-                    setClaveInput(e.target.value);
-                    setErrorClave('');
-                  }}
-                  placeholder="Escribe tu clave aquí..."
-                  className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
-                />
+                <div className="relative flex-1">
+                  <input
+                    type={mostrarClave ? 'text' : 'password'}
+                    value={claveInput}
+                    onChange={(e) => {
+                      setClaveInput(e.target.value);
+                      setErrorClave('');
+                    }}
+                    placeholder="Escribe tu clave aquí..."
+                    className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-3.5 pr-9 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setMostrarClave((prev) => !prev)}
+                    title={mostrarClave ? 'Ocultar clave' : 'Mostrar clave'}
+                    aria-label={mostrarClave ? 'Ocultar clave' : 'Mostrar clave'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition"
+                  >
+                    {mostrarClave ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+
                 <button
                   type="submit"
                   className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shrink-0"
@@ -126,6 +141,7 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
 
               {errorClave && <p className="text-xs text-rose-400 font-medium">{errorClave}</p>}
             </form>
+
 
             {/* OPCIÓN 2: DONAR Y LIBERAR APP */}
             <div className="p-4 rounded-xl bg-slate-950/90 border border-amber-500/30 space-y-3">
