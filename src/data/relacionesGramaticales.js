@@ -1,10 +1,17 @@
 export const VERBOS_TRANSITIVOS = [
-  { id: 'pe', raiz: 'pe', infinitivo: 'pen', significado: 'ver / encontrar' },
-  { id: 'leli', raiz: 'leli', infinitivo: 'lelin', significado: 'mirar / observar' },
-  { id: 'kintu', raiz: 'kintu', infinitivo: 'kintun', significado: 'buscar' },
-  { id: 'kellu', raiz: 'kellu', infinitivo: 'kellun', significado: 'ayudar' },
-  { id: 'feypi', raiz: 'feypi', infinitivo: 'feypin', significado: 'decirle algo' },
-  { id: 'mutrum', raiz: 'mütrüm', infinitivo: 'mütrümün', significado: 'llamar' },
+  { id: 'pe', raiz: 'pe', infinitivo: 'pen', significado: 'ver / encontrar', baseEs: 'vio / encontró' },
+  { id: 'leli', raiz: 'leli', infinitivo: 'lelin', significado: 'mirar / observar', baseEs: 'miró' },
+  { id: 'kintu', raiz: 'kintu', infinitivo: 'kintun', significado: 'buscar', baseEs: 'buscó' },
+  { id: 'kellu', raiz: 'kellu', infinitivo: 'kellun', significado: 'ayudar', baseEs: 'ayudó' },
+  { id: 'feypi', raiz: 'feypi', infinitivo: 'feypin', significado: 'decirle algo', baseEs: 'le dijo' },
+  { id: 'mutrum', raiz: 'mütrüm', infinitivo: 'mütrümün', significado: 'llamar', baseEs: 'llamó' },
+  // 6 verbos nuevos para mayor variedad
+  { id: 'kim', raiz: 'kim', infinitivo: 'kimün', significado: 'conocer / saber', baseEs: 'conoció / supo' },
+  { id: 'allku', raiz: 'allkü', infinitivo: 'allkün', significado: 'escuchar / oír', baseEs: 'escuchó' },
+  { id: 'duam', raiz: 'duam', infinitivo: 'duamün', significado: 'necesitar / querer', baseEs: 'necesitó' },
+  { id: 'ramtu', raiz: 'ramtu', infinitivo: 'ramtun', significado: 'preguntar', baseEs: 'preguntó' },
+  { id: 'ayü', raiz: 'ayü', infinitivo: 'ayün', significado: 'amar / apreciar', baseEs: 'amó / apreció' },
+  { id: 'nütramka', raiz: 'nütramka', infinitivo: 'nütramkan', significado: 'conversarle a', baseEs: 'le conversó' },
 ];
 
 export const PARTICIPANTES = [
@@ -169,57 +176,122 @@ export function construirInteraccion(verbo, agenteId, pacienteId) {
   };
 }
 
-export const EJERCICIOS_INTERACCION = [
-  {
-    id: 1,
-    consigna: 'Yo lo/la miré (1ª sing. → 3ª)',
-    verbo: 'leli',
-    correcta: 'lelifin', // nota: la ortografía correcta lleva ñ -> lelifiñ
-    formaExacta: 'lelifiñ',
-    opciones: ['lelifiñ', 'lelienew', 'lelien', 'lelieyu'],
-    pista: 'Forma directa: 1ª persona actúa sobre 3ª persona (-fi + -ñ).',
-  },
-  {
-    id: 2,
-    consigna: 'Él o ella me vio (3ª → 1ª sing.)',
-    verbo: 'pe',
-    formaExacta: 'peenew',
-    opciones: ['pefiñ', 'peenew', 'peeymew', 'peen'],
-    pista: 'Forma inversa: 1ª persona es paciente focal y 3ª es agente satélite (-e...ew).',
-  },
-  {
-    id: 3,
-    consigna: 'Tú me ayudaste (2ª sing. → 1ª sing.)',
-    verbo: 'kellu',
-    formaExacta: 'kelluen',
-    opciones: ['kellufimi', 'kellueyu', 'kelluen', 'kelluenew'],
-    pista: 'Diálogo mínimo inverso (2ª sing. → 1ª sing.): raíz + -e- + -n.',
-  },
-  {
-    id: 4,
-    consigna: 'Yo te dije (1ª sing. → 2ª sing.)',
-    verbo: 'feypi',
-    formaExacta: 'feypieyu',
-    opciones: ['feypien', 'feypifiñ', 'feypieyu', 'feypieymew'],
-    pista: 'Diálogo mínimo (tú y yo): lleva -e- y terminación dual -yu.',
-  },
-  {
-    id: 5,
-    consigna: 'Él o ella te buscó (3ª → 2ª sing.)',
-    verbo: 'kintu',
-    formaExacta: 'kintueymew',
-    opciones: ['kintufimi', 'kintueymew', 'kintuenew', 'kintueyew'],
-    pista: 'Forma inversa hacia 2ª singular: -e- + -y- + -mew.',
-  },
-  {
-    id: 6,
-    consigna: 'Ustedes (varios) me llamaron (2ª pl. → 1ª sing.)',
-    verbo: 'mütrüm',
-    formaExacta: 'mütrümmun',
-    opciones: ['mütrümfimün', 'mütrümmun', 'mütrümen', 'mütrümeñmew'],
-    pista: 'Cuando 2ª dual o plural actúa sobre 1ª sing., se usa -mu- + -n.',
-  },
-];
+const PARES_POR_NIVEL = {
+  1: [
+    ['1s', '3p'], ['3p', '1s'], ['2s', '3p'], ['3p', '2s'], ['1s', '2s'], ['2s', '1s'],
+  ],
+  2: [
+    ['1d', '3p'], ['3p', '1d'], ['1p', '3p'], ['3p', '1p'],
+    ['2d', '3p'], ['3p', '2d'], ['2p', '3p'], ['3p', '2p'],
+    ['2p', '1s'], ['1p', '2p'], ['3p', '3o'], ['3o', '3p'],
+  ],
+  3: [
+    ['1s', '3p'], ['3p', '1s'], ['1s', '2s'], ['2s', '1s'],
+    ['1d', '3p'], ['3p', '1p'], ['2p', '1s'], ['3o', '3p'],
+    ['1s', '1s'], ['2s', '2s'], ['3p', '3p'], ['1p', '1p'],
+  ],
+};
+
+function mezclar(arr) {
+  const copia = [...arr];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+function dividirEnPiezas(raiz, formaExacta) {
+  const sufijo = formaExacta.slice(raiz.length);
+  if (!sufijo) return [raiz];
+  // Descompone sufijos compuestos comunes en piezas didácticas
+  const mapasPiezas = {
+    fiñ: ['fi', 'ñ'], fimi: ['fi', 'mi'], fiyu: ['fi', 'yu'], fiyiñ: ['fi', 'yiñ'],
+    fimu: ['fi', 'mu'], fimün: ['fi', 'mün'], enew: ['e', 'new'], eymew: ['e', 'ymew'],
+    eyumew: ['e', 'yumew'], eiñmew: ['e', 'iñmew'], eymumew: ['e', 'ymumew'],
+    eymünmew: ['e', 'ymünmew'], eyew: ['e', 'yew'], eyu: ['e', 'yu'], en: ['e', 'n'],
+    mun: ['mu', 'n'], muyu: ['mu', 'yu'], muiñ: ['mu', 'iñ'],
+  };
+  const partesSuf = mapasPiezas[sufijo] || [sufijo];
+  return [raiz, ...partesSuf];
+}
+
+export function generarRondaEjercicios(nivel = 1, cantidad = 6) {
+  const paresDisponibles = mezclar(PARES_POR_NIVEL[nivel] || PARES_POR_NIVEL[1]);
+  const verbosMezclados = mezclar(VERBOS_TRANSITIVOS);
+  const tiposModo = ['clasico', 'espejo', 'piezas'];
+
+  const ejercicios = [];
+
+  for (let i = 0; i < cantidad; i++) {
+    const [agId, pacId] = paresDisponibles[i % paresDisponibles.length];
+    const verbo = verbosMezclados[i % verbosMezclados.length];
+    const agObj = PARTICIPANTES.find((p) => p.id === agId);
+    const pacObj = PARTICIPANTES.find((p) => p.id === pacId);
+
+    const correctaObj = construirInteraccion(verbo, agId, pacId);
+    const formaExacta = correctaObj.verboConjugado;
+
+    // Generar distractores inteligentes usando otras combinaciones reales del mismo verbo
+    const candidatosDistractores = new Set();
+    const inversaObj = construirInteraccion(verbo, pacId, agId);
+    if (inversaObj.verboConjugado !== formaExacta) {
+      candidatosDistractores.add(inversaObj.verboConjugado);
+    }
+
+    const otrosPares = mezclar([
+      ['1s', '3p'], ['3p', '1s'], ['2s', '3p'], ['3p', '2s'],
+      ['1s', '2s'], ['2s', '1s'], ['1p', '3p'], ['3p', '1p'], ['2p', '1s'],
+    ]);
+
+    for (const [oAg, oPac] of otrosPares) {
+      if (candidatosDistractores.size >= 3) break;
+      const alt = construirInteraccion(verbo, oAg, oPac).verboConjugado;
+      if (alt !== formaExacta) candidatosDistractores.add(alt);
+    }
+
+    const opciones = mezclar([formaExacta, ...Array.from(candidatosDistractores).slice(0, 3)]);
+    const modo = agId === pacId ? 'clasico' : tiposModo[i % tiposModo.length];
+
+    let consigna = `${agObj.corto} → ${pacObj.corto} (${verbo.significado})`;
+    let contextoEspejo = null;
+
+    if (modo === 'espejo') {
+      contextoEspejo = {
+        fraseBase: inversaObj.verboConjugado,
+        descBase: `${pacObj.corto} → ${agObj.corto}`,
+      };
+      consigna = `Si «${inversaObj.verboConjugado}» es (${pacObj.corto} → ${agObj.corto}), ¿cómo se invierte a (${agObj.corto} → ${pacObj.corto})?`;
+    } else if (modo === 'piezas') {
+      consigna = `Arma el verbo: ${agObj.corto} → ${pacObj.corto} (${verbo.infinitivo})`;
+    } else {
+      consigna = `¿Cómo se dice: «${agObj.corto} → ${pacObj.corto}» con ${verbo.infinitivo} (${verbo.significado})?`;
+    }
+
+    const piezasCorrectas = dividirEnPiezas(verbo.raiz, formaExacta);
+    const distractoresPiezas = mezclar(['fi', 'e', 'new', 'ñ', 'yu', 'ymew', 'mu', 'n', 'mi']).filter(
+      (x) => !piezasCorrectas.includes(x)
+    );
+    const bancoPiezas = mezclar([...piezasCorrectas, ...distractoresPiezas.slice(0, 3)]);
+
+    ejercicios.push({
+      id: `${nivel}-${i}-${Date.now()}-${Math.random()}`,
+      modo,
+      verbo,
+      agId,
+      pacId,
+      consigna,
+      contextoEspejo,
+      formaExacta,
+      opciones,
+      piezasCorrectas,
+      bancoPiezas,
+      pista: `${correctaObj.tipo}: ${correctaObj.explicacion}`,
+    });
+  }
+
+  return ejercicios;
+}
 
 export const FRASE_NOMINAL_DATA = {
   demostrativos: [

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import ConstructorNominal from './ConstructorNominal';
+import PracticaInteraccion from './PracticaInteraccion';
 import {
   ArrowRightLeft,
   Volume2,
@@ -195,80 +196,8 @@ export default function RelacionesGramaticales() {
         </div>
       </section>
 
-      <section className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div>
-            <h3 className="text-base font-bold text-amber-400 flex items-center gap-2">
-              <HelpCircle className="w-5 h-5" />
-              Práctica: ¿Directa o Inversa?
-            </h3>
-            <p className="text-xs text-slate-400">
-              Elige la forma verbal correcta según quién actúa sobre quién
-            </p>
-          </div>
-          <span className="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-800 text-emerald-300 border border-slate-700">
-            Aciertos: {puntos} · Pregunta {idxEjercicio + 1}/{EJERCICIOS_INTERACCION.length}
-          </span>
-        </div>
-
-        <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
-          <p className="text-sm sm:text-base font-bold text-white">
-            ¿Cómo se dice: <span className="text-emerald-300">“{ejercicioActual.consigna}”</span>?
-          </p>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {ejercicioActual.opciones.map((op) => {
-              const esCorrecta = op === ejercicioActual.formaExacta;
-              const elegida = respuestaUsuario === op;
-
-              let estilo = 'bg-slate-900 border-slate-700 text-slate-200 hover:border-emerald-500';
-              if (respuestaUsuario) {
-                if (esCorrecta) {
-                  estilo = 'bg-emerald-600/20 border-emerald-500 text-emerald-300';
-                } else if (elegida) {
-                  estilo = 'bg-rose-600/20 border-rose-500 text-rose-300';
-                } else {
-                  estilo = 'bg-slate-900/50 border-slate-800 text-slate-500';
-                }
-              }
-
-              return (
-                <button
-                  key={op}
-                  type="button"
-                  onClick={() => seleccionarOpcion(op)}
-                  className={`py-2.5 px-3 rounded-xl border text-sm font-bold transition flex items-center justify-center gap-1.5 ${estilo}`}
-                >
-                  <span>{op}</span>
-                  {respuestaUsuario && esCorrecta && (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  )}
-                  {respuestaUsuario && elegida && !esCorrecta && (
-                    <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {respuestaUsuario && (
-            <div className="pt-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-xs text-slate-300 leading-relaxed">{ejercicioActual.pista}</p>
-              <button
-                type="button"
-                onClick={siguienteEjercicio}
-                className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition shrink-0"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Siguiente ejercicio</span>
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
-
+      <PracticaInteraccion />
       <ConstructorNominal />
     </div>
   );
 }
-
