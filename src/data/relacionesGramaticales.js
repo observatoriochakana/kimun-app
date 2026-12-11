@@ -1,0 +1,222 @@
+export const VERBOS_TRANSITIVOS = [
+  { id: 'pe', raiz: 'pe', infinitivo: 'pen', significado: 'ver / encontrar' },
+  { id: 'leli', raiz: 'leli', infinitivo: 'lelin', significado: 'mirar / observar' },
+  { id: 'kintu', raiz: 'kintu', infinitivo: 'kintun', significado: 'buscar' },
+  { id: 'kellu', raiz: 'kellu', infinitivo: 'kellun', significado: 'ayudar' },
+  { id: 'feypi', raiz: 'feypi', infinitivo: 'feypin', significado: 'decirle algo' },
+  { id: 'mutrum', raiz: 'mütrüm', infinitivo: 'mütrümün', significado: 'llamar' },
+];
+
+export const PARTICIPANTES = [
+  { id: '1s', label: 'Yo (iñche)', corto: 'Yo', jerarquia: 1 },
+  { id: '1d', label: 'Nosotros/as 2 (iñchiw)', corto: 'Nosotros (2)', jerarquia: 1 },
+  { id: '1p', label: 'Nosotros/as pl. (iñchiñ)', corto: 'Nosotros (pl.)', jerarquia: 1 },
+  { id: '2s', label: 'Tú (eymi)', corto: 'Tú', jerarquia: 2 },
+  { id: '2d', label: 'Ustedes 2 (eymu)', corto: 'Ustedes (2)', jerarquia: 2 },
+  { id: '2p', label: 'Ustedes pl. (eymün)', corto: 'Ustedes (pl.)', jerarquia: 2 },
+  { id: '3p', label: 'Él / Ella central (3ª próxima)', corto: 'Él/Ella (3ª)', jerarquia: 3 },
+  { id: '3o', label: 'Otro/a periférico (3ª obviativa)', corto: 'Otro/a (3ª)', jerarquia: 4 },
+];
+
+/**
+ * Construye la forma verbal transitiva en modo indicativo (no-futuro)
+ * según la interacción Agente -> Paciente (Zúñiga 2006, pp. 116-120).
+ */
+export function construirInteraccion(verbo, agenteId, pacienteId) {
+  const r = verbo.raiz;
+
+  if (agenteId === pacienteId) {
+    const terminaCons = /[mnñlrwy]$/i.test(r);
+    const sufReflejo = terminaCons ? 'uw' : 'w';
+    const sufPers = {
+      '1s': 'ün', '1d': 'iyu', '1p': 'iyiñ',
+      '2s': 'imi', '2d': 'imu', '2p': 'imün',
+      '3p': 'i', '3o': 'i',
+    }[agenteId];
+
+    return {
+      verboConjugado: `${r}${sufReflejo}${sufPers}`,
+      tipo: 'Refleja / Recíproca (-uw / -w)',
+      color: 'sky',
+      focal: `${agenteId} (Agente y Paciente)`,
+      satelite: 'Ninguna (acción sobre sí mismo / mutua)',
+      explicacion: 'Cuando el agente y el paciente coinciden, se usa el sufijo reflejo-recíproco -(u)w.',
+      oracionEjemplo: `${r}${sufReflejo}${sufPers}.`,
+      traduccion: `Me/te/se/nos ${verbo.significado.split('/')[0].trim()} (a sí mismo / mutuamente).`,
+    };
+  }
+
+  const clave = `${agenteId}->${pacienteId}`;
+
+  // 1. Directas hacia 3ª persona (-fi)
+  const directas3 = {
+    '1s->3p': { suf: 'fiñ', pers: '1ª sing.' },
+    '1s->3o': { suf: 'fiñ', pers: '1ª sing.' },
+    '1d->3p': { suf: 'fiyu', pers: '1ª dual' },
+    '1d->3o': { suf: 'fiyu', pers: '1ª dual' },
+    '1p->3p': { suf: 'fiyiñ', pers: '1ª plural' },
+    '1p->3o': { suf: 'fiyiñ', pers: '1ª plural' },
+    '2s->3p': { suf: 'fimi', pers: '2ª sing.' },
+    '2s->3o': { suf: 'fimi', pers: '2ª sing.' },
+    '2d->3p': { suf: 'fimu', pers: '2ª dual' },
+    '2d->3o': { suf: 'fimu', pers: '2ª dual' },
+    '2p->3p': { suf: 'fimün', pers: '2ª plural' },
+    '2p->3o': { suf: 'fimün', pers: '2ª plural' },
+    '3p->3o': { suf: 'fi', pers: '3ª próxima' },
+  };
+
+  if (directas3[clave]) {
+    const info = directas3[clave];
+    const esTercera = agenteId === '3p';
+    return {
+      verboConjugado: `${r}${info.suf}`,
+      tipo: 'Directa (-fi)',
+      color: 'emerald',
+      focal: `${info.pers} (Agente)`,
+      satelite: '3ª persona (Paciente)',
+      explicacion: 'El agente está más arriba en la jerarquía que el paciente (3ª persona), por lo que el verbo lleva -fi.',
+      oracionEjemplo: esTercera
+        ? `Wentru ${r}fi domo.`
+        : `${r}${info.suf} chi wentru.`,
+      traduccion: esTercera
+        ? `El hombre ${verbo.significado.split('/')[0].trim()} a la mujer.`
+        : `(${info.pers}) lo/la ${verbo.significado.split('/')[0].trim()} al hombre.`,
+    };
+  }
+
+  // 2. Inversas desde 3ª persona (-e...ew / -e...mew)
+  const inversas3 = {
+    '3p->1s': { suf: 'enew', pers: '1ª sing.' },
+    '3o->1s': { suf: 'enew', pers: '1ª sing.' },
+    '3p->1d': { suf: 'eyumew', pers: '1ª dual' },
+    '3o->1d': { suf: 'eyumew', pers: '1ª dual' },
+    '3p->1p': { suf: 'eiñmew', pers: '1ª plural' },
+    '3o->1p': { suf: 'eiñmew', pers: '1ª plural' },
+    '3p->2s': { suf: 'eymew', pers: '2ª sing.' },
+    '3o->2s': { suf: 'eymew', pers: '2ª sing.' },
+    '3p->2d': { suf: 'eymumew', pers: '2ª dual' },
+    '3o->2d': { suf: 'eymumew', pers: '2ª dual' },
+    '3p->2p': { suf: 'eymünmew', pers: '2ª plural' },
+    '3o->2p': { suf: 'eymünmew', pers: '2ª plural' },
+    '3o->3p': { suf: 'eyew', pers: '3ª próxima' },
+  };
+
+  if (inversas3[clave]) {
+    const info = inversas3[clave];
+    const esTercera = pacienteId === '3p';
+    return {
+      verboConjugado: `${r}${info.suf}`,
+      tipo: 'Inversa (-e...ew / -e...mew)',
+      color: 'amber',
+      focal: `${info.pers} (Paciente)`,
+      satelite: '3ª persona (Agente)',
+      explicacion: 'El paciente es jerárquicamente superior al agente: la persona focal es quien recibe la acción y se marca inversión con -e...ew / -e...mew.',
+      oracionEjemplo: esTercera
+        ? `Domo ${r}eyew wentru.`
+        : `${r}${info.suf} chi wentru.`,
+      traduccion: esTercera
+        ? `A la mujer la ${verbo.significado.split('/')[0].trim()} el hombre.`
+        : `El hombre me/te/nos ${verbo.significado.split('/')[0].trim()} (${info.pers}).`,
+    };
+  }
+
+  // 3. Interacciones de Diálogo (1ª <-> 2ª)
+  if (agenteId.startsWith('2') && pacienteId.startsWith('1')) {
+    let suf = 'en';
+    let detalle = 'Diálogo mínimo (2ª sing. → 1ª sing.): marca -e- + -n.';
+    if (agenteId === '2s' && pacienteId === '1s') {
+      suf = 'en';
+    } else if ((agenteId === '2d' || agenteId === '2p') && pacienteId === '1s') {
+      suf = 'mun';
+      detalle = '2ª dual/plural → 1ª sing.: usa el marcador -mu- antes de -n.';
+    } else if (pacienteId === '1d') {
+      suf = 'muyu';
+      detalle = '2ª → 1ª dual (nosotros dos): usa -mu- + -yu.';
+    } else {
+      suf = 'muiñ';
+      detalle = '2ª → 1ª plural (nosotros varios): usa -mu- + -iñ.';
+    }
+
+    return {
+      verboConjugado: `${r}${suf}`,
+      tipo: 'Inversa de Diálogo (2ª → 1ª)',
+      color: 'amber',
+      focal: '1ª persona (Paciente)',
+      satelite: '2ª persona (Agente)',
+      explicacion: detalle,
+      oracionEjemplo: `Eymi ${r}${suf}.`,
+      traduccion: `Tú / Ustedes me/nos ${verbo.significado.split('/')[0].trim()}.`,
+    };
+  }
+
+  // 1ª -> 2ª
+  const esMinimo = agenteId === '1s' && pacienteId === '2s';
+  const suf1a2 = esMinimo ? 'eyu' : 'wiyiñ';
+
+  return {
+    verboConjugado: `${r}${suf1a2}`,
+    tipo: esMinimo ? 'Diálogo Mínimo (1ª sing. → 2ª sing.)' : 'Diálogo Expandido (1ª ↔ 2ª)',
+    color: 'purple',
+    focal: '1ª persona (Agente)',
+    satelite: '2ª persona (Paciente)',
+    explicacion: esMinimo
+      ? 'Entre Yo y Tú (diálogo mínimo), el verbo toma -e- y la terminación dual -yu (tú y yo).'
+      : 'Cuando participan 3 o más personas entre 1ª y 2ª (diálogo expandido), se usa la forma unificada -wiyiñ.',
+    oracionEjemplo: `Iñche ${r}${suf1a2}.`,
+    traduccion: esMinimo
+      ? `Yo te ${verbo.significado.split('/')[0].trim()} (a ti).`
+      : `Yo/nosotros te/los ${verbo.significado.split('/')[0].trim()} (a ti / a ustedes).`,
+  };
+}
+
+export const EJERCICIOS_INTERACCION = [
+  {
+    id: 1,
+    consigna: 'Yo lo/la miré (1ª sing. → 3ª)',
+    verbo: 'leli',
+    correcta: 'lelifin', // nota: la ortografía correcta lleva ñ -> lelifiñ
+    formaExacta: 'lelifiñ',
+    opciones: ['lelifiñ', 'lelienew', 'lelien', 'lelieyu'],
+    pista: 'Forma directa: 1ª persona actúa sobre 3ª persona (-fi + -ñ).',
+  },
+  {
+    id: 2,
+    consigna: 'Él o ella me vio (3ª → 1ª sing.)',
+    verbo: 'pe',
+    formaExacta: 'peenew',
+    opciones: ['pefiñ', 'peenew', 'peeymew', 'peen'],
+    pista: 'Forma inversa: 1ª persona es paciente focal y 3ª es agente satélite (-e...ew).',
+  },
+  {
+    id: 3,
+    consigna: 'Tú me ayudaste (2ª sing. → 1ª sing.)',
+    verbo: 'kellu',
+    formaExacta: 'kelluen',
+    opciones: ['kellufimi', 'kellueyu', 'kelluen', 'kelluenew'],
+    pista: 'Diálogo mínimo inverso (2ª sing. → 1ª sing.): raíz + -e- + -n.',
+  },
+  {
+    id: 4,
+    consigna: 'Yo te dije (1ª sing. → 2ª sing.)',
+    verbo: 'feypi',
+    formaExacta: 'feypieyu',
+    opciones: ['feypien', 'feypifiñ', 'feypieyu', 'feypieymew'],
+    pista: 'Diálogo mínimo (tú y yo): lleva -e- y terminación dual -yu.',
+  },
+  {
+    id: 5,
+    consigna: 'Él o ella te buscó (3ª → 2ª sing.)',
+    verbo: 'kintu',
+    formaExacta: 'kintueymew',
+    opciones: ['kintufimi', 'kintueymew', 'kintuenew', 'kintueyew'],
+    pista: 'Forma inversa hacia 2ª singular: -e- + -y- + -mew.',
+  },
+  {
+    id: 6,
+    consigna: 'Ustedes (varios) me llamaron (2ª pl. → 1ª sing.)',
+    verbo: 'mütrüm',
+    formaExacta: 'mütrümmun',
+    opciones: ['mütrümfimün', 'mütrümmun', 'mütrümen', 'mütrümeñmew'],
+    pista: 'Cuando 2ª dual o plural actúa sobre 1ª sing., se usa -mu- + -n.',
+  },
+];
