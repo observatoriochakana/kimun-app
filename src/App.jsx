@@ -302,68 +302,72 @@ export default function App() {
       <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-[1px] pointer-events-none" />
 
       <div className="relative z-10 max-w-5xl mx-auto space-y-6">
-        <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+
+        <header className="flex flex-col gap-3 border-b border-slate-800/80 pb-3">
+          {/* FILA 1: Logo + Título a la izquierda | Estado y Botones a la derecha */}
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
               <img
                 src="/logo-192.png"
                 alt="Logo Kimün App"
                 className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shadow-lg shadow-emerald-950/50 object-cover shrink-0"
               />
-              <div>
-                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">Kimün App</h1>
-                <p className="text-[11px] text-slate-400">
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white truncate">
+                  Kimün App
+                </h1>
+                <p className="text-[11px] text-slate-400 truncate">
                   Alfabeto Mapuche Unificado · {itemsActivos.length} entradas
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-                            {sinConexion && (
+            <div className="flex items-center gap-2 shrink-0">
+              {sinConexion && (
                 <span
                   title="Usando caché local sin acceso a internet"
                   className="flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse"
                 >
                   <WifiOff className="w-3.5 h-3.5 shrink-0" />
-                  <span>Sin conexión</span>
+                  <span className="hidden sm:inline">Sin conexión</span>
                 </span>
               )}
 
-           {avisoActualizado && (
-             <span className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40">
-               {avisoActualizado}
-             </span>
-           )}
+              {avisoActualizado && (
+                <span className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                  {avisoActualizado}
+                </span>
+              )}
 
-           {eventoInstalar && (
-             <button
-               type="button"
-               onClick={instalarApp}
-               title="Instalar Kimün App en este dispositivo"
-               aria-label="Instalar Kimün App"
-               className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/40 transition active:scale-95 shrink-0"
-             >
-               <Download className="w-4 h-4" />
-             </button>
-           )}
+              {eventoInstalar && (
+                <button
+                  type="button"
+                  onClick={instalarApp}
+                  title="Instalar Kimün App en este dispositivo"
+                  aria-label="Instalar Kimün App"
+                  className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/40 transition active:scale-95"
+                >
+                  <Download className="w-4 h-4" />
+                </button>
+              )}
 
-           <button
-             type="button"
-             onClick={manejarActualizarApp}
-             title="Actualizar y sincronizar toda la app"
-             aria-label="Actualizar app"
-             className="p-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-950/40 transition active:scale-95 shrink-0"
-           >
-             <RefreshCw className={`w-4 h-4 ${actualizando ? 'animate-spin' : ''}`} />
-           </button>
-
+              <button
+                type="button"
+                onClick={manejarActualizarApp}
+                title="Actualizar y sincronizar toda la app"
+                aria-label="Actualizar app"
+                className="p-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-950/40 transition active:scale-95"
+              >
+                <RefreshCw className={`w-4 h-4 ${actualizando ? 'animate-spin' : ''}`} />
+              </button>
             </div>
           </div>
 
-          <nav className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 gap-1">
+          {/* FILA 2: Las 7 pestañas en una sola línea en PC y cuadrícula cómoda en celular */}
+          <nav className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 gap-1">
             <button
               onClick={() => setPestana('diccionario')}
-              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
                 pestana === 'diccionario'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -375,7 +379,7 @@ export default function App() {
 
             <button
               onClick={() => setPestana('flashcards')}
-              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
                 pestana === 'flashcards'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -387,7 +391,7 @@ export default function App() {
 
             <button
               onClick={() => setPestana('voz')}
-              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
                 pestana === 'voz'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -399,7 +403,7 @@ export default function App() {
 
             <button
               onClick={() => setPestana('quiz')}
-              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
                 pestana === 'quiz'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -411,7 +415,7 @@ export default function App() {
 
             <button
               onClick={() => setPestana('conjugacion')}
-              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
                 pestana === 'conjugacion'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -423,7 +427,7 @@ export default function App() {
 
             <button
               onClick={() => setPestana('laboratorio')}
-              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
                 pestana === 'laboratorio'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
@@ -433,9 +437,9 @@ export default function App() {
               <span className="truncate">Laboratorio</span>
             </button>
 
-                     <button
+         <button
            onClick={() => setPestana('oraciones')}
-           className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition ${
+           className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
              pestana === 'oraciones'
                ? 'bg-emerald-600 text-white shadow'
                : 'text-slate-400 hover:text-white'
@@ -444,9 +448,8 @@ export default function App() {
            <ArrowRightLeft className="w-4 h-4 shrink-0" />
            <span className="truncate">Oraciones</span>
          </button>
-
-          </nav>
-        </header>
+       </nav>
+     </header>
 
         {pestana === 'diccionario' && (
           <Diccionario onCambiarItems={() => setRefreshKey((k) => k + 1)} />
