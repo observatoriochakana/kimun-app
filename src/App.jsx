@@ -333,18 +333,27 @@ export default function App() {
              </span>
            )}
 
-           {/* ✅ AQUÍ ES SU LUGAR CORRECTO: */}
-           {eventoInstalar && (
-             <button
-               type="button"
-               onClick={instalarApp}
-               title="Instalar Kimün App en este dispositivo"
-               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-950/40 transition active:scale-95"
-             >
-               <Download className="w-4 h-4" />
-               <span>Instalar</span>
-             </button>
-           )}
+              {eventoInstalar && (
+                <button
+                  type="button"
+                  onClick={instalarApp}
+                  title="Instalar Kimün App en este dispositivo"
+                  aria-label="Instalar Kimün App"
+                  className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/40 transition active:scale-95 shrink-0"
+                >
+                  <Download className="w-4 h-4" />
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={manejarActualizarApp}
+                title="Actualizar y sincronizar toda la app"
+                aria-label="Actualizar app"
+                className="p-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-950/40 transition active:scale-95 shrink-0"
+              >
+                <RefreshCw className={`w-4 h-4 ${actualizando ? 'animate-spin' : ''}`} />
+              </button>
 
            <button
              type="button"
@@ -359,7 +368,7 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="grid grid-cols-3 sm:flex sm:items-center bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 gap-1">
+          <nav className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 gap-1">
             <button
               onClick={() => setPestana('diccionario')}
               className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
