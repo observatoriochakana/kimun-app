@@ -32,9 +32,7 @@ export default function RelacionesGramaticales() {
     setAgenteId(pacienteId);
     setPacienteId(agenteId);
   };
-
-  const ejercicioActual = EJERCICIOS_INTERACCION[idxEjercicio];
-
+  
     return (
     <div className="space-y-6">
       <section className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
