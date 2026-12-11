@@ -6,6 +6,7 @@ import {
 } from './utils/foneticaMapudungun';
 import RelacionesGramaticales from './components/RelacionesGramaticales';
 import {
+  Award,
   VolumeX,
   ArrowRightLeft,
   WifiOff,
@@ -31,6 +32,9 @@ import Diccionario from './components/Diccionario';
 import Quiz from './components/Quiz';
 import LaboratorioMorfologico from './components/LaboratorioMorfologico';
 import { DICCIONARIO_ITEMS } from './utils/diccionarioData';
+import Allkutun from './components/Allkutun';
+import Pentukun from './components/Pentukun';
+import PanelProgreso from './components/PanelProgreso';
 
 function TarjetasFlashcards({ items }) {
   const [categoria, setCategoria] = useState('Todas');
@@ -388,7 +392,7 @@ export default function App() {
           </div>
 
           {/* FILA 2: Las 7 pestañas en una sola línea en PC y cuadrícula cómoda en celular */}
-          <nav className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 gap-1">
+          <nav className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-8 bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 gap-1">
             <button
               onClick={() => setPestana('diccionario')}
               className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
@@ -472,6 +476,18 @@ export default function App() {
            <ArrowRightLeft className="w-4 h-4 shrink-0" />
            <span className="truncate">Oraciones</span>
          </button>
+                  <button
+           onClick={() => setPestana('kimunplus')}
+           className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+             pestana === 'kimunplus'
+               ? 'bg-emerald-600 text-white shadow'
+               : 'text-slate-400 hover:text-white'
+           }`}
+         >
+           <Award className="w-4 h-4 shrink-0" />
+           <span className="truncate">Kimün+</span>
+         </button>
+
        </nav>
      </header>
 
@@ -516,6 +532,17 @@ export default function App() {
 
         )}
              {pestana === 'oraciones' && <RelacionesGramaticales />}
+              
+              {pestana === 'kimunplus' && (
+       <div className="space-y-6">
+         <PanelProgreso
+           glosarioPersonal={glosarioPersonal}
+           onRestaurarGlosario={setGlosarioPersonal}
+         />
+         <Pentukun />
+         <Allkutun />
+       </div>
+     )}
 
       </div>
     </div>
