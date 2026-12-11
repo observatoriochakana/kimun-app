@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Volume2, Languages, Sparkles, CheckCircle2, HelpCircle } from 'lucide-react';
+import { Volume2, Languages, Sparkles, CheckCircle2, Flame } from 'lucide-react';
 import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
 
 const VERBOS_BASE = [
@@ -105,6 +105,12 @@ export default function Conjugacion() {
   const [reto, setReto] = useState(null);
   const [respuestaUsuario, setRespuestaUsuario] = useState(null);
   const [etiquetaRes, setEtiquetaRes] = useState('');
+    const [puntosConj, setPuntosConj] = useState(
+    () => Number(localStorage.getItem('kimun_conj_pts')) || 0
+  );
+  const [rachaConj, setRachaConj] = useState(
+    () => Number(localStorage.getItem('kimun_conj_racha')) || 0
+  );
   const [progresoConj, setProgresoConj] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('kimun_conj_dif')) || {};
@@ -177,12 +183,26 @@ export default function Conjugacion() {
     if (opcion === reto.correcta) {
       guardarProgreso(reto.clave, 'facil');
       setEtiquetaRes('🟢 Recordatorio: Fácil');
-    } else if (previo === 'dificil' || previo === 'muy_dificil') {
-      guardarProgreso(reto.clave, 'muy_dificil');
-      setEtiquetaRes('🔴 Recordatorio: Muy difícil');
+      setPuntosConj((prev) => {
+        const nuevo = prev + 10;
+        localStorage.setItem('kimun_conj_pts', String(nuevo));
+        return nuevo;
+      });
+      setRachaConj((r) => {
+        const nueva = r + 1;
+        localStorage.setItem('kimun_conj_racha', String(nueva));
+        return nueva;
+      });
     } else {
-      guardarProgreso(reto.clave, 'dificil');
-      setEtiquetaRes('🟠 Recordatorio: Difícil');
+      setRachaConj(0);
+      localStorage.setItem('kimun_conj_racha', '0');
+      if (previo === 'dificil' || previo === 'muy_dificil') {
+        guardarProgreso(reto.clave, 'muy_dificil');
+        setEtiquetaRes('🔴 Recordatorio: Muy difícil');
+      } else {
+        guardarProgreso(reto.clave, 'dificil');
+        setEtiquetaRes('🟠 Recordatorio: Difícil');
+      }
     }
   };
 
@@ -355,6 +375,26 @@ export default function Conjugacion() {
                     {nivelRetoActual === 'muy_dificil' && '🔴 Muy difícil'}
                   </span>
                 )}
+              </div>
+
+                              <div className="flex items-center gap-1.5">
+                <span
+                  title="Racha de aciertos seguidos"
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold ${
+                    rachaConj > 0
+                      ? 'bg-orange-500/20 border-orange-500/40 text-orange-300'
+                      : 'bg-slate-900 border-slate-700 text-slate-400'
+                  }`}
+                >
+                  <Flame className="w-3.5 h-3.5" /> {rachaConj}
+                </span>
+
+                <span
+                  title="Puntos acumulados en Conjugación"
+                  className="px-2.5 py-1 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold"
+                >
+                  {puntosConj} pts
+                </span>
               </div>
 
               <span className="px-2.5 py-1 rounded-lg bg-emerald-950/60 border border-emerald-800/60 text-emerald-300 text-[11px] font-semibold">
