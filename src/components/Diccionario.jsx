@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { DICCIONARIO_ITEMS, CATEGORIAS_DICCIONARIO } from '../utils/diccionarioData';
 
+import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
+
 const STORAGE_KEY = 'kimun_diccionario_custom';
 
 export default function Diccionario({ onCambiarItems }) {
@@ -71,14 +73,12 @@ export default function Diccionario({ onCambiarItems }) {
   });
 
   const pronunciar = (item) => {
-    window.speechSynthesis.cancel();
-    const baseAudio = item.foneticaAudio?.trim()
-      ? item.foneticaAudio
-      : item.mapudungun.replace(/ü/g, 'e').replace(/Ü/g, 'E');
-    const utterance = new SpeechSynthesisUtterance(baseAudio);
-    utterance.lang = 'es-CL';
-    utterance.rate = 0.88;
-    window.speechSynthesis.speak(utterance);
+    const tieneGuiaManual = Boolean(item.foneticaAudio?.trim());
+    const textoBase = tieneGuiaManual ? item.foneticaAudio.trim() : item.mapudungun;
+
+    pronunciarMapudungun(textoBase, {
+      usarVozFrancesaParaU: !tieneGuiaManual,
+    });
   };
 
   const iniciarEdicion = (item) => {

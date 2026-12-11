@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { pronunciarMapudungun } from './utils/foneticaMapudungun';
 import {
   WifiOff,
   Download,
@@ -91,12 +92,7 @@ function TarjetasFlashcards({ items }) {
 
   const escucharPronunciacion = (e, texto) => {
     e.stopPropagation();
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(texto);
-    utterance.lang = 'es-CL';
-    utterance.rate = 0.88;
-    window.speechSynthesis.speak(utterance);
+    pronunciarMapudungun(texto, { usarVozFrancesaParaU: true });
   };
 
   if (!tarjetaActual) return null;
