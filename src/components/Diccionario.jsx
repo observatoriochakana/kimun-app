@@ -59,13 +59,14 @@ export default function Diccionario({ onCambiarItems }) {
   }, []);
 
   const itemsFiltrados = items.filter((item) => {
+    if (!item || typeof item !== 'object' || !item.mapudungun) return false;
     const coincideCategoria =
       categoriaActiva === 'Todas' || item.categoria === categoriaActiva;
     const texto = busqueda.toLowerCase();
     const coincideTexto =
-      item.mapudungun.toLowerCase().includes(texto) ||
-      item.espanol.toLowerCase().includes(texto) ||
-      (item.ejemplo || '').toLowerCase().includes(texto);
+      String(item.mapudungun || '').toLowerCase().includes(texto) ||
+      String(item.espanol || '').toLowerCase().includes(texto) ||
+      String(item.ejemplo || '').toLowerCase().includes(texto);
     return coincideCategoria && coincideTexto;
   });
 
