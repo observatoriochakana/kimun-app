@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Volume2, Languages, Sparkles, CheckCircle2, HelpCircle } from 'lucide-react';
+import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
 
 const VERBOS_BASE = [
   { raiz: 'Kim', infinitivo: 'Kimün', espanol: 'Saber / Aprender / Conocer', ejemplo: 'Kake aṉtü kimün mapudungun.' },
@@ -116,14 +117,7 @@ export default function Conjugacion() {
   };
 
   const hablar = (txt) => {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(
-      txt.replace(/ü/g, 'u').replace(/Ü/g, 'U').replace(/ḻ/g, 'l').replace(/ṉ/g, 'n').replace(/ṯ/g, 't')
-    );
-    u.lang = 'es-CL';
-    u.rate = 0.85;
-    window.speechSynthesis.speak(u);
+    pronunciarMapudungun(txt, { usarVozFrancesaParaU: true, rate: 0.85 });
   };
 
   const generarReto = (difSeleccionada = filtroDif) => {

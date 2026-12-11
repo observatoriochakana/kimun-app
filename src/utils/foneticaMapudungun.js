@@ -53,7 +53,10 @@ export function adaptarFoneticaMapudungun(texto) {
     .map((fragmento) => {
       if (!/[a-zA-ZñÑüÜ]/.test(fragmento)) return fragmento;
 
-      let f = fragmento;
+      let f = fragmento
+        .replace(/ḻ/g, 'l').replace(/Ḻ/g, 'L')
+        .replace(/ṉ/g, 'n').replace(/Ṉ/g, 'N')
+        .replace(/ṯ/g, 't').replace(/Ṯ/g, 'T');
 
       // 1. Ajustar acentuación para evitar el efecto agudo del español
       f = acentuarNaturalmente(f);

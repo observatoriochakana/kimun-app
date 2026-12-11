@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Volume2, Brain, Sparkles, Flame, RotateCcw } from 'lucide-react';
 import { DICCIONARIO_ITEMS, CATEGORIAS_DICCIONARIO } from '../utils/diccionarioData';
+import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
 
 const TECLAS = ['ü', 'ḻ', 'ṉ', 'ṯ', 'ñ', 'Ü', 'Ḻ', 'Ṉ', 'Ṯ', 'Ñ'];
 
@@ -34,14 +35,7 @@ export default function Quiz() {
   }, [progreso]);
 
   const hablar = (txt) => {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(
-      txt.replace(/ü/g, 'u').replace(/Ü/g, 'U').replace(/ḻ/g, 'l').replace(/ṉ/g, 'n').replace(/ṯ/g, 't')
-    );
-    u.lang = 'es-CL';
-    u.rate = 0.88;
-    window.speechSynthesis.speak(u);
+    pronunciarMapudungun(txt, { usarVozFrancesaParaU: true, rate: 0.88 });
   };
 
   const nuevaPregunta = (progActual = progreso) => {
