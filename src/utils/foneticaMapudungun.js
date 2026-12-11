@@ -150,7 +150,28 @@ export function adaptarFoneticaMapudungun(texto) {
     .join('');
 }
 
+const STORAGE_SILENCIO = 'kimun_modo_silencioso';
+
+export function obtenerModoSilencioso() {
+  try {
+    return localStorage.getItem(STORAGE_SILENCIO) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function establecerModoSilencioso(activo) {
+  try {
+    localStorage.setItem(STORAGE_SILENCIO, activo ? '1' : '0');
+  } catch {}
+  if (activo && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
 export function pronunciarMapudungun(texto, opciones = {}) {
+    if (obtenerModoSilencioso()) return;
+
   if (!('speechSynthesis' in window) || !texto) return;
 
   window.speechSynthesis.cancel();

@@ -1,7 +1,12 @@
 import { useState, useMemo, useEffect } from 'react';
-import { pronunciarMapudungun } from './utils/foneticaMapudungun';
+import {
+  pronunciarMapudungun,
+  obtenerModoSilencioso,
+  establecerModoSilencioso,
+} from './utils/foneticaMapudungun';
 import RelacionesGramaticales from './components/RelacionesGramaticales';
 import {
+  VolumeX,
   ArrowRightLeft,
   WifiOff,
   Download,
@@ -236,10 +241,15 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [actualizando, setActualizando] = useState(false);
   const [avisoActualizado, setAvisoActualizado] = useState('');
+  const [eventoInstalar, setEventoInstalar] = useState(null);
+  const [sinConexion, setSinConexion] = useState(!navigator.onLine);
+  const [silenciado, setSilenciado] = useState(() => obtenerModoSilencioso());
 
-    const [eventoInstalar, setEventoInstalar] = useState(null);
-
-      const [sinConexion, setSinConexion] = useState(!navigator.onLine);
+  const alternarSilencio = () => {
+    const nuevoEstado = !silenciado;
+    setSilenciado(nuevoEstado);
+    establecerModoSilencioso(nuevoEstado);
+  };
 
   useEffect(() => {
     const irOffline = () => setSinConexion(true);
@@ -338,6 +348,20 @@ export default function App() {
                   {avisoActualizado}
                 </span>
               )}
+
+                            <button
+                type="button"
+                onClick={alternarSilencio}
+                title={silenciado ? 'Activar sonido de la app' : 'Silenciar app (modo silencioso)'}
+                aria-label={silenciado ? 'Activar sonido' : 'Silenciar app'}
+                className={`p-2.5 rounded-xl border transition active:scale-95 ${
+                  silenciado
+                    ? 'bg-rose-600/25 border-rose-500/60 text-rose-300 hover:bg-rose-600/35'
+                    : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+                }`}
+              >
+                {silenciado ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
 
               {eventoInstalar && (
                 <button
