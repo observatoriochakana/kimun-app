@@ -8,14 +8,30 @@ export default function LaboratorioMorfologico({ onGuardarPalabra }) {
   const [textoReescrito, setTextoReescrito] = useState('');
   const [notaEdicion, setNotaEdicion] = useState('');
 
+  const GRUPOS_EXCLUYENTES = [
+    ['pa', 'pu'],                // Dirección: hacia acá vs. hacia allá
+    ['n', 'ymi', 'y', 'yiñ', 'iñ'], // Persona gramatical (solo una persona por verbo)
+    ['tu', 'fu'],                // Mutuamente excluyentes según tu regla
+  ];
+
   const toggleParticula = (particula) => {
     const existe = particulasActivas.some((p) => p.id === particula.id);
+
     if (existe) {
       setParticulasActivas(particulasActivas.filter((p) => p.id !== particula.id));
-    } else {
-      const nuevas = [...particulasActivas, particula].sort((a, b) => a.orden - b.orden);
-      setParticulasActivas(nuevas);
+      return;
     }
+
+    // Buscar si pertenece a un grupo excluyente
+    const grupo = GRUPOS_EXCLUYENTES.find((g) => g.includes(particula.forma));
+
+    // Quitar cualquier otra partícula activa que pertenezca al mismo grupo
+    const filtradas = grupo
+      ? particulasActivas.filter((p) => !grupo.includes(p.forma))
+      : particulasActivas;
+
+    const nuevas = [...filtradas, particula].sort((a, b) => a.orden - b.orden);
+    setParticulasActivas(nuevas);
   };
 
   const palabraConstruida =
