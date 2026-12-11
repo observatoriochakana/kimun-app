@@ -106,9 +106,22 @@ function TarjetasFlashcards({ items }) {
     );
   };
 
-  const escucharPronunciacion = (e, texto) => {
+  const escucharPronunciacion = (e, item) => {
     e.stopPropagation();
-    pronunciarMapudungun(texto, { usarVozFrancesaParaU: true });
+    if (!item) return;
+
+    if (item.audioPropio) {
+      const audio = new Audio(item.audioPropio);
+      audio.play().catch(() => {});
+      return;
+    }
+
+    const tieneGuiaManual = Boolean(item.foneticaAudio?.trim());
+    const textoBase = tieneGuiaManual ? item.foneticaAudio.trim() : item.mapudungun;
+
+    pronunciarMapudungun(textoBase, {
+      usarVozFrancesaParaU: !tieneGuiaManual,
+    });
   };
 
   if (!tarjetaActual) return null;
@@ -163,12 +176,23 @@ function TarjetasFlashcards({ items }) {
           <span className="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             {tarjetaActual.categoria} · #{tarjetaActual.id}
           </span>
-          <button
-            onClick={(e) => escucharPronunciacion(e, tarjetaActual.mapudungun)}
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white transition"
-          >
-            <Volume2 className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            {tarjetaActual.audioPropio && (
+              <span
+                title="Pronunciación grabada con voz real"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30"
+              >
+                <Mic className="w-3 h-3" /> Voz real
+              </span>
+            )}
+            <button
+              onClick={(e) => escucharPronunciacion(e, tarjetaActual)}
+              className="p-2.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white transition"
+            >
+              <Volume2 className="w-5 h-5" />
+            </button>
+          </div>
+
         </div>
 
         <div className="my-6 text-center space-y-3">
@@ -371,7 +395,7 @@ export default function App() {
                 </span>
               )}
                           <a
-                href="https://mercadopago.cl"
+                href="https://link.mercadopago.cl/edicioneschakana2026"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Realizar una donación voluntaria (Trafkin)"
