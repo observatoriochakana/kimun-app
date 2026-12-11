@@ -220,3 +220,50 @@ export const EJERCICIOS_INTERACCION = [
     pista: 'Cuando 2ª dual o plural actúa sobre 1ª sing., se usa -mu- + -n.',
   },
 ];
+
+export const FRASE_NOMINAL_DATA = {
+  demostrativos: [
+    { id: 'none', forma: '', significado: '(Sin demostrativo)' },
+    { id: 'ta', forma: 'ta', significado: 'este/a (presentador)' },
+    { id: 'tufa', forma: 'tüfa', significado: 'este/a' },
+    { id: 'feychi', forma: 'feychi', significado: 'ese/a / aquel' },
+    { id: 'ti', forma: 'ti', significado: 'el / la (definido)' },
+  ],
+  posesivos: [
+    { id: 'none', forma: '', significado: '(Sin posesivo)' },
+    { id: 'ni', forma: 'ñi', significado: 'mi / su' },
+    { id: 'mi', forma: 'mi', significado: 'tu' },
+    { id: 'yu', forma: 'yu', significado: 'nuestro/a (de 2)' },
+    { id: 'in', forma: 'iñ', significado: 'nuestro/a (plural)' },
+    { id: 'mu', forma: 'mu', significado: 'vuestro/a (de 2)' },
+    { id: 'mun', forma: 'mün', significado: 'vuestro/a (plural)' },
+  ],
+  numerales: [
+    { id: 'none', forma: '', significado: '(Sin numeral)', esPlural: false },
+    { id: 'kine', forma: 'kiñe', significado: 'un / una (1)', esPlural: false },
+    { id: 'epu', forma: 'epu', significado: 'dos (2)', esPlural: true },
+    { id: 'kula', forma: 'küla', significado: 'tres (3)', esPlural: true },
+    { id: 'meli', forma: 'meli', significado: 'cuatro (4)', esPlural: true },
+    { id: 'kechu', forma: 'kechu', significado: 'cinco (5)', esPlural: true },
+    { id: 'fentren', forma: 'fentren', significado: 'muchos/as', esPlural: true },
+  ],
+  adjetivos: [
+    { id: 'none', forma: '', significado: '(Sin adjetivo)' },
+    { id: 'kume', forma: 'küme', significado: 'bueno/a(s)' },
+    { id: 'kuru', forma: 'kurü', significado: 'negro/a(s)' },
+    { id: 'lig', forma: 'lig', significado: 'blanco/a(s)' },
+    { id: 'kelu', forma: 'kelü', significado: 'rojo/a(s)' },
+    { id: 'futa', forma: 'füta', significado: 'grande(s)' },
+    { id: 'pichi', forma: 'pichi', significado: 'pequeño/a(s)' },
+    { id: 'we', forma: 'we', significado: 'nuevo/a(s)' },
+  ],
+  sustantivos: [
+    { id: 'kawell', forma: 'kawell', significado: 'caballo', esAnimado: true },
+    { id: 'trewa', forma: 'trewa', significado: 'perro', esAnimado: true },
+    { id: 'wentru', forma: 'wentru', significado: 'hombre', esAnimado: true },
+    { id: 'domo', forma: 'domo', significado: 'mujer', esAnimado: true },
+    { id: 'ruka', forma: 'ruka', significado: 'casa', esAnimado: false },
+    { id: 'mamull', forma: 'mamüll', significado: 'árbol / leña', esAnimado: false },
+    { id: 'chilka', forma: 'chilka', significado: 'libro / carta', esAnimado: false },
+  ],
+};

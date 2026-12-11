@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import ConstructorNominal from './ConstructorNominal';
 import {
   ArrowRightLeft,
   Volume2,
@@ -265,6 +266,9 @@ export default function RelacionesGramaticales() {
           )}
         </div>
       </section>
+
+      <ConstructorNominal />
     </div>
   );
 }
+
