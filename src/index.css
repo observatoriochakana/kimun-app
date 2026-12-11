@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Evita que iOS haga zoom automático al tocar un input de búsqueda */
+@media screen and (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}

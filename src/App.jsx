@@ -1,6 +1,5 @@
 import { useState, useMemo } from 'react';
 import {
-  BookOpen,
   Mic,
   BookMarked,
   Brain,
@@ -199,33 +198,34 @@ function TarjetasFlashcards({ items }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2.5 sm:gap-3 pt-2">
         <button
           onClick={anteriorTarjeta}
-          className="flex items-center gap-1.5 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-sm font-medium transition"
+          className="order-1 flex items-center justify-center gap-1.5 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-sm font-medium transition"
         >
           <ChevronLeft className="w-4 h-4" /> Anterior
         </button>
 
         <button
           onClick={marcarAprendida}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition ${
+          className={`order-3 col-span-2 sm:order-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition ${
             esAprendida
               ? 'bg-emerald-600/20 border-emerald-500 text-emerald-300'
               : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
           }`}
         >
-          <CheckCircle2 className="w-4 h-4" />
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
           {esAprendida ? 'Marcada como aprendida' : 'Marcar como aprendida'}
         </button>
 
         <button
           onClick={siguienteTarjeta}
-          className="flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-medium transition shadow"
+          className="order-2 sm:order-3 flex items-center justify-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-medium transition shadow"
         >
           Siguiente <ChevronRight className="w-4 h-4" />
         </button>
       </div>
+
     </section>
   );
 }
@@ -261,7 +261,7 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 font-sans bg-cover bg-center bg-fixed relative"
+      className="min-h-[100dvh] bg-slate-950 text-slate-100 px-3 py-4 sm:p-6 md:p-8 font-sans bg-cover bg-center bg-fixed relative"
       style={{ backgroundImage: "url('/fondo-mapuche.png')" }}
     >
       <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-[1px] pointer-events-none" />
@@ -270,11 +270,13 @@ export default function App() {
         <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 shrink-0">
-              <div className="bg-emerald-600 p-2 rounded-xl shadow-lg shadow-emerald-900/30">
-                <BookOpen className="w-5 h-5 text-white" />
-              </div>
+              <img
+                src="/logo-192.png"
+                alt="Logo Kimün App"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shadow-lg shadow-emerald-950/50 object-cover shrink-0"
+              />
               <div>
-                <h1 className="text-xl font-bold tracking-tight text-white">Kimün App</h1>
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">Kimün App</h1>
                 <p className="text-[11px] text-slate-400">
                   Alfabeto Mapuche Unificado · {itemsActivos.length} entradas
                 </p>
