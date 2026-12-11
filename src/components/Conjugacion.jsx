@@ -54,7 +54,11 @@ function conjugarForma(raiz, tiempo, persona, esNegativo = false) {
 
   if (tiempo === 'presente') {
     if (!esNegativo) {
-      const suf = persona.id === '1s' || persona.id === '1p' ? enlace + persona.ind : persona.ind;
+      if (persona.id === '1s' || persona.id === '1p') {
+        return raiz + enlace + persona.ind; // ej: Kimün, Kimiñ
+      }
+      // Tras consonante, la semivocal 'y' pasa a vocal 'i' (ymi -> imi, y -> i, yu -> iyu...)
+      const suf = cons ? persona.ind.replace(/^y/, 'i') : persona.ind;
       return raiz + suf;
     }
     return raiz + 'la' + persona.ind;
@@ -70,7 +74,8 @@ function conjugarForma(raiz, tiempo, persona, esNegativo = false) {
     return raiz + (esNegativo ? 'lafu' : 'fu') + persona.ind;
   }
   if (tiempo === 'futuro') {
-    return raiz + (esNegativo ? 'laa' : 'a') + persona.ind;
+    // Evita 'aa' inserta 'y' epentética: la + a -> laya (ej: Kimlayan)
+    return raiz + (esNegativo ? 'laya' : 'a') + persona.ind;
   }
   if (tiempo === 'condicional') {
     return raiz + (esNegativo ? 'layafu' : 'afu') + persona.ind;
@@ -90,6 +95,7 @@ function conjugarForma(raiz, tiempo, persona, esNegativo = false) {
   }
   return raiz;
 }
+
 export default function Conjugacion() {
   const [verboIdx, setVerboIdx] = useState(0);
   const [tiempo, setTiempo] = useState('presente');
