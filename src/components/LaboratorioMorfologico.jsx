@@ -165,6 +165,24 @@ export default function LaboratorioMorfologico({ onGuardarPalabra }) {
             <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               2. Agrega partículas (Sufijos)
             </label>
+            <div className="flex flex-wrap gap-1">
+              {CATEGORIAS_PARTICULAS.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoriaFiltro(cat)}
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition ${
+                    categoriaFiltro === cat
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="flex flex-wrap gap-1.5">
             {particulasVisibles.map((part) => {
               const activa = particulasActivas.some((p) => p.id === part.id);
@@ -191,29 +209,6 @@ export default function LaboratorioMorfologico({ onGuardarPalabra }) {
                       : `${part.categoria}: ${part.funcion}`
                   }
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${estiloBoton}`}
-                >
-                  -{part.forma}
-                </button>
-              );
-            })}
-          </div>
-
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {particulasVisibles.map((part) => {
-              const activa = particulasActivas.some((p) => p.id === part.id);
-              return (
-                <button
-                  key={part.id}
-                  type="button"
-                  onClick={() => toggleParticula(part)}
-                  title={`${part.categoria}: ${part.funcion}`}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    activa
-                      ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-sm'
-                      : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-slate-600'
-                  }`}
                 >
                   -{part.forma}
                 </button>
