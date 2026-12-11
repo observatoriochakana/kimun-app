@@ -34,8 +34,12 @@ export default function LaboratorioMorfologico({ onGuardarPalabra }) {
     setParticulasActivas(nuevas);
   };
 
-  const palabraConstruida =
-    raizSeleccionada.raiz + particulasActivas.map((p) => p.forma).join('');
+    const terminaEnConsonante = /[mnñlrwy]$/i.test(raizSeleccionada.raiz);
+  const sufijosUnidos = particulasActivas.map((p) => p.forma).join('');
+  const necesitaEnlace = terminaEnConsonante && /^(n|yiñ)$/.test(sufijosUnidos);
+  const enlace = necesitaEnlace ? 'ü' : '';
+
+  const palabraConstruida = raizSeleccionada.raiz + enlace + sufijosUnidos;
 
   const convertirARaguileo = () => {
     let resultado = textoOriginal;
@@ -135,6 +139,7 @@ export default function LaboratorioMorfologico({ onGuardarPalabra }) {
           <div className="text-xs text-slate-400">Palabra resultante:</div>
           <div className="text-3xl font-extrabold tracking-wide text-emerald-300">
             {raizSeleccionada.raiz}
+            {enlace && <span className="text-sky-300">{enlace}</span>}
             {particulasActivas.map((p) => (
               <span key={p.id} className="text-amber-300">
                 {p.forma}

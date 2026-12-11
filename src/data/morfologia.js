@@ -9,15 +9,15 @@ export const RAICES = [
 
 export const PARTICULAS = [
   { id: 'tu', forma: 'tu', funcion: 'Reiterativo / acción de regreso o toma', orden: 1 },
-  { id: 'pa', forma: 'pa', funcion: 'Dirección hacia aquí (cislocativo)', orden: 1 },
-  { id: 'pu', forma: 'pu', funcion: 'Dirección hacia allá (translocativo)', orden: 1 },
-  { id: 'la', forma: 'la', funcion: 'Negación en modo real ("no")', orden: 2 },
-  { id: 'a', forma: 'a', funcion: 'Tiempo futuro ("va a...")', orden: 3 },
-  { id: 'fu', forma: 'fu', funcion: 'Ruptura / pasado o acción frustrada', orden: 3 },
-  { id: 'n', forma: 'n', funcion: '1ª persona singular ("yo")', orden: 4 },
-  { id: 'ymi', forma: 'ymi', funcion: '2ª persona singular ("tú")', orden: 4 },
-  { id: 'y', forma: 'y', funcion: '3ª persona singular ("él/ella")', orden: 4 },
-  { id: 'yiñ', forma: 'yiñ', funcion: '1ª persona plural ("nosotros/as")', orden: 4 },
+  { id: 'pa', forma: 'pa', funcion: 'Dirección hacia aquí (cislocativo)', orden: 2 },
+  { id: 'pu', forma: 'pu', funcion: 'Dirección hacia allá (translocativo)', orden: 2 },
+  { id: 'la', forma: 'la', funcion: 'Negación en modo real ("no")', orden: 3 },
+  { id: 'a', forma: 'a', funcion: 'Tiempo futuro ("va a...")', orden: 4 },
+  { id: 'fu', forma: 'fu', funcion: 'Ruptura / pasado o acción frustrada', orden: 4 },
+  { id: 'n', forma: 'n', funcion: '1ª persona singular ("yo")', orden: 5 },
+  { id: 'ymi', forma: 'ymi', funcion: '2ª persona singular ("tú")', orden: 5 },
+  { id: 'y', forma: 'y', funcion: '3ª persona singular ("él/ella")', orden: 5 },
+  { id: 'yiñ', forma: 'yiñ', funcion: '1ª persona plural ("nosotros/as")', orden: 5 },
 ];
 
 export const REGLAS_GRAFIA = [
