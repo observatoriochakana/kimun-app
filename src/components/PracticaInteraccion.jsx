@@ -21,9 +21,16 @@ export default function PracticaInteraccion() {
   const [respuesta, setRespuesta] = useState(null);
   const [piezasElegidas, setPiezasElegidas] = useState([]);
 
+  const [puntosTotales, setPuntosTotales] = useState(
+    () => Number(localStorage.getItem('kimun_oraciones_pts')) || 0
+  );
   const [aciertos, setAciertos] = useState(0);
-  const [racha, setRacha] = useState(0);
-  const [mejorRacha, setMejorRacha] = useState(0);
+  const [racha, setRacha] = useState(
+    () => Number(localStorage.getItem('kimun_oraciones_racha')) || 0
+  );
+  const [mejorRacha, setMejorRacha] = useState(
+    () => Number(localStorage.getItem('kimun_oraciones_mejor_racha')) || 0
+  );
   const [fallados, setFallados] = useState([]);
   const [rondaTerminada, setRondaTerminada] = useState(false);
 
@@ -46,13 +53,23 @@ export default function PracticaInteraccion() {
 
     if (valorElegido === actual.formaExacta) {
       setAciertos((a) => a + 1);
+      setPuntosTotales((prev) => {
+        const nuevo = prev + 10;
+        localStorage.setItem('kimun_oraciones_pts', String(nuevo));
+        return nuevo;
+      });
       setRacha((r) => {
         const nueva = r + 1;
-        if (nueva > mejorRacha) setMejorRacha(nueva);
+        localStorage.setItem('kimun_oraciones_racha', String(nueva));
+        if (nueva > mejorRacha) {
+          setMejorRacha(nueva);
+          localStorage.setItem('kimun_oraciones_mejor_racha', String(nueva));
+        }
         return nueva;
       });
     } else {
       setRacha(0);
+      localStorage.setItem('kimun_oraciones_racha', '0');
       setFallados((prev) => [...prev, actual]);
     }
 
@@ -121,6 +138,14 @@ export default function PracticaInteraccion() {
           >
             <Flame className="w-3.5 h-3.5" /> {racha}
           </span>
+
+          <span
+            title="Puntos acumulados en Oraciones"
+            className="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300"
+          >
+            {puntosTotales} pts
+          </span>
+
           {!rondaTerminada && (
             <span className="px-3 py-1.5 rounded-xl bg-slate-800 text-emerald-300 border border-slate-700">
               {aciertos}/{ejercicios.length} · Pregunta {indice + 1}/{ejercicios.length}
