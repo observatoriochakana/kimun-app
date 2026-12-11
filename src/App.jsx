@@ -1,6 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
 import { pronunciarMapudungun } from './utils/foneticaMapudungun';
+import RelacionesGramaticales from './components/RelacionesGramaticales';
 import {
+  ArrowRightLeft,
   WifiOff,
   Download,
   Mic,
@@ -333,38 +335,28 @@ export default function App() {
              </span>
            )}
 
-              {eventoInstalar && (
-                <button
-                  type="button"
-                  onClick={instalarApp}
-                  title="Instalar Kimün App en este dispositivo"
-                  aria-label="Instalar Kimün App"
-                  className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/40 transition active:scale-95 shrink-0"
-                >
-                  <Download className="w-4 h-4" />
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={manejarActualizarApp}
-                title="Actualizar y sincronizar toda la app"
-                aria-label="Actualizar app"
-                className="p-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-950/40 transition active:scale-95 shrink-0"
-              >
-                <RefreshCw className={`w-4 h-4 ${actualizando ? 'animate-spin' : ''}`} />
-              </button>
+           {eventoInstalar && (
+             <button
+               type="button"
+               onClick={instalarApp}
+               title="Instalar Kimün App en este dispositivo"
+               aria-label="Instalar Kimün App"
+               className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/40 transition active:scale-95 shrink-0"
+             >
+               <Download className="w-4 h-4" />
+             </button>
+           )}
 
            <button
              type="button"
              onClick={manejarActualizarApp}
+             title="Actualizar y sincronizar toda la app"
+             aria-label="Actualizar app"
+             className="p-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-950/40 transition active:scale-95 shrink-0"
+           >
+             <RefreshCw className={`w-4 h-4 ${actualizando ? 'animate-spin' : ''}`} />
+           </button>
 
-                title="Actualizar y sincronizar toda la app"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-lg shadow-sky-950/40 transition active:scale-95"
-              >
-                <RefreshCw className={`w-4 h-4 ${actualizando ? 'animate-spin' : ''}`} />
-                <span>Actualizar</span>
-              </button>
             </div>
           </div>
 
@@ -440,6 +432,19 @@ export default function App() {
               <FlaskConical className="w-4 h-4 shrink-0" />
               <span className="truncate">Laboratorio</span>
             </button>
+
+                     <button
+           onClick={() => setPestana('oraciones')}
+           className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition ${
+             pestana === 'oraciones'
+               ? 'bg-emerald-600 text-white shadow'
+               : 'text-slate-400 hover:text-white'
+           }`}
+         >
+           <ArrowRightLeft className="w-4 h-4 shrink-0" />
+           <span className="truncate">Oraciones</span>
+         </button>
+
           </nav>
         </header>
 
@@ -451,6 +456,7 @@ export default function App() {
         {pestana === 'quiz' && <Quiz key={`quiz-${refreshKey}`} />}
         {pestana === 'conjugacion' && <Conjugacion key={`conj-${refreshKey}`} />}
         {pestana === 'laboratorio' && (
+
           <div className="space-y-6">
             <LaboratorioMorfologico
               onGuardarPalabra={(nueva) =>
@@ -480,7 +486,10 @@ export default function App() {
               </section>
             )}
           </div>
+
         )}
+             {pestana === 'oraciones' && <RelacionesGramaticales />}
+
       </div>
     </div>
   );
