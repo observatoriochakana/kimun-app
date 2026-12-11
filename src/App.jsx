@@ -1,5 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
+  Download,
   Mic,
   BookMarked,
   Brain,
@@ -237,6 +238,26 @@ export default function App() {
   const [actualizando, setActualizando] = useState(false);
   const [avisoActualizado, setAvisoActualizado] = useState('');
 
+    const [eventoInstalar, setEventoInstalar] = useState(null);
+
+  useEffect(() => {
+    const manejarBeforeInstall = (e) => {
+      e.preventDefault();
+      setEventoInstalar(e);
+    };
+    window.addEventListener('beforeinstallprompt', manejarBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', manejarBeforeInstall);
+  }, []);
+
+  const instalarApp = async () => {
+    if (!eventoInstalar) return;
+    eventoInstalar.prompt();
+    const { outcome } = await eventoInstalar.userChoice;
+    if (outcome === 'accepted') {
+      setEventoInstalar(null);
+    }
+  };
+
   const itemsActivos = useMemo(() => {
     try {
       const guardados = localStorage.getItem('kimun_diccionario_custom');
@@ -247,6 +268,18 @@ export default function App() {
     } catch {}
     return DICCIONARIO_ITEMS;
   }, [refreshKey]);
+
+                {eventoInstalar && (
+                <button
+                  type="button"
+                  onClick={instalarApp}
+                  title="Instalar Kimün App en este dispositivo"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-950/40 transition active:scale-95"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Instalar</span>
+                </button>
+              )}
 
   const manejarActualizarApp = () => {
     setActualizando(true);
