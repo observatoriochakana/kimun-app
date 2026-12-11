@@ -35,6 +35,7 @@ import { DICCIONARIO_ITEMS } from './utils/diccionarioData';
 import Allkutun from './components/Allkutun';
 import Pentukun from './components/Pentukun';
 import PanelProgreso from './components/PanelProgreso';
+import LecturasInteractivas from './components/LecturasInteractivas';
 
 function TarjetasFlashcards({ items }) {
   const [categoria, setCategoria] = useState('Todas');
@@ -533,13 +534,14 @@ export default function App() {
         )}
              {pestana === 'oraciones' && <RelacionesGramaticales />}
               
-              {pestana === 'kimunplus' && (
+     {pestana === 'kimunplus' && (
        <div className="space-y-6">
          <PanelProgreso
            glosarioPersonal={glosarioPersonal}
            onRestaurarGlosario={setGlosarioPersonal}
          />
          <Pentukun />
+         <LecturasInteractivas />
          <Allkutun />
        </div>
      )}
