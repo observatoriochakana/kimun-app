@@ -15,7 +15,6 @@ import {
   VERBOS_TRANSITIVOS,
   PARTICIPANTES,
   construirInteraccion,
-  EJERCICIOS_INTERACCION,
 } from '../data/relacionesGramaticales';
 import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
 
@@ -23,10 +22,6 @@ export default function RelacionesGramaticales() {
   const [verboSel, setVerboSel] = useState(VERBOS_TRANSITIVOS[0]);
   const [agenteId, setAgenteId] = useState('1s');
   const [pacienteId, setPacienteId] = useState('3p');
-
-  const [idxEjercicio, setIdxEjercicio] = useState(0);
-  const [respuestaUsuario, setRespuestaUsuario] = useState(null);
-  const [puntos, setPuntos] = useState(0);
 
   const resultado = useMemo(
     () => construirInteraccion(verboSel, agenteId, pacienteId),
@@ -39,20 +34,6 @@ export default function RelacionesGramaticales() {
   };
 
   const ejercicioActual = EJERCICIOS_INTERACCION[idxEjercicio];
-
-  const seleccionarOpcion = (op) => {
-    if (respuestaUsuario) return;
-    setRespuestaUsuario(op);
-    if (op === ejercicioActual.formaExacta) {
-      setPuntos((p) => p + 1);
-    }
-    pronunciarMapudungun(op, { usarVozFrancesaParaU: true });
-  };
-
-  const siguienteEjercicio = () => {
-    setRespuestaUsuario(null);
-    setIdxEjercicio((prev) => (prev + 1) % EJERCICIOS_INTERACCION.length);
-  };
 
     return (
     <div className="space-y-6">
