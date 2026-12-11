@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import {
+  WifiOff,
   Download,
   Mic,
   BookMarked,
@@ -240,6 +241,21 @@ export default function App() {
 
     const [eventoInstalar, setEventoInstalar] = useState(null);
 
+      const [sinConexion, setSinConexion] = useState(!navigator.onLine);
+
+  useEffect(() => {
+    const irOffline = () => setSinConexion(true);
+    const irOnline = () => setSinConexion(false);
+
+    window.addEventListener('offline', irOffline);
+    window.addEventListener('online', irOnline);
+
+    return () => {
+      window.removeEventListener('offline', irOffline);
+      window.removeEventListener('online', irOnline);
+    };
+  }, []);
+
   useEffect(() => {
     const manejarBeforeInstall = (e) => {
       e.preventDefault();
@@ -268,18 +284,6 @@ export default function App() {
     } catch {}
     return DICCIONARIO_ITEMS;
   }, [refreshKey]);
-
-                {eventoInstalar && (
-                <button
-                  type="button"
-                  onClick={instalarApp}
-                  title="Instalar Kimün App en este dispositivo"
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-950/40 transition active:scale-95"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Instalar</span>
-                </button>
-              )}
 
   const manejarActualizarApp = () => {
     setActualizando(true);
@@ -317,14 +321,39 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2">
-              {avisoActualizado && (
-                <span className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40">
-                  {avisoActualizado}
+                            {sinConexion && (
+                <span
+                  title="Usando caché local sin acceso a internet"
+                  className="flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse"
+                >
+                  <WifiOff className="w-3.5 h-3.5 shrink-0" />
+                  <span>Sin conexión</span>
                 </span>
               )}
-              <button
-                type="button"
-                onClick={manejarActualizarApp}
+
+           {avisoActualizado && (
+             <span className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40">
+               {avisoActualizado}
+             </span>
+           )}
+
+           {/* ✅ AQUÍ ES SU LUGAR CORRECTO: */}
+           {eventoInstalar && (
+             <button
+               type="button"
+               onClick={instalarApp}
+               title="Instalar Kimün App en este dispositivo"
+               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-950/40 transition active:scale-95"
+             >
+               <Download className="w-4 h-4" />
+               <span>Instalar</span>
+             </button>
+           )}
+
+           <button
+             type="button"
+             onClick={manejarActualizarApp}
+
                 title="Actualizar y sincronizar toda la app"
                 className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-lg shadow-sky-950/40 transition active:scale-95"
               >
