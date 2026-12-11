@@ -165,22 +165,39 @@ export default function LaboratorioMorfologico({ onGuardarPalabra }) {
             <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               2. Agrega partículas (Sufijos)
             </label>
-            <div className="flex flex-wrap gap-1">
-              {CATEGORIAS_PARTICULAS.map((cat) => (
+          <div className="flex flex-wrap gap-1.5">
+            {particulasVisibles.map((part) => {
+              const activa = particulasActivas.some((p) => p.id === part.id);
+              const bloqueada = estaBloqueada(part);
+
+              let estiloBoton =
+                'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-slate-600';
+              if (activa) {
+                estiloBoton = 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-sm';
+              } else if (bloqueada) {
+                estiloBoton =
+                  'bg-rose-950/70 border-rose-500 text-rose-300 cursor-not-allowed';
+              }
+
+              return (
                 <button
-                  key={cat}
+                  key={part.id}
                   type="button"
-                  onClick={() => setCategoriaFiltro(cat)}
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition ${
-                    categoriaFiltro === cat
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-800 text-slate-400 hover:text-white'
-                  }`}
+                  disabled={bloqueada}
+                  onClick={() => toggleParticula(part)}
+                  title={
+                    bloqueada
+                      ? 'Bloqueada: desmarca la partícula activa de su grupo para habilitar'
+                      : `${part.categoria}: ${part.funcion}`
+                  }
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${estiloBoton}`}
                 >
-                  {cat}
+                  -{part.forma}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
+
           </div>
 
           <div className="flex flex-wrap gap-1.5">
