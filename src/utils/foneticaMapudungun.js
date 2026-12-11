@@ -1,48 +1,141 @@
 /**
- * Adapta texto en Alfabeto Mapuche Unificado para que el sintetizador
- * de voz del navegador no cargue todas las palabras en la última sílaba
- * y aproxime mejor la vocal 'ü' (como la 'u' francesa).
+ * Motor fonético y prosódico del mapudungun
+ * Basado en las reglas de acentuación de Fernando Zúñiga (2006, pp. 63-65)
+ * y articulación de la sexta vocal 'ü' (tipo 'u' francesa).
  */
 
-function acentuarNaturalmente(palabra) {
-  // Si ya tiene tilde explícita, la respetamos
-  if (/[áéíóúÁÉÍÓÚ]/.test(palabra)) return palabra;
+const VOCALES = 'aeiouüAEIOUÜ';
+const MAPA_TILDE = {
+  a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', ü: 'ú',
+  A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú', Ü: 'Ú',
+};
 
-  const limpia = palabra.toLowerCase();
-  // Palabras muy cortas (monosílabas) no necesitan cambio
-  if (limpia.length <= 3) return palabra;
+function ponerTildeEnIndice(palabra, idxVocal) {
+  if (idxVocal < 0 || idxVocal >= palabra.length) return palabra;
+  const char = palabra[idxVocal];
+  const acentuado = MAPA_TILDE[char] || char;
+  return palabra.slice(0, idxVocal) + acentuado + palabra.slice(idxVocal + 1);
+}
 
-  // En español, las palabras sin tilde terminadas en consonante (excepto n, s)
-  // se pronuncian agudas (ej: mapudungun -> mapudungún, kümelekan -> kümelekán).
-  // El mapudungun suele tener acentuación grave o nivelada (no golpeada al final).
-  const vocales = 'aeiouüAEIOUÜ';
-  let indicesVocales = [];
+/**
+ * Segmenta aproximadamente las vocales núcleo de cada sílaba
+ * e identifica si la sílaba termina cerrada (consonante o semivocal w/y).
+ */
+function analizarSilabas(palabra) {
+  const silabas = [];
+  let i = 0;
 
-  for (let i = 0; i < palabra.length; i++) {
-    if (vocales.includes(palabra[i])) {
-      indicesVocales.push(i);
+  while (i < palabra.length) {
+    if (VOCALES.includes(palabra[i])) {
+      const idxVocal = i;
+      // Verificar qué sigue después de esta vocal
+      const sig1 = palabra[i + 1] || '';
+      const sig2 = palabra[i + 2] || '';
+
+      // Si no hay más letras, la sílaba es abierta al final (ej: ru-ka)
+      if (!sig1) {
+        silabas.push({ idxVocal, cerrada: false });
+        break;
+      }
+
+      // Si la siguiente letra es vocal, esta sílaba es abierta
+      if (VOCALES.includes(sig1)) {
+        silabas.push({ idxVocal, cerrada: false });
+        i++;
+        continue;
+      }
+
+      // Manejo de dígrafos consonánticos mapuche (ch, tr, ng, ll, lh, nh, sh)
+      const par = (sig1 + sig2).toLowerCase();
+      const esDigrafo = ['ch', 'tr', 'ng', 'll', 'lh', 'nh', 'sh'].includes(par);
+
+      if (esDigrafo) {
+        const trasDigrafo = palabra[i + 3] || '';
+        // Si después del dígrafo viene vocal, el dígrafo inicia la siguiente sílaba -> sílaba actual ABIERTA
+        if (trasDigrafo && VOCALES.includes(trasDigrafo)) {
+          silabas.push({ idxVocal, cerrada: false });
+          i += 3;
+        } else {
+          // El dígrafo cierra la sílaba (ej: iñ-chiñ, mañ-ke) -> CERRADA
+          silabas.push({ idxVocal, cerrada: true });
+          i += 3;
+        }
+      } else {
+        // Consonante simple o semivocal (w, y)
+        if (!sig2) {
+          // Termina palabra en consonante/semivocal (ej: ku-ram, kü-daw) -> CERRADA
+          silabas.push({ idxVocal, cerrada: true });
+          break;
+        } else if (VOCALES.includes(sig2)) {
+          // Consonante entre dos vocales pasa a la sílaba siguiente (ej: fe-le-n) -> ABIERTA
+          silabas.push({ idxVocal, cerrada: false });
+          i += 2;
+        } else {
+          // Dos consonantes seguidas: la primera cierra esta sílaba (ej: mañ-ke, kof-ke) -> CERRADA
+          silabas.push({ idxVocal, cerrada: true });
+          i += 2;
+        }
+      }
+    } else {
+      i++;
     }
   }
 
-  // Si tiene 2 o más sílabas, marcamos suavemente la penúltima vocal
-  // para evitar el golpe agudo artificial del sintetizador español
-  if (indicesVocales.length >= 2) {
-    const posPenultima = indicesVocales[indicesVocales.length - 2];
-    const mapaTilde = {
-      a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', ü: 'ú',
-      A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú', Ü: 'Ú',
-    };
-    const charOriginal = palabra[posPenultima];
-    const charAcentuado = mapaTilde[charOriginal] || charOriginal;
+  return silabas;
+}
 
-    return (
-      palabra.slice(0, posPenultima) +
-      charAcentuado +
-      palabra.slice(posPenultima + 1)
-    );
+function acentuarSegunProsodia(palabra) {
+  // Si ya trae tilde explícita, respetarla
+  if (/[áéíóúÁÉÍÓÚ]/.test(palabra)) return palabra;
+
+  // Limpiar interdentales subpuntuadas para que el TTS no las corte
+  let limpia = palabra
+    .replace(/ḻ/g, 'l').replace(/Ḻ/g, 'L')
+    .replace(/ṉ/g, 'n').replace(/Ṉ/g, 'N')
+    .replace(/ṯ/g, 't').replace(/Ṯ/g, 'T');
+
+  const silabas = analizarSilabas(limpia);
+  const n = silabas.length;
+
+  // Monosílabos no llevan tilde
+  if (n <= 1) return limpia;
+
+  // Regla especial Zúñiga (p. 64): el morfema verbal -fi atrae el acento principal
+  // Ej: lelifimu -> lelífimu, kimfiñ -> kimfíñ
+  const matchFi = limpia.match(/fi(?=(ñ|yu|yiñ|mi|mu|mün|y|e|a|fu|$))/i);
+  if (matchFi && matchFi.index > 0) {
+    const idxVocalFi = matchFi.index + 1; // la 'i' de 'fi'
+    return ponerTildeEnIndice(limpia, idxVocalFi);
   }
 
-  return palabra;
+  const ultima = silabas[n - 1];
+  const penultima = silabas[n - 2];
+
+  // Caso A: Palabras de 2 sílabas (disílabos)
+  if (n === 2) {
+    // Si una es cerrada y la otra abierta, la cerrada atrae el acento
+    if (penultima.cerrada && !ultima.cerrada) {
+      return ponerTildeEnIndice(limpia, penultima.idxVocal); // ej: máñke, kófke, léwfü
+    }
+    if (!penultima.cerrada && ultima.cerrada) {
+      return ponerTildeEnIndice(limpia, ultima.idxVocal); // ej: kurám, küdáw
+    }
+    // Si ambas son abiertas (ruka) o ambas cerradas (traltral),
+    // en disílabos cerrados tiende a la última, en abiertos la dejamos grave natural
+    if (penultima.cerrada && ultima.cerrada) {
+      return ponerTildeEnIndice(limpia, ultima.idxVocal); // ej: iñchíñ, traltrál
+    }
+    return ponerTildeEnIndice(limpia, penultima.idxVocal);
+  }
+
+  // Caso B: Polisílabos (3 o más sílabas)
+  // Si la última sílaba es cerrada, atrae el acento (ej: machitún, kullumtún)
+  if (ultima.cerrada) {
+    return ponerTildeEnIndice(limpia, ultima.idxVocal);
+  }
+
+  // Si la última es abierta, el acento recae en la penúltima (ej: femngéchi, kümelékan -> kümelékan)
+  return ponerTildeEnIndice(limpia, penultima.idxVocal);
 }
 
 export function adaptarFoneticaMapudungun(texto) {
@@ -51,28 +144,8 @@ export function adaptarFoneticaMapudungun(texto) {
   return texto
     .split(/(\s+|[.,;!?¿¡"“”()])/)
     .map((fragmento) => {
-      if (!/[a-zA-ZñÑüÜ]/.test(fragmento)) return fragmento;
-
-      let f = fragmento
-        .replace(/ḻ/g, 'l').replace(/Ḻ/g, 'L')
-        .replace(/ṉ/g, 'n').replace(/Ṉ/g, 'N')
-        .replace(/ṯ/g, 't').replace(/Ṯ/g, 'T');
-
-      // 1. Ajustar acentuación para evitar el efecto agudo del español
-      f = acentuarNaturalmente(f);
-
-      // 2. Aproximación de 'ü' (vocal alta central/anterior redondeada, tipo 'u' francesa)
-      // Si se usa voz en español, 'ü' sola suena como 'u' posterior;
-      // una transición suave 'iu'/'ui' o dejarla lista para motor francés mejora el timbre.
-      f = f.replace(/ü/g, 'ü').replace(/Ü/g, 'Ü');
-
-      // 3. Dígrafos mapuche para lectura fluida en TTS
-      f = f
-        .replace(/ll/gi, 'll')
-        .replace(/ng/gi, 'ng')
-        .replace(/tr/gi, 'tr');
-
-      return f;
+      if (!/[a-zA-ZñÑüÜḻḺṉṈṯṮ]/.test(fragmento)) return fragmento;
+      return acentuarSegunProsodia(fragmento);
     })
     .join('');
 }
@@ -85,9 +158,6 @@ export function pronunciarMapudungun(texto, opciones = {}) {
   const voces = window.speechSynthesis.getVoices();
   const contieneUFrancesa = /[üÜ]/.test(texto);
 
-  // Si la palabra tiene 'ü', intentamos usar una voz francesa si está disponible
-  // en el dispositivo (su 'u' es idéntica a la 'ü' mapuche en palabras como 'tuer'),
-  // o de lo contrario usamos español de Chile/Latinoamérica con ajuste fonético.
   const vozFrancesa = voces.find((v) => v.lang.startsWith('fr'));
   const vozEspanol =
     voces.find((v) => v.lang === 'es-CL') ||
@@ -97,9 +167,9 @@ export function pronunciarMapudungun(texto, opciones = {}) {
   const utterance = new SpeechSynthesisUtterance(textoAdaptado);
 
   if (contieneUFrancesa && vozFrancesa && opciones.usarVozFrancesaParaU) {
-    // En francés, la 'u' sin diéresis suena como la 'ü' mapuche ('tuer')
     utterance.voice = vozFrancesa;
     utterance.lang = vozFrancesa.lang;
+    // En francés la 'u' suena como 'ü' mapuche ('tuer'), y 'ñ' como 'gn'
     utterance.text = textoAdaptado
       .replace(/[üÜ]/g, 'u')
       .replace(/ñ/g, 'gn')
@@ -107,7 +177,7 @@ export function pronunciarMapudungun(texto, opciones = {}) {
   } else {
     if (vozEspanol) utterance.voice = vozEspanol;
     utterance.lang = 'es-CL';
-    // Reemplazo fonético suave para que la voz en español no la lea como 'u' gruesa
+    // Transición suave para la 'ü' en motor español
     utterance.text = textoAdaptado.replace(/ü/g, 'iu').replace(/Ü/g, 'Iu');
   }
 
