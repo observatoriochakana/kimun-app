@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MessageSquarePlus, X, Send, CheckCircle2 } from 'lucide-react';
 
-const CORREO_DESTINO = 'edicioneschalkana@gmail.com';
+const CORREO_DESTINO = 'edicioneschakana@gmail.com';
 const PREFIJO_MENSAJE = 'Problema o sugestión: ';
 
 export default function ModalFeedback({ abierto, alCerrar }) {
