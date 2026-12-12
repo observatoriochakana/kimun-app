@@ -11,22 +11,26 @@ import {
   Send,
   Eye,
   EyeOff,
+  Globe,
+  CreditCard,
 } from 'lucide-react';
 
 const CLAVE_MAESTRA = 'tierra12345';
-const LINK_MERCADOPAGO = 'https://link.mercadopago.cl/edicioneschakana2026';
+const LINK_PAGO_NACIONAL = 'https://link.mercadopago.cl/edicioneschakana2026';
+const LINK_PAGO_EXTRANJERO = 'https://link.mercadopago.cl/edicioneschakana2026';
 const CORREO_DESTINO = 'edicioneschakana@gmail.com';
 
 export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloquear }) {
-  const [vista, setVista] = useState('opciones');
+  const [vista, setVista] = useState('opciones'); // 'opciones' | 'donacion'
+  const [viaAporte, setViaAporte] = useState('Chile (Mercado Pago)');
   const [claveInput, setClaveInput] = useState('');
   const [mostrarClave, setMostrarClave] = useState(true);
   const [errorClave, setErrorClave] = useState('');
   const [correoUsuario, setCorreoUsuario] = useState('');
   const [correoEnviado, setCorreoEnviado] = useState(false);
 
-
   if (!abierto) return null;
+
   const verificarClave = (e) => {
     e.preventDefault();
     if (claveInput.trim().toLowerCase() === CLAVE_MAESTRA) {
@@ -40,8 +44,11 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
     }
   };
 
-  const abrirDonacion = () => {
-    window.open(LINK_MERCADOPAGO, '_blank', 'noopener,noreferrer');
+  const iniciarPago = (tipo) => {
+    const esExtranjero = tipo === 'extranjero';
+    const url = esExtranjero ? LINK_PAGO_EXTRANJERO : LINK_PAGO_NACIONAL;
+    setViaAporte(esExtranjero ? 'Internacional (Tarjeta Extranjera)' : 'Chile (Mercado Pago)');
+    window.open(url, '_blank', 'noopener,noreferrer');
     setVista('donacion');
     setCorreoEnviado(false);
   };
@@ -50,9 +57,9 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
     e.preventDefault();
     if (!correoUsuario.trim()) return;
 
-    const asunto = encodeURIComponent('Solicitud de clave de acceso - Kimün App (Trafkin)');
+    const asunto = encodeURIComponent(`Solicitud de clave de acceso - Kimün App (${viaAporte})`);
     const cuerpo = encodeURIComponent(
-      `Mari mari, solicito clave de acceso a Kimun app, chaltumai. Trafkin (donación) lista.\n\nCorreo de contacto del usuario: ${correoUsuario.trim()}`
+      `Mari mari, solicito clave de acceso a Kimun app, chaltumai. Trafkin (donación) lista.\n\nVía de aporte: ${viaAporte}\nCorreo de contacto del usuario: ${correoUsuario.trim()}`
     );
 
     window.location.href = `mailto:${CORREO_DESTINO}?subject=${asunto}&body=${cuerpo}`;
@@ -74,7 +81,7 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
           <X className="w-4 h-4" />
         </button>
 
-        {/* ENCABEZADO MODAL */}
+        {/* ENCABEZADO */}
         <div className="flex items-center gap-3 pr-8">
           <div
             className={`p-2.5 rounded-xl ${
@@ -124,7 +131,6 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
                     type="button"
                     onClick={() => setMostrarClave((prev) => !prev)}
                     title={mostrarClave ? 'Ocultar clave' : 'Mostrar clave'}
-                    aria-label={mostrarClave ? 'Ocultar clave' : 'Mostrar clave'}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition"
                   >
                     {mostrarClave ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -142,28 +148,52 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
               {errorClave && <p className="text-xs text-rose-400 font-medium">{errorClave}</p>}
             </form>
 
-
-            {/* OPCIÓN 2: DONAR Y LIBERAR APP */}
+            {/* OPCIÓN 2: DONAR NACIONAL O EXTRANJERO */}
             <div className="p-4 rounded-xl bg-slate-950/90 border border-amber-500/30 space-y-3">
               <div className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                 <HeartHandshake className="w-4 h-4" /> 2. Donar y liberar app (Trafkin)
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Apoya este proyecto cultural con tu aporte voluntario en Mercado Pago y solicita tu
-                clave de acceso completo.
+                Realiza tu aporte voluntario desde Chile o el extranjero y solicita tu clave de
+                acceso completo:
               </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => iniciarPago('nacional')}
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition"
+                >
+                  <CreditCard className="w-4 h-4 shrink-0" />
+                  <span>Chile (Mercado Pago)</span>
+                  <ExternalLink className="w-3 h-3 shrink-0" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => iniciarPago('extranjero')}
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition"
+                >
+                  <Globe className="w-4 h-4 shrink-0" />
+                  <span>Extranjero (Tarjeta)</span>
+                  <ExternalLink className="w-3 h-3 shrink-0" />
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={abrirDonacion}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition"
+                onClick={() => {
+                  setVista('donacion');
+                  setCorreoEnviado(false);
+                }}
+                className="w-full py-1.5 text-[11px] text-slate-400 hover:text-emerald-300 transition underline"
               >
-                <span>Donar y liberar app</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                Ya realicé mi aporte · Solicitar clave ahora
               </button>
             </div>
           </div>
         ) : (
-          /* VENTANA EMERGENTE DE SOLICITUD POR CORREO TRAS PULSAR DONAR */
+          /* VENTANA DE SOLICITUD POR CORREO TRAS DONAR */
           <form
             onSubmit={enviarSolicitudCorreo}
             className="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3"
@@ -182,7 +212,7 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
             </div>
 
             <p className="text-xs text-slate-300">
-              Ingresa tu correo electrónico para enviar la solicitud a{' '}
+              Escribe tu correo electrónico para enviar la solicitud a{' '}
               <strong className="text-emerald-300">{CORREO_DESTINO}</strong>:
             </p>
 
@@ -206,6 +236,15 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
               <Send className="w-3.5 h-3.5" />
               <span>Enviar correo de solicitud</span>
             </button>
+
+            <a
+              href={LINK_PAGO_NACIONAL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block text-center text-[11px] text-slate-400 hover:text-amber-300 underline pt-1"
+            >
+              Volver a abrir enlace de pago
+            </a>
 
             {correoEnviado && (
               <p className="text-xs text-emerald-400 flex items-center gap-1.5 pt-1">
