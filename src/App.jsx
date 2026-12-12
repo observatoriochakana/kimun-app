@@ -5,7 +5,9 @@ import {
   establecerModoSilencioso,
 } from './utils/foneticaMapudungun';
 import RelacionesGramaticales from './components/RelacionesGramaticales';
+import ModalFeedback from './components/ModalFeedback';
 import {
+  MessageSquarePlus,
   Heart,
   Lock,
   Unlock,
@@ -282,6 +284,7 @@ export default function App() {
     () => localStorage.getItem('kimun_app_desbloqueada') === '1'
   );
   const [modalAccesoAbierto, setModalAccesoAbierto] = useState(false);
+    const [modalFeedbackAbierto, setModalFeedbackAbierto] = useState(false);
 
   const seleccionarPestana = (nuevaPestana) => {
     if (!desbloqueada && nuevaPestana !== 'diccionario') {
@@ -631,7 +634,23 @@ export default function App() {
        </div>
      )}
 
+        <footer className="pt-6 pb-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+          <span>Kimün App · Ediciones Chakana</span>
+          <button
+            type="button"
+            onClick={() => setModalFeedbackAbierto(true)}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 hover:text-sky-300 font-medium transition"
+          >
+            <MessageSquarePlus className="w-4 h-4 text-sky-400" />
+            <span>Reportar un problema o dar sugestión</span>
+          </button>
+        </footer>
       </div>
+
+      <ModalFeedback
+        abierto={modalFeedbackAbierto}
+        alCerrar={() => setModalFeedbackAbierto(false)}
+      />
 
       <ModalAcceso
         abierto={modalAccesoAbierto}
