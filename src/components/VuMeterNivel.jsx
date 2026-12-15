@@ -3,11 +3,11 @@ import { Flame, Trophy, X } from 'lucide-react';
 import { obtenerPuntosTotalesGlobales } from '../utils/gamificacion';
 
 const NIVELES = [
-  { nivel: 1, nombre: 'CHILLKATUFE (APRENDIZ)', min: 0, max: 100 },
-  { nivel: 2, nombre: 'KIMELTUFE (ESTUDIANTE)', min: 100, max: 300 },
-  { nivel: 3, nombre: 'WEICHAFE (GUERRERO/A)', min: 300, max: 600 },
-  { nivel: 4, nombre: 'KIMCHE (SABIO/A)', min: 600, max: 1000 },
-  { nivel: 5, nombre: 'GENPIN (MAESTRO/A DEL HABLA)', min: 1000, max: 2000 },
+  { nivel: 1, nombre: 'CHILLKATUFE (APRENDIZ)', min: 0, max: 1000 },
+  { nivel: 2, nombre: 'KIMELTUFE (ESTUDIANTE)', min: 1000, max: 2500 },
+  { nivel: 3, nombre: 'WEICHAFE (GUERRERO/A)', min: 2500, max: 4500 },
+  { nivel: 4, nombre: 'KIMCHE (SABIO/A)', min: 4500, max: 7000 },
+  { nivel: 5, nombre: 'GENPIN (MAESTRO/A DEL HABLA)', min: 7000, max: 10000 },
 ];
 
 export default function VuMeterNivel() {
