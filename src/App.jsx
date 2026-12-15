@@ -44,6 +44,14 @@ import ModalAcceso from './components/ModalAcceso';
 import LecturasInteractivas from './components/LecturasInteractivas';
 
 function TarjetasFlashcards({ items }) {
+  const itemsValidos = useMemo(
+    () =>
+      (Array.isArray(items) ? items : []).filter(
+        (i) => i && typeof i === 'object' && i.mapudungun && i.categoria
+      ),
+    [itemsitemsValidos]
+  );
+
   const [categoria, setCategoria] = useState('Todas');
   const [indice, setIndice] = useState(0);
   const [volteada, setVolteada] = useState(false);
@@ -51,20 +59,20 @@ function TarjetasFlashcards({ items }) {
   const [barajadas, setBarajadas] = useState(null);
 
   const categorias = useMemo(() => {
-    const unicas = Array.from(new Set(items.map((i) => i.categoria)));
+    const unicas = Array.from(new Set(itemsValidos.map((i) => i.categoria)));
     const intermedias = unicas
       .filter((c) => c !== 'Todas' && c !== 'Frases Útiles')
       .sort((a, b) => a.localeCompare(b, 'es'));
     const lista = ['Todas', ...intermedias];
     if (unicas.includes('Frases Útiles')) lista.push('Frases Útiles');
     return lista;
-  }, [items]);
+  }, [itemsValidos]);
 
   const listaFiltrada = useMemo(() => {
     if (barajadas) return barajadas;
-    if (categoria === 'Todas') return items;
-    return items.filter((item) => item.categoria === categoria);
-  }, [categoria, barajadas, items]);
+    if (categoria === 'Todas') return itemsValidos;
+    return itemsValidos.filter((item) => item.categoria === categoria);
+  }, [categoria, barajadas, itemsValidos]);
 
   const tarjetaActual = listaFiltrada[indice] || listaFiltrada[0];
 
@@ -78,8 +86,8 @@ function TarjetasFlashcards({ items }) {
   const mezclarTarjetas = () => {
     const base =
       categoria === 'Todas'
-        ? [...items]
-        : items.filter((item) => item.categoria === categoria);
+        ? [...itemsValidos]
+        : itemsValidos.filter((item) => item.categoria === categoria);
     for (let i = base.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [base[i], base[j]] = [base[j], base[i]];
