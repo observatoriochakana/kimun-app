@@ -44,19 +44,19 @@ import ModalAcceso from './components/ModalAcceso';
 import LecturasInteractivas from './components/LecturasInteractivas';
 
 function TarjetasFlashcards({ items }) {
-  const itemsValidos = useMemo(
-    () =>
-      (Array.isArray(items) ? items : []).filter(
-        (i) => i && typeof i === 'object' && i.mapudungun && i.categoria
-      ),
-    [itemsValidos]
-  );
-
   const [categoria, setCategoria] = useState('Todas');
   const [indice, setIndice] = useState(0);
   const [volteada, setVolteada] = useState(false);
   const [aprendidas, setAprendidas] = useState([]);
   const [barajadas, setBarajadas] = useState(null);
+
+  const itemsValidos = useMemo(
+    () =>
+      (Array.isArray(items) ? items : []).filter(
+        (i) => i && typeof i === 'object' && i.mapudungun && i.categoria
+      ),
+    [items]
+  );
 
   const categorias = useMemo(() => {
     const unicas = Array.from(new Set(itemsValidos.map((i) => i.categoria)));
