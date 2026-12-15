@@ -595,6 +595,8 @@ export default function App() {
        </nav>
      </header>
 
+     <VuMeterNivel />
+
         {pestana === 'diccionario' && (
           <Diccionario
             onCambiarItems={() => setRefreshKey((k) => k + 1)}
