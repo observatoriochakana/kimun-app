@@ -4,6 +4,8 @@ import {
   obtenerModoSilencioso,
   establecerModoSilencioso,
 } from './utils/foneticaMapudungun';
+import VuMeterNivel from './components/VuMeterNivel';
+import { notificarCambioPuntos } from './utils/gamificacion';
 import RelacionesGramaticales from './components/RelacionesGramaticales';
 import ModalFeedback from './components/ModalFeedback';
 import {
@@ -47,7 +49,13 @@ function TarjetasFlashcards({ items }) {
   const [categoria, setCategoria] = useState('Todas');
   const [indice, setIndice] = useState(0);
   const [volteada, setVolteada] = useState(false);
-  const [aprendidas, setAprendidas] = useState([]);
+  const [aprendidas, setAprendidas] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('kimun_tarjetas_aprendidas') || '[]');
+    } catch {
+      return [];
+    }
+  });
   const [barajadas, setBarajadas] = useState(null);
 
   const itemsValidos = useMemo(
@@ -109,11 +117,15 @@ function TarjetasFlashcards({ items }) {
 
   const marcarAprendida = () => {
     if (!tarjetaActual) return;
-    setAprendidas((prev) =>
-      prev.includes(tarjetaActual.id)
-        ? prev.filter((id) => id !== tarjetaActual.id)
-        : [...prev, tarjetaActual.id]
-    );
+    const yaEstaba = aprendidas.includes(tarjetaActual.id);
+    const nuevas = yaEstaba
+      ? aprendidas.filter((id) => id !== tarjetaActual.id)
+      : [...aprendidas, tarjetaActual.id];
+
+    setAprendidas(nuevas);
+    localStorage.setItem('kimun_tarjetas_aprendidas', JSON.stringify(nuevas));
+    localStorage.setItem('kimun_tarjetas_pts', String(nuevas.length));
+    notificarCambioPuntos();
   };
 
   const escucharPronunciacion = (e, item) => {

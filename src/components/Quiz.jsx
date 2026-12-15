@@ -1,9 +1,52 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Volume2, Brain, Sparkles, Flame, RotateCcw } from 'lucide-react';
 import { DICCIONARIO_ITEMS, CATEGORIAS_DICCIONARIO } from '../utils/diccionarioData';
 import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
+import { notificarCambioPuntos, dispararPremioRacha10 } from '../utils/gamificacion';
 
 const TECLAS = ['ü', 'ḻ', 'ṉ', 'ṯ', 'ñ', 'Ü', 'Ḻ', 'Ṉ', 'Ṯ', 'Ñ'];
+
+const VERBOS_QUIZ = [
+  { id: 'kim', raiz: 'kim', inf: 'Kimün', esp: 'saber / conocer' },
+  { id: 'amu', raiz: 'amu', inf: 'Amun', esp: 'ir' },
+  { id: 'kupa', raiz: 'küpa', inf: 'Küpan', esp: 'venir' },
+  { id: 'kudaw', raiz: 'küdaw', inf: 'Küdawün', esp: 'trabajar' },
+  { id: 'pe', raiz: 'pe', inf: 'Pen', esp: 'ver / encontrar' },
+  { id: 'nutram', raiz: 'nütram', inf: 'Nütramün', esp: 'conversar' },
+  { id: 'monge', raiz: 'monge', inf: 'Mongen', esp: 'vivir / sanar' },
+  { id: 'allku', raiz: 'allkü', inf: 'Allkün', esp: 'escuchar' },
+];
+
+const PERSONAS_QUIZ = [
+  { id: '1s', pron: 'Iñche (Yo)', ind: 'n' },
+  { id: '2s', pron: 'Eymi (Tú)', ind: 'ymi' },
+  { id: '3s', pron: 'Fey (Él/Ella)', ind: 'y' },
+  { id: '1d', pron: 'Iñchiw (Nosotros 2)', ind: 'yu' },
+  { id: '2d', pron: 'Eymu (Ustedes 2)', ind: 'ymu' },
+  { id: '1p', pron: 'Iñchiñ (Nosotros pl.)', ind: 'iñ' },
+  { id: '2p', pron: 'Eymün (Ustedes pl.)', ind: 'ymün' },
+  { id: '3p', pron: 'Fey engün (Ellos/as)', ind: 'yngün' },
+];
+
+const TIEMPOS_QUIZ = [
+  { id: 'presente', label: 'Presente (Afirmativo)' },
+  { id: 'neg_pres', label: 'Presente (Negativo)' },
+  { id: 'futuro', label: 'Futuro (Afirmativo)' },
+  { id: 'pasado', label: 'Pasado (Afirmativo)' },
+];
+
+function conjugarQuiz(raiz, tiempoId, pers) {
+  const cons = /[mnñlrwy]$/i.test(raiz);
+  const enlace = cons ? 'ü' : '';
+  if (tiempoId === 'presente') {
+    if (pers.id === '1s' || pers.id === '1p') return raiz + enlace + pers.ind;
+    return raiz + (cons ? pers.ind.replace(/^y/, 'i') : pers.ind);
+  }
+  if (tiempoId === 'neg_pres') return raiz + 'la' + pers.ind;
+  if (tiempoId === 'futuro') return raiz + 'a' + pers.ind;
+  if (tiempoId === 'pasado') return raiz + 'fu' + pers.ind;
+  return raiz;
+}
 
 export default function Quiz() {
   const [modo, setModo] = useState('multiple');
@@ -17,7 +60,7 @@ export default function Quiz() {
   const [texto, setTexto] = useState('');
   const [mensaje, setMensaje] = useState(null);
   const [racha, setRacha] = useState(0);
-  const [puntos, setPuntos] = useState(() => Number(localStorage.getItem('kimun_pts')) || 0);
+  const [puntos, setPuntos] = useState(() => Number(localStorage.getItem('kimun_quiz_pts')) || 0);
   const [progreso, setProgreso] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('kimun_dificultad')) || {};
@@ -26,8 +69,18 @@ export default function Quiz() {
     }
   });
 
+  const categoriasOrdenadas = useMemo(() => {
+    const intermedias = CATEGORIAS_DICCIONARIO.filter(
+      (c) => c !== 'Todas' && c !== 'Frases Útiles'
+    ).sort((a, b) => a.localeCompare(b, 'es'));
+    const lista = ['Todas', ...intermedias];
+    if (CATEGORIAS_DICCIONARIO.includes('Frases Útiles')) lista.push('Frases Útiles');
+    return lista;
+  }, []);
+
   useEffect(() => {
-    localStorage.setItem('kimun_pts', puntos);
+    localStorage.setItem('kimun_quiz_pts', String(puntos));
+    notificarCambioPuntos();
   }, [puntos]);
 
   useEffect(() => {
@@ -39,17 +92,47 @@ export default function Quiz() {
   };
 
   const nuevaPregunta = (progActual = progreso) => {
+    setElegidaId(null);
+    setMensaje(null);
+    setTexto('');
+    setArmada([]);
+
+    if (modo === 'conjugacion') {
+      const v = VERBOS_QUIZ[Math.floor(Math.random() * VERBOS_QUIZ.length)];
+      const p = PERSONAS_QUIZ[Math.floor(Math.random() * PERSONAS_QUIZ.length)];
+      const t = TIEMPOS_QUIZ[Math.floor(Math.random() * TIEMPOS_QUIZ.length)];
+      const correcta = conjugarQuiz(v.raiz, t.id, p);
+
+      const distrSet = new Set([correcta]);
+      while (distrSet.size < 4) {
+        const altP = PERSONAS_QUIZ[Math.floor(Math.random() * PERSONAS_QUIZ.length)];
+        const altT = TIEMPOS_QUIZ[Math.floor(Math.random() * TIEMPOS_QUIZ.length)];
+        distrSet.add(conjugarQuiz(v.raiz, altT.id, altP));
+      }
+
+      const opsConj = Array.from(distrSet)
+        .map((forma, idx) => ({ id: `conj-${idx}-${forma}`, mapudungun: forma }))
+        .sort(() => Math.random() - 0.5);
+
+      setActual({
+        id: `conj_${v.id}_${t.id}_${p.id}`,
+        categoria: 'CONJUGACIÓN VERBAL',
+        espanol: `${v.inf} (${v.esp}) · ${p.pron} · ${t.label}`,
+        mapudungun: correcta,
+        ejemplo: `${p.pron.split(' ')[0]} ${correcta}.`,
+      });
+      setOpciones(opsConj);
+      return;
+    }
+
     let lista = DICCIONARIO_ITEMS.filter(
       (i) => categoria === 'Todas' || i.categoria === categoria
     );
 
     if (filtroDificultad !== 'todas') {
       const filtradaDif = lista.filter((i) => progActual[i.id] === filtroDificultad);
-      if (filtradaDif.length > 0) {
-        lista = filtradaDif;
-      } else {
-        setFiltroDificultad('todas');
-      }
+      if (filtradaDif.length > 0) lista = filtradaDif;
+      else setFiltroDificultad('todas');
     }
 
     if (modo === 'ordenar') {
@@ -59,10 +142,6 @@ export default function Quiz() {
 
     const item = lista[Math.floor(Math.random() * lista.length)];
     setActual(item);
-    setElegidaId(null);
-    setMensaje(null);
-    setTexto('');
-    setArmada([]);
 
     const distractores = [];
     const usados = new Set([item.id]);
@@ -100,16 +179,25 @@ export default function Quiz() {
     let etiqueta = '🟢 Recordatorio: Fácil';
 
     if (esOk) {
-      setPuntos((p) => p + 10);
-      setRacha((r) => r + 1);
+      const nuevaRacha = racha + 1;
+      const esBono10 = nuevaRacha > 0 && nuevaRacha % 10 === 0;
+      const suma = esBono10 ? 11 : 1;
+
+      setPuntos((p) => p + suma);
+      setRacha(nuevaRacha);
+      if (esBono10) dispararPremioRacha10(nuevaRacha);
+
       nuevoEstado = 'facil';
       etiqueta = '🟢 Recordatorio: Fácil';
       setMensaje({
         ok: true,
         etiqueta,
-        txt: `✅ ¡Küme! +10 pts · "${actual.mapudungun}"`,
+        txt: esBono10
+          ? `🔥 ¡Racha ${nuevaRacha}! +11 pts · "${actual.mapudungun}"`
+          : `✅ ¡Küme! +1 pt · "${actual.mapudungun}"`,
       });
     } else {
+      setPuntos((p) => Math.max(0, p - 1));
       setRacha(0);
       if (estadoPrevio === 'dificil' || estadoPrevio === 'muy_dificil') {
         nuevoEstado = 'muy_dificil';
@@ -121,14 +209,14 @@ export default function Quiz() {
       setMensaje({
         ok: false,
         etiqueta,
-        txt: `❌ Incorrecto · La respuesta era: "${actual.mapudungun}"`,
+        txt: `❌ Incorrecto (-1 pt) · Era: "${actual.mapudungun}"`,
       });
     }
 
     setProgreso((prev) => ({ ...prev, [actual.id]: nuevoEstado }));
   };
 
-  const conteo = {
+    const conteo = {
     facil: Object.values(progreso).filter((v) => v === 'facil').length,
     dificil: Object.values(progreso).filter((v) => v === 'dificil').length,
     muy_dificil: Object.values(progreso).filter((v) => v === 'muy_dificil').length,
@@ -142,34 +230,36 @@ export default function Quiz() {
           <Brain className="w-4 h-4 text-emerald-400" />
           <select
             value={categoria}
+            disabled={modo === 'conjugacion'}
             onChange={(e) => setCategoria(e.target.value)}
-            className="bg-slate-800 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500"
+            className="bg-slate-800 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500 disabled:opacity-50"
           >
-            {CATEGORIAS_DICCIONARIO.map((c) => (
+            {categoriasOrdenadas.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
 
           <select
             value={filtroDificultad}
+            disabled={modo === 'conjugacion'}
             onChange={(e) => setFiltroDificultad(e.target.value)}
-            className="bg-slate-800 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500"
+            className="bg-slate-800 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500 disabled:opacity-50"
           >
             <option value="todas">Repasar: Todas</option>
             <option value="facil" disabled={conteo.facil === 0}>
-              🟢 Fáciles ({conteo.facil})
+              Fáciles ({conteo.facil})
             </option>
             <option value="dificil" disabled={conteo.dificil === 0}>
-              🟠 Difíciles ({conteo.dificil})
+              Difíciles ({conteo.dificil})
             </option>
             <option value="muy_dificil" disabled={conteo.muy_dificil === 0}>
-              🔴 Muy difíciles ({conteo.muy_dificil})
+              Muy difíciles ({conteo.muy_dificil})
             </option>
           </select>
         </div>
 
         <div className="flex items-center gap-1.5">
-          {racha > 1 && (
+          {racha > 0 && (
             <span className="flex items-center gap-1 bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-lg text-xs font-bold">
               <Flame className="w-3 h-3" /> {racha}
             </span>
@@ -180,11 +270,12 @@ export default function Quiz() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
         {[
           ['multiple', '1. Alternativas'],
           ['ordenar', '2. Ordenar'],
           ['escribir', '3. Escribir'],
+          ['conjugacion', '4. Conjugación'],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -209,26 +300,34 @@ export default function Quiz() {
             </span>
             {nivelActual && (
               <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
-                {nivelActual === 'facil' && '🟢 Fácil'}
-                {nivelActual === 'dificil' && '🟠 Difícil'}
-                {nivelActual === 'muy_dificil' && '🔴 Muy difícil'}
+                {nivelActual === 'facil' && 'Fácil'}
+                {nivelActual === 'dificil' && 'Difícil'}
+                {nivelActual === 'muy_dificil' && 'Muy difícil'}
               </span>
             )}
           </div>
-          <span className="text-[11px] text-slate-500">Traduce al Mapudungun</span>
+          <span className="text-[11px] text-slate-500">
+            {modo === 'conjugacion' ? 'Elige la forma verbal correcta' : 'Traduce al Mapudungun'}
+          </span>
         </div>
 
         <h3 className="text-lg md:text-xl font-bold text-white leading-snug">
           “{actual.espanol}”
         </h3>
 
-        {modo === 'multiple' && (
+        {(modo === 'multiple' || modo === 'conjugacion') && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {opciones.map((op) => {
-              let estilo = 'bg-slate-900 hover:bg-slate-800 border-slate-800 hover:border-emerald-500/50 text-slate-100';
+              const esCorrecta =
+                modo === 'conjugacion'
+                  ? op.mapudungun === actual.mapudungun
+                  : op.id === actual.id;
+              let estilo =
+                'bg-slate-900 hover:bg-slate-800 border-slate-800 hover:border-emerald-500/50 text-slate-100';
               if (mensaje) {
-                if (op.id === actual.id) estilo = 'bg-emerald-950/80 border-emerald-500 text-emerald-200';
-                else if (op.id === elegidaId) estilo = 'bg-rose-950/80 border-rose-500 text-rose-200';
+                if (esCorrecta) estilo = 'bg-emerald-950/80 border-emerald-500 text-emerald-200';
+                else if (op.id === elegidaId)
+                  estilo = 'bg-rose-950/80 border-rose-500 text-rose-200';
                 else estilo = 'bg-slate-900/50 border-slate-800/50 text-slate-500';
               }
               return (
@@ -236,7 +335,7 @@ export default function Quiz() {
                   key={op.id}
                   type="button"
                   disabled={!!mensaje}
-                  onClick={() => validar(op.id === actual.id, op.id)}
+                  onClick={() => validar(esCorrecta, op.id)}
                   className={`w-full py-2.5 px-3 rounded-lg border text-left text-sm font-medium transition ${estilo}`}
                 >
                   {op.mapudungun}
@@ -253,7 +352,11 @@ export default function Quiz() {
                 <button
                   key={i}
                   type="button"
-                  onClick={() => !mensaje && (setArmada(armada.filter((_, idx) => idx !== i)), setDesordenadas([...desordenadas, p]))}
+                  onClick={() =>
+                    !mensaje &&
+                    (setArmada(armada.filter((_, idx) => idx !== i)),
+                    setDesordenadas([...desordenadas, p]))
+                  }
                   className="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-xs sm:text-sm font-semibold"
                 >
                   {p}
@@ -265,7 +368,11 @@ export default function Quiz() {
                 <button
                   key={i}
                   type="button"
-                  onClick={() => !mensaje && (setDesordenadas(desordenadas.filter((_, idx) => idx !== i)), setArmada([...armada, p]))}
+                  onClick={() =>
+                    !mensaje &&
+                    (setDesordenadas(desordenadas.filter((_, idx) => idx !== i)),
+                    setArmada([...armada, p]))
+                  }
                   className="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm border border-slate-700"
                 >
                   {p}
@@ -276,7 +383,10 @@ export default function Quiz() {
               <div className="flex gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() => { setDesordenadas([...desordenadas, ...armada]); setArmada([]); }}
+                  onClick={() => {
+                    setDesordenadas([...desordenadas, ...armada]);
+                    setArmada([]);
+                  }}
                   className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -321,7 +431,10 @@ export default function Quiz() {
               ))}
             </div>
             {!mensaje && (
-              <button type="submit" className="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition">
+              <button
+                type="submit"
+                className="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition"
+              >
                 Comprobar
               </button>
             )}
@@ -329,7 +442,13 @@ export default function Quiz() {
         )}
 
         {mensaje && (
-          <div className={`mt-2 p-3 rounded-xl border space-y-2 ${mensaje.ok ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200' : 'bg-rose-950/60 border-rose-500/50 text-rose-200'}`}>
+          <div
+            className={`mt-2 p-3 rounded-xl border space-y-2 ${
+              mensaje.ok
+                ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200'
+                : 'bg-rose-950/60 border-rose-500/50 text-rose-200'
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <strong className="text-xs sm:text-sm">{mensaje.txt}</strong>

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { notificarCambioPuntos, dispararPremioRacha10 } from '../utils/gamificacion';
 import {
   Flame,
   Trophy,
@@ -53,24 +54,35 @@ export default function PracticaInteraccion() {
 
     if (valorElegido === actual.formaExacta) {
       setAciertos((a) => a + 1);
+      const nuevaRacha = racha + 1;
+      const esBono10 = nuevaRacha > 0 && nuevaRacha % 10 === 0;
+      const suma = esBono10 ? 11 : 1; // +1 por acierto + 10 de bono racha 10
+
       setPuntosTotales((prev) => {
-        const nuevo = prev + 10;
+        const nuevo = prev + suma;
         localStorage.setItem('kimun_oraciones_pts', String(nuevo));
         return nuevo;
       });
-      setRacha((r) => {
-        const nueva = r + 1;
-        localStorage.setItem('kimun_oraciones_racha', String(nueva));
-        if (nueva > mejorRacha) {
-          setMejorRacha(nueva);
-          localStorage.setItem('kimun_oraciones_mejor_racha', String(nueva));
-        }
-        return nueva;
-      });
+
+      setRacha(nuevaRacha);
+      localStorage.setItem('kimun_oraciones_racha', String(nuevaRacha));
+      if (nuevaRacha > mejorRacha) {
+        setMejorRacha(nuevaRacha);
+        localStorage.setItem('kimun_oraciones_mejor_racha', String(nuevaRacha));
+      }
+
+      notificarCambioPuntos();
+      if (esBono10) dispararPremioRacha10(nuevaRacha);
     } else {
+      setPuntosTotales((prev) => {
+        const nuevo = Math.max(0, prev - 1);
+        localStorage.setItem('kimun_oraciones_pts', String(nuevo));
+        return nuevo;
+      });
       setRacha(0);
       localStorage.setItem('kimun_oraciones_racha', '0');
       setFallados((prev) => [...prev, actual]);
+      notificarCambioPuntos();
     }
 
     pronunciarMapudungun(actual.formaExacta, { usarVozFrancesaParaU: true });
