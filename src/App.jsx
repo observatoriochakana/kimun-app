@@ -474,7 +474,7 @@ export default function App() {
               <span className="truncate">Diccionario</span>
             </button>
 
-             <button
+            <button
               onClick={() => seleccionarPestana('flashcards')}
               className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
                 !desbloqueada ? 'opacity-60' : ''
@@ -485,7 +485,7 @@ export default function App() {
               }`}
             >
               <Layers className="w-4 h-4 shrink-0" />
-              <span className="truncate">Flashcards</span>
+              <span className="truncate">Tarjetas</span>
             </button>
 
             <button
