@@ -49,7 +49,7 @@ function TarjetasFlashcards({ items }) {
       (Array.isArray(items) ? items : []).filter(
         (i) => i && typeof i === 'object' && i.mapudungun && i.categoria
       ),
-    [itemsitemsValidos]
+    [itemsValidos]
   );
 
   const [categoria, setCategoria] = useState('Todas');
