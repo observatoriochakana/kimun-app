@@ -149,7 +149,7 @@ function TarjetasFlashcards({ items }) {
             {categorias.map((cat) => (
               <option key={cat} value={cat}>
                 {cat === 'Todas'
-                  ? `Todas las categorías (${items.length})`
+                  ? `Todas las categorías (${itemsValidos.length})`
                   : cat}
               </option>
             ))}
