@@ -34,19 +34,62 @@ export default function VuMeterNivel() {
 
   const rango = infoNivel.max - infoNivel.min;
   const progresoEnNivel = Math.min(rango, Math.max(0, puntos - infoNivel.min));
-  const totalSegmentos = 42;
+  const totalSegmentos = 60;
   const segmentosActivos = Math.round((progresoEnNivel / rango) * totalSegmentos);
+
+  const obtenerColorSegmento = (idx, encendido) => {
+    const ratio = idx / totalSegmentos;
+
+    if (!encendido) {
+      if (ratio >= 0.85) return 'bg-rose-950/35 border border-rose-900/30';
+      if (ratio >= 0.68) return 'bg-amber-950/35 border border-amber-900/30';
+      if (ratio >= 0.45) return 'bg-emerald-950/35 border border-emerald-900/30';
+      return 'bg-slate-800/80 border border-slate-700/40';
+    }
+
+    if (ratio >= 0.88) {
+      return 'bg-gradient-to-t from-rose-600 to-red-400 shadow-[0_0_8px_rgba(244,63,94,0.85)]';
+    }
+    if (ratio >= 0.72) {
+      return 'bg-gradient-to-t from-amber-500 to-yellow-300 shadow-[0_0_7px_rgba(251,191,36,0.75)]';
+    }
+    if (ratio >= 0.48) {
+      return 'bg-gradient-to-t from-emerald-600 to-emerald-300 shadow-[0_0_7px_rgba(52,211,153,0.7)]';
+    }
+    if (ratio >= 0.24) {
+      return 'bg-gradient-to-t from-teal-500 to-cyan-300 shadow-[0_0_6px_rgba(34,211,238,0.65)]';
+    }
+    return 'bg-gradient-to-t from-blue-600 to-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.65)]';
+  };
 
   return (
     <>
-      <div className="bg-slate-900/85 backdrop-blur-md border border-slate-800/90 rounded-xl px-3.5 py-2.5 space-y-1.5 shadow">
+      <div className="bg-slate-950/90 backdrop-blur-md border border-slate-800 rounded-xl px-3.5 py-2.5 space-y-2 shadow-inner">
         <div className="flex items-center justify-between text-[11px] font-bold tracking-wider">
           <span className="text-sky-400">
             NIVEL {infoNivel.nivel}: {infoNivel.nombre}
           </span>
-          <span className="text-slate-300">
+          <span className="text-slate-300 font-mono">
             {puntos} / {infoNivel.max} PTS
           </span>
+        </div>
+
+        <div
+          className="grid gap-[2px] h-3.5 p-1 rounded-lg bg-slate-900/95 border border-slate-800/90"
+          style={{ gridTemplateColumns: `repeat(${totalSegmentos}, minmax(0, 1fr))` }}
+        >
+          {Array.from({ length: totalSegmentos }).map((_, idx) => {
+            const encendido = idx < segmentosActivos;
+            return (
+              <div
+                key={idx}
+                className={`rounded-[1.5px] transition-all duration-300 ${obtenerColorSegmento(
+                  idx,
+                  encendido
+                )}`}
+              />
+            );
+          })}
         </div>
 
         <div className="grid grid-cols-42 gap-[2px] h-2.5" style={{ gridTemplateColumns: `repeat(${totalSegmentos}, minmax(0, 1fr))` }}>
