@@ -1,8 +1,16 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Award, Download, Upload, Flame, CheckCircle2, Sparkles } from 'lucide-react';
+import { notificarCambioPuntos } from '../utils/gamificacion';
 
 export default function PanelProgreso({ glosarioPersonal = [], onRestaurarGlosario }) {
   const [mensaje, setMensaje] = useState('');
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const refrescar = () => setTick((t) => t + 1);
+    window.addEventListener('kimun-puntos-actualizados', refrescar);
+    return () => window.removeEventListener('kimun-puntos-actualizados', refrescar);
+  }, []);
 
   const stats = useMemo(() => {
     const ptsOraciones = Number(localStorage.getItem('kimun_oraciones_pts')) || 0;
@@ -10,6 +18,7 @@ export default function PanelProgreso({ glosarioPersonal = [], onRestaurarGlosar
     const ptsConj = Number(localStorage.getItem('kimun_conj_pts')) || 0;
     const rachaConj = Number(localStorage.getItem('kimun_conj_racha')) || 0;
     const ptsQuiz = Number(localStorage.getItem('kimun_quiz_pts')) || 0;
+    const ptsTarjetas = Number(localStorage.getItem('kimun_tarjetas_pts')) || 0;
 
     let progConj = {};
     try {
@@ -18,15 +27,16 @@ export default function PanelProgreso({ glosarioPersonal = [], onRestaurarGlosar
     const formasDominadas = Object.values(progConj).filter((v) => v === 'facil').length;
 
     return {
-      totalPuntos: ptsOraciones + ptsConj + ptsQuiz,
+      totalPuntos: Math.max(0, ptsOraciones + ptsConj + ptsQuiz + ptsTarjetas),
       ptsOraciones,
       ptsConj,
       ptsQuiz,
+      ptsTarjetas,
       mejorRacha: Math.max(rachaOraciones, rachaConj),
       formasDominadas,
       palabrasGlosario: glosarioPersonal.length,
     };
-  }, [glosarioPersonal]);
+  }, [glosarioPersonal, tick]);
 
   const exportarRespaldo = () => {
     const respaldo = {
@@ -39,6 +49,9 @@ export default function PanelProgreso({ glosarioPersonal = [], onRestaurarGlosar
         kimun_conj_pts: localStorage.getItem('kimun_conj_pts') || '0',
         kimun_conj_racha: localStorage.getItem('kimun_conj_racha') || '0',
         kimun_quiz_pts: localStorage.getItem('kimun_quiz_pts') || '0',
+        kimun_tarjetas_pts: localStorage.getItem('kimun_tarjetas_pts') || '0',
+        kimun_tarjetas_aprendidas: localStorage.getItem('kimun_tarjetas_aprendidas') || '[]',
+        kimun_dificultad: localStorage.getItem('kimun_dificultad') || '{}',
         kimun_conjugacion_progreso: localStorage.getItem('kimun_conjugacion_progreso') || '{}',
         kimun_diccionario_custom: localStorage.getItem('kimun_diccionario_custom') || '[]',
         glosarioPersonal,
@@ -75,7 +88,9 @@ export default function PanelProgreso({ glosarioPersonal = [], onRestaurarGlosar
           }
         });
 
-        setMensaje('¡Progreso restaurado! Actualiza con el botón superior para ver los datos.');
+        notificarCambioPuntos();
+        setTick((t) => t + 1);
+        setMensaje('¡Progreso restaurado! Actualiza con el botón superior para ver todo.');
       } catch {
         setMensaje('El archivo no corresponde a un respaldo válido de Kimün App.');
       }
@@ -125,8 +140,8 @@ export default function PanelProgreso({ glosarioPersonal = [], onRestaurarGlosar
             <Sparkles className="w-3.5 h-3.5 text-emerald-400" /> Puntos Totales
           </div>
           <div className="text-2xl font-extrabold text-white mt-1">{stats.totalPuntos}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">
-            Orac: {stats.ptsOraciones} · Conj: {stats.ptsConj}
+          <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+            Quiz: {stats.ptsQuiz} · Tarj: {stats.ptsTarjetas} · Orac: {stats.ptsOraciones}
           </div>
         </div>
 
