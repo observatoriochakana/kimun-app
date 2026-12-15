@@ -34,7 +34,7 @@ export default function VuMeterNivel() {
 
   const rango = infoNivel.max - infoNivel.min;
   const progresoEnNivel = Math.min(rango, Math.max(0, puntos - infoNivel.min));
-  const totalSegmentos = 60;
+  const totalSegmentos = 100;
   const segmentosActivos = Math.round((progresoEnNivel / rango) * totalSegmentos);
 
   const obtenerColorSegmento = (idx, encendido) => {
@@ -75,7 +75,7 @@ export default function VuMeterNivel() {
         </div>
 
         <div
-          className="grid gap-[2px] h-3.5 p-1 rounded-lg bg-slate-900/95 border border-slate-800/90"
+          className="grid gap-[1.5px] h-3.5 p-1 rounded-lg bg-slate-900/95 border border-slate-800/90"
           style={{ gridTemplateColumns: `repeat(${totalSegmentos}, minmax(0, 1fr))` }}
         >
           {Array.from({ length: totalSegmentos }).map((_, idx) => {
