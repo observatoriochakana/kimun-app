@@ -137,11 +137,14 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
   }, [categoriaActiva, busqueda, limiteNumerales]);
 
   const itemsFiltrados = useMemo(() => {
-    if (categoriaActiva === 'Números 1-9999') return numeralesFiltrados;
+    if (categoriaActiva === 'Números 1-9999') {
+      return numeralesFiltrados;
+    }
 
     return items.filter((item) => {
       if (!item || typeof item !== 'object' || !item.mapudungun) return false;
-      if (categoriaActiva === 'Números' && /^kim/i.test(item.mapudungun.trim())) {
+      // En "Números" solo mostrar tarjetas cuya categoría real sea exactamente "Números"
+      if (categoriaActiva === 'Números' && item.categoria !== 'Números') {
         return false;
       }
       const coincideCategoria =
