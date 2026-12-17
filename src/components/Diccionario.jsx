@@ -15,11 +15,12 @@ import {
   Square,
 } from 'lucide-react';
 import { DICCIONARIO_ITEMS, CATEGORIAS_DICCIONARIO } from '../utils/diccionarioData';
+import { numeroAMapudungun, numeroAEspanol } from '../utils/numerosMapudungun';
 import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
 
 const STORAGE_KEY = 'kimun_diccionario_custom';
 
-export default function Diccionario({ onCambiarItems }) {
+export default function Diccionario({ onCambiarItems, desbloqueada = true, onPedirAcceso }) {
   const [items, setItems] = useState(() => {
     try {
       const guardados = localStorage.getItem(STORAGE_KEY);
@@ -34,6 +35,7 @@ export default function Diccionario({ onCambiarItems }) {
   const [busqueda, setBusqueda] = useState('');
   const [categoriaActiva, setCategoriaActiva] = useState('Todas');
   const [mostrarCategoriasMovil, setMostrarCategoriasMovil] = useState(false);
+  const [limiteNumerales, setLimiteNumerales] = useState(100);
 
   const [editandoId, setEditandoId] = useState(null);
   const [formEdicion, setFormEdicion] = useState({
@@ -53,7 +55,7 @@ export default function Diccionario({ onCambiarItems }) {
     } catch {}
   }, [items]);
 
-    const iniciarGrabacionEdit = async () => {
+  const iniciarGrabacionEdit = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
@@ -93,26 +95,67 @@ export default function Diccionario({ onCambiarItems }) {
       (cat) => cat !== 'Todas' && cat !== 'Frases Útiles'
     ).sort((a, b) => a.localeCompare(b, 'es'));
 
-    const lista = ['Todas', ...intermedias];
+    const conNumerales = [];
+    intermedias.forEach((cat) => {
+      conNumerales.push(cat);
+      if (cat === 'Números') conNumerales.push('Números 1-9999');
+    });
+
+    const lista = ['Todas', ...conNumerales];
     if (CATEGORIAS_DICCIONARIO.includes('Frases Útiles')) {
       lista.push('Frases Útiles');
     }
     return lista;
   }, []);
 
-  const itemsFiltrados = items.filter((item) => {
-    if (!item || typeof item !== 'object' || !item.mapudungun) return false;
-    const coincideCategoria =
-      categoriaActiva === 'Todas' || item.categoria === categoriaActiva;
-    const texto = busqueda.toLowerCase();
-    const coincideTexto =
-      String(item.mapudungun || '').toLowerCase().includes(texto) ||
-      String(item.espanol || '').toLowerCase().includes(texto) ||
-      String(item.ejemplo || '').toLowerCase().includes(texto);
-    return coincideCategoria && coincideTexto;
-  });
+  const numeralesFiltrados = useMemo(() => {
+    if (categoriaActiva !== 'Números 1-9999') return [];
+    const q = busqueda.trim().toLowerCase();
+    const resultados = [];
 
-  const pronunciar = (item) => {
+    for (let n = 1; n <= 9999; n++) {
+      const numStr = String(n);
+      const mapu = numeroAMapudungun(n);
+      const esp = numeroAEspanol(n);
+
+      if (q && !numStr.includes(q) && !mapu.toLowerCase().includes(q) && !esp.toLowerCase().includes(q)) {
+        continue;
+      }
+
+      resultados.push({
+        id: `num-${n}`,
+        categoria: 'NÚMEROS 1-9999',
+        numeral: n,
+        mapudungun: mapu,
+        espanol: esp,
+        ejemplo: `${n} · ${mapu}`,
+      });
+
+      if (!q && resultados.length >= limiteNumerales) break;
+    }
+    return resultados;
+  }, [categoriaActiva, busqueda, limiteNumerales]);
+
+  const itemsFiltrados = useMemo(() => {
+    if (categoriaActiva === 'Números 1-9999') return numeralesFiltrados;
+
+    return items.filter((item) => {
+      if (!item || typeof item !== 'object' || !item.mapudungun) return false;
+      if (categoriaActiva === 'Números' && /^kim/i.test(item.mapudungun.trim())) {
+        return false;
+      }
+      const coincideCategoria =
+        categoriaActiva === 'Todas' || item.categoria === categoriaActiva;
+      const texto = busqueda.toLowerCase();
+      const coincideTexto =
+        String(item.mapudungun || '').toLowerCase().includes(texto) ||
+        String(item.espanol || '').toLowerCase().includes(texto) ||
+        String(item.ejemplo || '').toLowerCase().includes(texto);
+      return coincideCategoria && coincideTexto;
+    });
+  }, [items, categoriaActiva, busqueda, numeralesFiltrados]);
+
+    const pronunciar = (item) => {
     if (item.audioPropio) {
       const audio = new Audio(item.audioPropio);
       audio.play().catch(() => {});
@@ -128,6 +171,10 @@ export default function Diccionario({ onCambiarItems }) {
   };
 
   const iniciarEdicion = (item) => {
+    if (!desbloqueada) {
+      if (onPedirAcceso) onPedirAcceso();
+      return;
+    }
     setEditandoId(item.id);
     setGrabandoAudio(false);
     setFormEdicion({
@@ -160,6 +207,10 @@ export default function Diccionario({ onCambiarItems }) {
   };
 
   const eliminarItem = (id, palabra) => {
+    if (!desbloqueada) {
+      if (onPedirAcceso) onPedirAcceso();
+      return;
+    }
     if (!window.confirm(`¿Eliminar "${palabra}" porque no es representativo?`)) return;
     setItems((prev) => prev.filter((item) => item.id !== id));
     if (onCambiarItems) onCambiarItems();
@@ -177,7 +228,7 @@ export default function Diccionario({ onCambiarItems }) {
     items.length !== DICCIONARIO_ITEMS.length ||
     Boolean(localStorage.getItem(STORAGE_KEY));
 
-      return (
+  return (
     <section className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
         <div className="flex items-center gap-2.5">
@@ -198,7 +249,9 @@ export default function Diccionario({ onCambiarItems }) {
             </button>
           )}
           <span className="text-xs text-slate-400">
-            {itemsFiltrados.length} entradas disponibles
+            {categoriaActiva === 'Números 1-9999' && !busqueda.trim()
+              ? `Mostrando 1 al ${limiteNumerales} de 9999`
+              : `${itemsFiltrados.length} entradas disponibles`}
           </span>
         </div>
       </div>
@@ -209,7 +262,7 @@ export default function Diccionario({ onCambiarItems }) {
           type="text"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar en mapudungun o español (ej: agua, mari, sol, gracias)..."
+          placeholder="Buscar en mapudungun, español o número (ej: agua, 1984, mari)..."
           className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
         />
       </div>
@@ -380,8 +433,7 @@ export default function Diccionario({ onCambiarItems }) {
                     </div>
                   </div>
                 ) : (
-
-                                    <>
+                  <>
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -389,6 +441,11 @@ export default function Diccionario({ onCambiarItems }) {
                             {item.categoria}
                           </span>
                           <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                            {item.numeral && (
+                              <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-sm">
+                                {item.numeral}
+                              </span>
+                            )}
                             <span>{item.mapudungun}</span>
                             {item.audioPropio && (
                               <span
@@ -408,20 +465,24 @@ export default function Diccionario({ onCambiarItems }) {
                           >
                             <Volume2 className="w-4 h-4" />
                           </button>
-                          <button
-                            onClick={() => iniciarEdicion(item)}
-                            className="p-2 bg-slate-900 hover:bg-amber-600 text-slate-400 hover:text-white rounded-lg transition"
-                            title="Editar palabra o grabar audio"
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => eliminarItem(item.id, item.mapudungun)}
-                            className="p-2 bg-slate-900 hover:bg-rose-600 text-slate-400 hover:text-white rounded-lg transition"
-                            title="Eliminar entrada no representativa"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          {!item.numeral && (
+                            <>
+                              <button
+                                onClick={() => iniciarEdicion(item)}
+                                className="p-2 bg-slate-900 hover:bg-amber-600 text-slate-400 hover:text-white rounded-lg transition"
+                                title="Editar palabra o grabar audio"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => eliminarItem(item.id, item.mapudungun)}
+                                className="p-2 bg-slate-900 hover:bg-rose-600 text-slate-400 hover:text-white rounded-lg transition"
+                                title="Eliminar entrada no representativa"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </div>
                       <p className="text-sm text-slate-300 mt-1">{item.espanol}</p>
@@ -436,6 +497,18 @@ export default function Diccionario({ onCambiarItems }) {
               </div>
             );
           })}
+
+          {categoriaActiva === 'Números 1-9999' && !busqueda.trim() && limiteNumerales < 9999 && (
+            <div className="md:col-span-2 pt-2 text-center">
+              <button
+                type="button"
+                onClick={() => setLimiteNumerales((prev) => Math.min(9999, prev + 200))}
+                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition"
+              >
+                Mostrar más números (mostrando 1 al {limiteNumerales} de 9999)
+              </button>
+            </div>
+          )}
         </div>
       )}
     </section>

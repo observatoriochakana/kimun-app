@@ -188,16 +188,16 @@ function TarjetasFlashcards({ items }) {
 
       <div
         onClick={() => setVolteada((v) => !v)}
-        className={`cursor-pointer select-none rounded-2xl border p-6 md:p-10 min-h-[260px] flex flex-col justify-between transition-all duration-300 shadow-lg ${
-          volteada
-            ? 'bg-slate-950/90 border-emerald-500/60'
-            : 'bg-gradient-to-br from-slate-800/90 to-slate-900/90 border-slate-700 hover:border-emerald-500/50'
-        }`}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => e.key === 'Enter' && setVolteada((v) => !v)}
+        className="min-h-[260px] rounded-2xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 p-6 flex flex-col justify-between cursor-pointer transition select-none"
       >
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
             {tarjetaActual.categoria} · #{tarjetaActual.id}
           </span>
+
           <div className="flex items-center gap-2">
             {tarjetaActual.audioPropio && (
               <span
@@ -208,52 +208,46 @@ function TarjetasFlashcards({ items }) {
               </span>
             )}
             <button
+              type="button"
               onClick={(e) => escucharPronunciacion(e, tarjetaActual)}
               className="p-2.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white transition"
             >
               <Volume2 className="w-5 h-5" />
             </button>
           </div>
-
         </div>
 
-        <div className="my-6 text-center space-y-3">
+        <div className="text-center my-6 space-y-3">
           {!volteada ? (
             <>
-              <p className="text-xs uppercase tracking-widest text-slate-400">
-                Mapudungun (Alfabeto Unificado)
+              <p className="text-[11px] uppercase tracking-widest text-slate-400">
+                MAPUDUNGUN (ALFABETO UNIFICADO)
               </p>
-              <h2 className="text-2xl md:text-4xl font-bold text-white leading-snug">
+              <h3 className="text-3xl sm:text-4xl font-extrabold text-white">
                 {tarjetaActual.mapudungun}
-              </h2>
+              </h3>
             </>
           ) : (
             <>
-              <p className="text-xs uppercase tracking-widest text-emerald-400">
-                Significado en Español
+              <p className="text-xs font-semibold text-emerald-400">
+                {tarjetaActual.mapudungun}
               </p>
-              <h2 className="text-xl md:text-3xl font-bold text-emerald-300 leading-snug">
-                {tarjetaActual.espanol}
-              </h2>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-amber-300">
+                {tarjetaActual.espanol || '(Sin traducción registrada)'}
+              </h3>
               {tarjetaActual.ejemplo && (
-                <div className="mt-4 pt-4 border-t border-slate-800 max-w-xl mx-auto">
-                  <p className="text-xs text-slate-400 mb-1 flex items-center justify-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-400" /> Ejemplo de uso:
-                  </p>
-                  <p className="text-sm md:text-base text-slate-200 italic">
-                    “{tarjetaActual.ejemplo}”
-                  </p>
-                </div>
+                <p className="text-xs sm:text-sm text-slate-300 italic pt-2 max-w-lg mx-auto">
+                  “{tarjetaActual.ejemplo}”
+                </p>
               )}
             </>
           )}
         </div>
 
-        <div className="flex items-center justify-center gap-2 text-xs text-slate-400">
-          <RotateCw className="w-3.5 h-3.5" />
-          <span>
-            Haz clic en la tarjeta para ver{' '}
-            {volteada ? 'el mapudungun' : 'su traducción y ejemplo'}
+        <div className="text-center">
+          <span className="inline-flex items-center gap-1.5 text-xs text-slate-400 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
+            <RotateCw className="w-3.5 h-3.5" />
+            {volteada ? 'Toca para volver a Mapudungun' : 'Toca la tarjeta para ver traducción al español'}
           </span>
         </div>
       </div>
