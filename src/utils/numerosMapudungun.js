@@ -38,6 +38,18 @@ const ESPECIALES_ES = {
   20: 'veinte',
 };
 
+const VEINTIS_ES = {
+  21: 'veintiuno',
+  22: 'veintidós',
+  23: 'veintitrés',
+  24: 'veinticuatro',
+  25: 'veinticinco',
+  26: 'veintiséis',
+  27: 'veintisiete',
+  28: 'veintiocho',
+  29: 'veintinueve',
+};
+
 const DECENAS_ES = [
   '',
   'diez',
@@ -108,15 +120,10 @@ export function numeroAEspanol(n) {
   if (resto > 0) {
     if (ESPECIALES_ES[resto]) {
       partes.push(ESPECIALES_ES[resto]);
+    } else if (VEINTIS_ES[resto]) {
+      partes.push(VEINTIS_ES[resto]);
     } else if (resto < 10) {
       partes.push(UNIDADES_ES[resto]);
-    } else if (resto > 20 && resto < 30) {
-      const VEINTIS = {
-        21: 'veintiuno', 22: 'veintidós', 23: 'veintitrés', 24: 'veinticuatro',
-        25: 'veinticinco', 26: 'veintiséis', 27: 'veintisiete', 28: 'veintiocho', 29: 'veintinueve',
-      };
-      partes.push(VEINTIS[resto]);
-    }
     } else {
       const d = Math.floor(resto / 10);
       const u = resto % 10;
