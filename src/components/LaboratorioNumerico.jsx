@@ -136,71 +136,71 @@ export default function LaboratorioNumerico({ onGuardarPalabra }) {
         </button>
       </div>
 
-      {/* 4 SELECTORES POSICIONALES */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div className="space-y-1">
-          <label className="text-[11px] font-bold uppercase text-sky-400">
-            Miles (Warangka)
+      {/* 4 SELECTORES POSICIONALES (2x2) */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-sky-400 block">
+            Miles · Warangka
           </label>
           <select
             value={miles}
             onChange={(e) => setMiles(Number(e.target.value))}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-sky-500"
+            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-sky-500"
           >
             {DIGITOS.map((d) => (
               <option key={d} value={d}>
-                {d}000 {d > 0 ? `(${d === 1 ? 'warangka' : NOMBRES_BASE[d]})` : ''}
+                {d === 0 ? '0 (Sin miles)' : `${d}000 · ${d === 1 ? 'warangka' : `${NOMBRES_BASE[d]} warangka`}`}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="space-y-1">
-          <label className="text-[11px] font-bold uppercase text-emerald-400">
-            Centenas (Pataka)
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 block">
+            Centenas · Pataka
           </label>
           <select
             value={centenas}
             onChange={(e) => setCentenas(Number(e.target.value))}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-emerald-500"
+            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-500"
           >
             {DIGITOS.map((d) => (
               <option key={d} value={d}>
-                {d}00 {d > 0 ? `(${d === 1 ? 'pataka' : NOMBRES_BASE[d]})` : ''}
+                {d === 0 ? '0 (Sin centenas)' : `${d}00 · ${d === 1 ? 'pataka' : `${NOMBRES_BASE[d]} pataka`}`}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="space-y-1">
-          <label className="text-[11px] font-bold uppercase text-amber-400">
-            Decenas (Mari)
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-amber-400 block">
+            Decenas · Mari
           </label>
           <select
             value={decenas}
             onChange={(e) => setDecenas(Number(e.target.value))}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-amber-500"
+            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-500"
           >
             {DIGITOS.map((d) => (
               <option key={d} value={d}>
-                {d}0 {d > 0 ? `(${d === 1 ? 'mari' : NOMBRES_BASE[d]})` : ''}
+                {d === 0 ? '0 (Sin decenas)' : `${d}0 · ${d === 1 ? 'mari' : `${NOMBRES_BASE[d]} mari`}`}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="space-y-1">
-          <label className="text-[11px] font-bold uppercase text-rose-400">
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-rose-400 block">
             Unidades
           </label>
           <select
             value={unidades}
             onChange={(e) => setUnidades(Number(e.target.value))}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-rose-500"
+            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-rose-500"
           >
             {DIGITOS.map((d) => (
               <option key={d} value={d}>
-                {d} {d > 0 ? `(${NOMBRES_BASE[d]})` : ''}
+                {d === 0 ? '0 (Sin unidades)' : `${d} · ${NOMBRES_BASE[d]}`}
               </option>
             ))}
           </select>

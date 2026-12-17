@@ -111,7 +111,12 @@ export function numeroAEspanol(n) {
     } else if (resto < 10) {
       partes.push(UNIDADES_ES[resto]);
     } else if (resto > 20 && resto < 30) {
-      partes.push(`veinti${UNIDADES_ES[resto % 10]}`);
+      const VEINTIS = {
+        21: 'veintiuno', 22: 'veintidós', 23: 'veintitrés', 24: 'veinticuatro',
+        25: 'veinticinco', 26: 'veintiséis', 27: 'veintisiete', 28: 'veintiocho', 29: 'veintinueve',
+      };
+      partes.push(VEINTIS[resto]);
+    }
     } else {
       const d = Math.floor(resto / 10);
       const u = resto % 10;
