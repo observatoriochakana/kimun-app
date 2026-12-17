@@ -18,7 +18,7 @@ import { DICCIONARIO_ITEMS, CATEGORIAS_DICCIONARIO } from '../utils/diccionarioD
 import { numeroAMapudungun, numeroAEspanol } from '../utils/numerosMapudungun';
 import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
 
-const STORAGE_KEY = 'kimun_diccionario_custom';
+const STORAGE_KEY = 'kimun_diccionario_v2';
 
 export default function Diccionario({ onCambiarItems, desbloqueada = true, onPedirAcceso }) {
   const [items, setItems] = useState(() => {
@@ -316,11 +316,11 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[480px] overflow-y-auto pr-1">
-          {itemsFiltrados.map((item) => {
+          {itemsFiltrados.map((item, idx) => {
             const enEdicion = editandoId === item.id;
             return (
               <div
-                key={item.id}
+                key={`${categoriaActiva}-${item.id}-${idx}`}
                 className="bg-slate-950 border border-slate-800 hover:border-emerald-800/70 rounded-xl p-4 flex flex-col justify-between transition"
               >
                 {enEdicion ? (

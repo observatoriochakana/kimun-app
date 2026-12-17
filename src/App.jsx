@@ -347,7 +347,7 @@ export default function App() {
 
   const itemsActivos = useMemo(() => {
     try {
-      const guardados = localStorage.getItem('kimun_diccionario_custom');
+      const guardados = localStorage.getItem('kimun_diccionario_v2');
       if (guardados) {
         const parsed = JSON.parse(guardados);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
