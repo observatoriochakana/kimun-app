@@ -128,6 +128,30 @@ function TarjetasFlashcards({ items }) {
     notificarCambioPuntos();
   };
 
+    useEffect(() => {
+    const manejarTeclas = (e) => {
+      // No interferir si el usuario está escribiendo en un campo de texto o selector
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setVolteada(false);
+        setIndice((prev) => (prev + 1) % listaFiltrada.length);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setVolteada(false);
+        setIndice((prev) => (prev - 1 + listaFiltrada.length) % listaFiltrada.length);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        setVolteada((v) => !v);
+      }
+    };
+
+    window.addEventListener('keydown', manejarTeclas);
+    return () => window.removeEventListener('keydown', manejarTeclas);
+  }, [listaFiltrada.length]);
+
   const escucharPronunciacion = (e, item) => {
     e.stopPropagation();
     if (!item || !item.audioPropio) return;
