@@ -8,7 +8,9 @@ import VuMeterNivel from './components/VuMeterNivel';
 import { notificarCambioPuntos } from './utils/gamificacion';
 import RelacionesGramaticales from './components/RelacionesGramaticales';
 import ModalFeedback from './components/ModalFeedback';
+import ManualUsuario from './components/ManualUsuario';
 import {
+  HelpCircle,
   MessageSquarePlus,
   Heart,
   Lock,
@@ -47,6 +49,7 @@ import LecturasInteractivas from './components/LecturasInteractivas';
 
 function TarjetasFlashcards({ items }) {
   const [categoria, setCategoria] = useState('Todas');
+  const [filtroEstado, setFiltroEstado] = useState('todas');
   const [indice, setIndice] = useState(0);
   const [volteada, setVolteada] = useState(false);
   const [aprendidas, setAprendidas] = useState(() => {
@@ -77,10 +80,21 @@ function TarjetasFlashcards({ items }) {
   }, [itemsValidos]);
 
   const listaFiltrada = useMemo(() => {
-    if (barajadas) return barajadas;
-    if (categoria === 'Todas') return itemsValidos;
-    return itemsValidos.filter((item) => item.categoria === categoria);
-  }, [categoria, barajadas, itemsValidos]);
+    let base = barajadas
+      ? barajadas
+      : categoria === 'Todas'
+      ? itemsValidos
+      : itemsValidos.filter((item) => item.categoria === categoria);
+
+    if (filtroEstado === 'pendientes') {
+      const pend = base.filter((item) => !aprendidas.includes(item.id));
+      if (pend.length > 0) base = pend;
+    } else if (filtroEstado === 'aprendidas') {
+      const apr = base.filter((item) => aprendidas.includes(item.id));
+      if (apr.length > 0) base = apr;
+    }
+    return base;
+  }, [categoria, barajadas, itemsValidos, filtroEstado, aprendidas]);
 
   const tarjetaActual = listaFiltrada[indice] || listaFiltrada[0];
 
@@ -181,6 +195,21 @@ function TarjetasFlashcards({ items }) {
               </option>
             ))}
           </select>
+       <select
+         value={filtroEstado}
+         onChange={(e) => {
+           setFiltroEstado(e.target.value);
+           setIndice(0);
+           setVolteada(false);
+         }}
+         className="bg-slate-800 border border-slate-700 text-white rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:border-emerald-500"
+       >
+         <option value="todas">Estado: Todas</option>
+         <option value="pendientes">Solo pendientes</option>
+         <option value="aprendidas" disabled={aprendidas.length === 0}>
+           Solo aprendidas ({aprendidas.length})
+         </option>
+       </select>
 
           <button
             onClick={mezclarTarjetas}
@@ -330,6 +359,7 @@ function TarjetasFlashcards({ items }) {
 
 export default function App() {
   const [pestana, setPestana] = useState('diccionario');
+  const [manualAbierto, setManualAbierto] = useState(false);
   const [glosarioPersonal, setGlosarioPersonal] = useState([]);
   const [refreshKey, setRefreshKey] = useState(0);
   const [actualizando, setActualizando] = useState(false);
@@ -471,6 +501,16 @@ export default function App() {
               >
                 <Heart className="w-4 h-4 fill-rose-500/40" />
               </a>
+         <button
+           type="button"
+           onClick={() => setManualAbierto(true)}
+           title="Abrir Manual de Usuario"
+           aria-label="Manual de Usuario"
+           className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-300 hover:text-white text-xs font-bold transition active:scale-95"
+         >
+           <HelpCircle className="w-4 h-4 shrink-0" />
+           <span className="hidden sm:inline">Manual</span>
+         </button>
 
            <button
              type="button"
@@ -712,6 +752,11 @@ export default function App() {
           </button>
         </footer>
       </div>
+      
+ <ManualUsuario
+   abierto={manualAbierto}
+   alCerrar={() => setManualAbierto(false)}
+ />
 
       <ModalFeedback
         abierto={modalFeedbackAbierto}
