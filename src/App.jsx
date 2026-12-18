@@ -308,9 +308,15 @@ export default function App() {
   const [sinConexion, setSinConexion] = useState(!navigator.onLine);
   const [silenciado, setSilenciado] = useState(() => obtenerModoSilencioso());
 
-    const [desbloqueada, setDesbloqueada] = useState(
-    () => localStorage.getItem('kimun_app_desbloqueada') === '1'
-  );
+  const [desbloqueada, setDesbloqueada] = useState(() => {
+  const enStorage = localStorage.getItem('kimun_app_desbloqueada') === '1';
+  const enCookie = document.cookie.includes('kimun_app_desbloqueada=1');
+  if (enCookie && !enStorage) {
+    localStorage.setItem('kimun_app_desbloqueada', '1');
+  }
+  return enStorage || enCookie;
+});
+
   const [modalAccesoAbierto, setModalAccesoAbierto] = useState(false);
     const [modalFeedbackAbierto, setModalFeedbackAbierto] = useState(false);
 

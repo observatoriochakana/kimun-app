@@ -34,7 +34,8 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
   const verificarClave = (e) => {
     e.preventDefault();
     if (claveInput.trim().toLowerCase() === CLAVE_MAESTRA) {
-      localStorage.setItem('kimun_app_desbloqueada', '1');
+localStorage.setItem('kimun_app_desbloqueada', '1');
+document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=Lax';
       setErrorClave('');
       setClaveInput('');
       alDesbloquear();
