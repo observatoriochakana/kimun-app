@@ -1,9 +1,61 @@
 import { useState } from 'react';
-import { BookOpenText, Volume2, Sparkles, Layers } from 'lucide-react';
+import { BookOpenText, Sparkles, Layers, Printer } from 'lucide-react';
 import { LECTURAS_INTERACTIVAS } from '../data/lecturasData';
 import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
 
 export default function LecturasInteractivas() {
+    const imprimirFichaEstudio = () => {
+    const ventana = window.open('', '_blank', 'width=800,height=900');
+    if (!ventana) return;
+
+            <button
+          type="button"
+          onClick={imprimirFichaEstudio}
+          title="Imprimir o guardar ficha de estudio en PDF"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
+        >
+          <Printer className="w-3.5 h-3.5" /> Imprimir ficha
+        </button>
+
+    const filasHtml = lectura.oraciones
+      .map((or) => {
+        const palabrasHtml = or.palabras
+          .map(
+            (p) =>
+              `<span style="display:inline-block;margin:3px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;">
+                <strong>${p.texto}</strong><br/>
+                <small style="color:#475569;">${p.glosa}</small>
+              </span>`
+          )
+          .join('');
+        return `
+          <div style="margin-bottom:18px;padding:12px;border:1px solid #94a3b8;border-radius:8px;">
+            <div style="margin-bottom:8px;">${palabrasHtml}</div>
+            <div style="font-style:italic;color:#334155;">Traducción: “${or.espanol}”</div>
+          </div>
+        `;
+      })
+      .join('');
+
+    ventana.document.write(`
+      <html>
+        <head>
+          <title>Ficha de Estudio - ${lectura.titulo} | Kimün App</title>
+        </head>
+        <body style="font-family:sans-serif;padding:24px;color:#0f172a;">
+          <h2 style="margin:0;">Kimün App · Ficha de Lectura y Morfología</h2>
+          <p style="color:#475569;margin-top:4px;">${lectura.tipo} — <strong>${lectura.titulo}</strong> (${lectura.subtitulo})</p>
+          <hr style="margin:16px 0;"/>
+          ${filasHtml}
+          <p style="font-size:11px;color:#64748b;margin-top:24px;">Material generado desde Kimün App · Ediciones Chakana</p>
+        </body>
+      </html>
+    `);
+    ventana.document.close();
+    ventana.focus();
+    ventana.print();
+  };
+
   const [lectura, setLectura] = useState(LECTURAS_INTERACTIVAS[0]);
   const [palabraActiva, setPalabraActiva] = useState(
     LECTURAS_INTERACTIVAS[0].oraciones[0].palabras[4]

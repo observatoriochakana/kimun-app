@@ -8,6 +8,7 @@ import VuMeterNivel from './components/VuMeterNivel';
 import { notificarCambioPuntos } from './utils/gamificacion';
 import RelacionesGramaticales from './components/RelacionesGramaticales';
 import ModalFeedback from './components/ModalFeedback';
+import VariantesTerritoriales from './components/VariantesTerritoriales';
 import ManualUsuario from './components/ManualUsuario';
 import {
   HelpCircle,
@@ -734,6 +735,7 @@ export default function App() {
            glosarioPersonal={glosarioPersonal}
            onRestaurarGlosario={setGlosarioPersonal}
          />
+         <VariantesTerritoriales />
          <Pentukun />
          <LecturasInteractivas />
          <Allkutun />
@@ -752,7 +754,7 @@ export default function App() {
           </button>
         </footer>
       </div>
-      
+
  <ManualUsuario
    abierto={manualAbierto}
    alCerrar={() => setManualAbierto(false)}
