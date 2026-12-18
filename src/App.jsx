@@ -128,9 +128,8 @@ function TarjetasFlashcards({ items }) {
     notificarCambioPuntos();
   };
 
-    useEffect(() => {
+  useEffect(() => {
     const manejarTeclas = (e) => {
-      // No interferir si el usuario está escribiendo en un campo de texto o selector
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -145,12 +144,15 @@ function TarjetasFlashcards({ items }) {
       } else if (e.key === ' ') {
         e.preventDefault();
         setVolteada((v) => !v);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        marcarAprendida();
       }
     };
 
     window.addEventListener('keydown', manejarTeclas);
     return () => window.removeEventListener('keydown', manejarTeclas);
-  }, [listaFiltrada.length]);
+  }, [listaFiltrada.length, tarjetaActual, aprendidas]);
 
   const escucharPronunciacion = (e, item) => {
     e.stopPropagation();
@@ -278,7 +280,7 @@ function TarjetasFlashcards({ items }) {
           className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
         >
           <ChevronLeft className="w-4 h-4 shrink-0" />
-          <span>Anterior</span>
+          <span>Anterior <span className="hidden sm:inline text-slate-400">(←)</span></span>
         </button>
 
         <button
@@ -287,7 +289,10 @@ function TarjetasFlashcards({ items }) {
           className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-sky-700 text-sky-300 hover:text-white border border-slate-700 text-xs font-semibold transition"
         >
           <RotateCw className="w-4 h-4 shrink-0" />
-          <span>{volteada ? 'Ver Mapudungun' : 'Ver traducción'}</span>
+          <span>
+            {volteada ? 'Ver Mapudungun' : 'Ver traducción'}{' '}
+            <span className="hidden sm:inline text-sky-400/80">(Espacio)</span>
+          </span>
         </button>
 
         <button
@@ -301,7 +306,8 @@ function TarjetasFlashcards({ items }) {
         >
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span className="truncate">
-            {aprendidas.includes(tarjetaActual.id) ? 'Aprendida (+1)' : 'Marcar aprendida'}
+            {aprendidas.includes(tarjetaActual.id) ? 'Aprendida (+1)' : 'Marcar aprendida'}{' '}
+            <span className="hidden sm:inline opacity-75">(Enter)</span>
           </span>
         </button>
 
@@ -313,7 +319,7 @@ function TarjetasFlashcards({ items }) {
           }}
           className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
         >
-          <span>Siguiente</span>
+          <span>Siguiente <span className="hidden sm:inline text-emerald-200">(→)</span></span>
           <ChevronRight className="w-4 h-4 shrink-0" />
         </button>
       </div>
