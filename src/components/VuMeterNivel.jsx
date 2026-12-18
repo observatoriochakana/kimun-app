@@ -3,11 +3,11 @@ import { Flame, Trophy, X } from 'lucide-react';
 import { obtenerPuntosTotalesGlobales } from '../utils/gamificacion';
 
 const NIVELES = [
-  { nivel: 1, nombre: 'CHILLKATUFE (APRENDIZ)', min: 0, max: 1000 },
-  { nivel: 2, nombre: 'KIMELTUFE (ESTUDIANTE)', min: 1000, max: 2500 },
-  { nivel: 3, nombre: 'WEICHAFE (GUERRERO/A)', min: 2500, max: 4500 },
-  { nivel: 4, nombre: 'KIMCHE (SABIO/A)', min: 4500, max: 7000 },
-  { nivel: 5, nombre: 'GENPIN (MAESTRO/A DEL HABLA)', min: 7000, max: 10000 },
+  { nivel: 1, nombre: 'CHILLKATUFE (APRENDIZ)', min: 0, max: 5000 },
+  { nivel: 2, nombre: 'KIMELTUFE (ESTUDIANTE)', min: 5000, max: 10000 },
+  { nivel: 3, nombre: 'WEICHAFE (GUERRERO/A)', min: 10000, max: 15000 },
+  { nivel: 4, nombre: 'KIMCHE (SABIO/A)', min: 15000, max: 20000 },
+  { nivel: 5, nombre: 'GENPIN (MAESTRO/A DEL HABLA)', min: 20000, max: 25000 },
 ];
 
 export default function VuMeterNivel() {
@@ -35,7 +35,10 @@ export default function VuMeterNivel() {
   const rango = infoNivel.max - infoNivel.min;
   const progresoEnNivel = Math.min(rango, Math.max(0, puntos - infoNivel.min));
   const totalSegmentos = 100;
-  const segmentosActivos = Math.round((progresoEnNivel / rango) * totalSegmentos);
+  const segmentosActivos =
+    progresoEnNivel > 0
+      ? Math.max(1, Math.floor((progresoEnNivel / rango) * totalSegmentos))
+      : 0;
 
   const obtenerColorSegmento = (idx, encendido) => {
     const ratio = idx / totalSegmentos;
