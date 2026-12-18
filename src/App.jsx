@@ -130,20 +130,9 @@ function TarjetasFlashcards({ items }) {
 
   const escucharPronunciacion = (e, item) => {
     e.stopPropagation();
-    if (!item) return;
-
-    if (item.audioPropio) {
-      const audio = new Audio(item.audioPropio);
-      audio.play().catch(() => {});
-      return;
-    }
-
-    const tieneGuiaManual = Boolean(item.foneticaAudio?.trim());
-    const textoBase = tieneGuiaManual ? item.foneticaAudio.trim() : item.mapudungun;
-
-    pronunciarMapudungun(textoBase, {
-      usarVozFrancesaParaU: !tieneGuiaManual,
-    });
+    if (!item || !item.audioPropio) return;
+    const audio = new Audio(item.audioPropio);
+    audio.play().catch(() => {});
   };
 
   if (!tarjetaActual) return null;
@@ -191,7 +180,7 @@ function TarjetasFlashcards({ items }) {
         role="button"
         tabIndex={0}
         onKeyDown={(e) => e.key === 'Enter' && setVolteada((v) => !v)}
-        className="min-h-[260px] rounded-2xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 p-6 flex flex-col justify-between cursor-pointer transition select-none"
+        className="min-h-[205px] rounded-2xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 p-5 flex flex-col justify-between cursor-pointer transition select-none"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
@@ -209,15 +198,25 @@ function TarjetasFlashcards({ items }) {
             )}
             <button
               type="button"
+              disabled={!tarjetaActual.audioPropio}
               onClick={(e) => escucharPronunciacion(e, tarjetaActual)}
-              className="p-2.5 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white transition"
+              title={
+                tarjetaActual.audioPropio
+                  ? 'Escuchar grabación propia'
+                  : 'Sin grabación propia'
+              }
+              className={`p-2.5 rounded-xl border transition ${
+                tarjetaActual.audioPropio
+                  ? 'bg-slate-800 hover:bg-emerald-600 border-slate-700 text-slate-200 hover:text-white'
+                  : 'bg-slate-900/40 border-slate-800/50 text-slate-600 opacity-30 cursor-not-allowed'
+              }`}
             >
               <Volume2 className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        <div className="text-center my-6 space-y-3">
+        <div className="text-center my-4 space-y-2">
           {!volteada ? (
             <>
               <p className="text-[11px] uppercase tracking-widest text-slate-400">
@@ -236,47 +235,62 @@ function TarjetasFlashcards({ items }) {
                 {tarjetaActual.espanol || '(Sin traducción registrada)'}
               </h3>
               {tarjetaActual.ejemplo && (
-                <p className="text-xs sm:text-sm text-slate-300 italic pt-2 max-w-lg mx-auto">
+                <p className="text-xs sm:text-sm text-slate-300 italic pt-1 max-w-lg mx-auto">
                   “{tarjetaActual.ejemplo}”
                 </p>
               )}
             </>
           )}
         </div>
-
-        <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 text-xs text-slate-400 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
-            <RotateCw className="w-3.5 h-3.5" />
-            {volteada ? 'Toca para volver a Mapudungun' : 'Toca la tarjeta para ver traducción al español'}
-          </span>
-        </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2.5 sm:gap-3 pt-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <button
-          onClick={anteriorTarjeta}
-          className="order-1 flex items-center justify-center gap-1.5 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-sm font-medium transition"
+          type="button"
+          onClick={() => {
+            setVolteada(false);
+            setIndice((prev) => (prev - 1 + listaFiltrada.length) % listaFiltrada.length);
+          }}
+          className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
         >
-          <ChevronLeft className="w-4 h-4" /> Anterior
+          <ChevronLeft className="w-4 h-4 shrink-0" />
+          <span>Anterior</span>
         </button>
 
         <button
+          type="button"
+          onClick={() => setVolteada((v) => !v)}
+          className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-sky-700 text-sky-300 hover:text-white border border-slate-700 text-xs font-semibold transition"
+        >
+          <RotateCw className="w-4 h-4 shrink-0" />
+          <span>{volteada ? 'Ver Mapudungun' : 'Ver traducción'}</span>
+        </button>
+
+        <button
+          type="button"
           onClick={marcarAprendida}
-          className={`order-3 col-span-2 sm:order-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition ${
-            esAprendida
+          className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border transition ${
+            aprendidas.includes(tarjetaActual.id)
               ? 'bg-emerald-600/20 border-emerald-500 text-emerald-300'
-              : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
+              : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
           }`}
         >
           <CheckCircle2 className="w-4 h-4 shrink-0" />
-          {esAprendida ? 'Marcada como aprendida' : 'Marcar como aprendida'}
+          <span className="truncate">
+            {aprendidas.includes(tarjetaActual.id) ? 'Aprendida (+1)' : 'Marcar aprendida'}
+          </span>
         </button>
 
         <button
-          onClick={siguienteTarjeta}
-          className="order-2 sm:order-3 flex items-center justify-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-medium transition shadow"
+          type="button"
+          onClick={() => {
+            setVolteada(false);
+            setIndice((prev) => (prev + 1) % listaFiltrada.length);
+          }}
+          className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
         >
-          Siguiente <ChevronRight className="w-4 h-4" />
+          <span>Siguiente</span>
+          <ChevronRight className="w-4 h-4 shrink-0" />
         </button>
       </div>
 

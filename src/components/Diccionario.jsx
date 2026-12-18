@@ -13,10 +13,11 @@ import {
   RotateCcw,
   Mic,
   Square,
+  CheckCircle2,
 } from 'lucide-react';
 import { DICCIONARIO_ITEMS, CATEGORIAS_DICCIONARIO } from '../utils/diccionarioData';
 import { numeroAMapudungun, numeroAEspanol } from '../utils/numerosMapudungun';
-import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
+import { notificarCambioPuntos } from '../utils/gamificacion';
 
 const STORAGE_KEY = 'kimun_diccionario_v2';
 
@@ -30,6 +31,14 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
       }
     } catch {}
     return DICCIONARIO_ITEMS;
+  });
+
+  const [aprendidas, setAprendidas] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('kimun_tarjetas_aprendidas') || '[]');
+    } catch {
+      return [];
+    }
   });
 
   const [busqueda, setBusqueda] = useState('');
@@ -54,6 +63,18 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {}
   }, [items]);
+
+  const alternarAprendida = (id) => {
+    const yaEstaba = aprendidas.includes(id);
+    const nuevas = yaEstaba
+      ? aprendidas.filter((itemId) => itemId !== id)
+      : [...aprendidas, id];
+
+    setAprendidas(nuevas);
+    localStorage.setItem('kimun_tarjetas_aprendidas', JSON.stringify(nuevas));
+    localStorage.setItem('kimun_tarjetas_pts', String(nuevas.length));
+    notificarCambioPuntos();
+  };
 
   const iniciarGrabacionEdit = async () => {
     try {
@@ -90,7 +111,7 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
     }
   };
 
-  const categoriasOrdenadas = useMemo(() => {
+    const categoriasOrdenadas = useMemo(() => {
     const intermedias = CATEGORIAS_DICCIONARIO.filter(
       (cat) => cat !== 'Todas' && cat !== 'Frases Útiles'
     ).sort((a, b) => a.localeCompare(b, 'es'));
@@ -137,13 +158,10 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
   }, [categoriaActiva, busqueda, limiteNumerales]);
 
   const itemsFiltrados = useMemo(() => {
-    if (categoriaActiva === 'Números 1-9999') {
-      return numeralesFiltrados;
-    }
+    if (categoriaActiva === 'Números 1-9999') return numeralesFiltrados;
 
     return items.filter((item) => {
       if (!item || typeof item !== 'object' || !item.mapudungun) return false;
-      // En "Números" solo mostrar tarjetas cuya categoría real sea exactamente "Números"
       if (categoriaActiva === 'Números' && item.categoria !== 'Números') {
         return false;
       }
@@ -158,19 +176,10 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
     });
   }, [items, categoriaActiva, busqueda, numeralesFiltrados]);
 
-    const pronunciar = (item) => {
-    if (item.audioPropio) {
-      const audio = new Audio(item.audioPropio);
-      audio.play().catch(() => {});
-      return;
-    }
-
-    const tieneGuiaManual = Boolean(item.foneticaAudio?.trim());
-    const textoBase = tieneGuiaManual ? item.foneticaAudio.trim() : item.mapudungun;
-
-    pronunciarMapudungun(textoBase, {
-      usarVozFrancesaParaU: !tieneGuiaManual,
-    });
+  const pronunciar = (item) => {
+    if (!item.audioPropio) return;
+    const audio = new Audio(item.audioPropio);
+    audio.play().catch(() => {});
   };
 
   const iniciarEdicion = (item) => {
@@ -318,6 +327,7 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[480px] overflow-y-auto pr-1">
           {itemsFiltrados.map((item, idx) => {
             const enEdicion = editandoId === item.id;
+            const esAprendida = aprendidas.includes(item.id);
             return (
               <div
                 key={`${categoriaActiva}-${item.id}-${idx}`}
@@ -345,15 +355,6 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
                       }
                       placeholder="Español"
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
-                    />
-                    <input
-                      type="text"
-                      value={formEdicion.foneticaAudio}
-                      onChange={(e) =>
-                        setFormEdicion({ ...formEdicion, foneticaAudio: e.target.value })
-                      }
-                      placeholder="Guía fonética para audio (opcional)"
-                      className="w-full bg-slate-900 border border-sky-700/60 rounded-lg px-3 py-1.5 text-xs text-sky-200"
                     />
                     <input
                       type="text"
@@ -450,24 +451,44 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
                               </span>
                             )}
                             <span>{item.mapudungun}</span>
-                            {item.audioPropio && (
-                              <span
-                                title="Pronunciación grabada por ti"
-                                className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold"
-                              >
-                                <Mic className="w-3 h-3" />
-                              </span>
-                            )}
                           </h3>
                         </div>
                         <div className="flex items-center gap-1">
                           <button
+                            type="button"
+                            onClick={() => alternarAprendida(item.id)}
+                            title={
+                              esAprendida
+                                ? 'Marcada como aprendida (+1 pt)'
+                                : 'Marcar como aprendida'
+                            }
+                            className={`p-2 rounded-lg border transition ${
+                              esAprendida
+                                ? 'bg-emerald-600/20 border-emerald-500/50 text-emerald-300'
+                                : 'bg-slate-900 hover:bg-slate-800 border-transparent text-slate-400 hover:text-emerald-300'
+                            }`}
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={!item.audioPropio}
                             onClick={() => pronunciar(item)}
-                            className="p-2 bg-slate-900 hover:bg-emerald-600 text-emerald-400 hover:text-white rounded-lg transition"
-                            title="Escuchar pronunciación"
+                            title={
+                              item.audioPropio
+                                ? 'Escuchar pronunciación grabada'
+                                : 'Sin grabación propia'
+                            }
+                            className={`p-2 rounded-lg transition ${
+                              item.audioPropio
+                                ? 'bg-slate-900 hover:bg-emerald-600 text-emerald-400 hover:text-white'
+                                : 'bg-slate-900/40 text-slate-600 opacity-30 cursor-not-allowed'
+                            }`}
                           >
                             <Volume2 className="w-4 h-4" />
                           </button>
+
                           {!item.numeral && (
                             <>
                               <button
