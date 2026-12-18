@@ -180,7 +180,7 @@ function TarjetasFlashcards({ items }) {
         role="button"
         tabIndex={0}
         onKeyDown={(e) => e.key === 'Enter' && setVolteada((v) => !v)}
-        className="min-h-[205px] rounded-2xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 p-5 flex flex-col justify-between cursor-pointer transition select-none"
+        className="min-h-[145px] rounded-2xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 px-5 py-3.5 flex flex-col justify-between cursor-pointer transition select-none"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
@@ -205,18 +205,18 @@ function TarjetasFlashcards({ items }) {
                   ? 'Escuchar grabación propia'
                   : 'Sin grabación propia'
               }
-              className={`p-2.5 rounded-xl border transition ${
+              className={`p-2 rounded-xl border transition ${
                 tarjetaActual.audioPropio
                   ? 'bg-slate-800 hover:bg-emerald-600 border-slate-700 text-slate-200 hover:text-white'
                   : 'bg-slate-900/40 border-slate-800/50 text-slate-600 opacity-30 cursor-not-allowed'
               }`}
             >
-              <Volume2 className="w-5 h-5" />
+              <Volume2 className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="text-center my-4 space-y-2">
+        <div className="text-center my-1.5 space-y-1">
           {!volteada ? (
             <>
               <p className="text-[11px] uppercase tracking-widest text-slate-400">
@@ -235,7 +235,7 @@ function TarjetasFlashcards({ items }) {
                 {tarjetaActual.espanol || '(Sin traducción registrada)'}
               </h3>
               {tarjetaActual.ejemplo && (
-                <p className="text-xs sm:text-sm text-slate-300 italic pt-1 max-w-lg mx-auto">
+                <p className="text-xs sm:text-sm text-slate-300 italic pt-0.5 max-w-lg mx-auto">
                   “{tarjetaActual.ejemplo}”
                 </p>
               )}
