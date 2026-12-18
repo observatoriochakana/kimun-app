@@ -34,14 +34,24 @@ export default function VuMeterNivel() {
 
   const rango = infoNivel.max - infoNivel.min;
   const progresoEnNivel = Math.min(rango, Math.max(0, puntos - infoNivel.min));
+  // Barra superior: 100 luces para 5.000 pts (cada luz = 50 pts)
   const totalSegmentos = 100;
-  const segmentosActivos =
+  const puntosPorLuz = rango / totalSegmentos; // 50 pts por luz
+  const lucesEncendidas =
     progresoEnNivel > 0
-      ? Math.min(totalSegmentos, Math.ceil((progresoEnNivel / rango) * totalSegmentos))
+      ? Math.min(totalSegmentos, Math.floor(progresoEnNivel / puntosPorLuz))
       : 0;
 
-  const obtenerColorSegmento = (idx, encendido) => {
-    const ratio = idx / totalSegmentos;
+  // Barra inferior: 50 segmentos para el bloque actual de 50 pts (cada luz = 1 pt)
+  const totalSubSegmentos = 50;
+  const puntosEnBloqueActual =
+    progresoEnNivel >= rango
+      ? puntosPorLuz
+      : progresoEnNivel % puntosPorLuz;
+  const subSegmentosActivos = Math.round(puntosEnBloqueActual);
+
+  const obtenerColorSegmento = (idx, total, encendido) => {
+    const ratio = idx / total;
 
     if (!encendido) {
       if (ratio >= 0.85) return 'bg-rose-950/35 border border-rose-900/30';
@@ -68,45 +78,59 @@ export default function VuMeterNivel() {
   return (
     <>
       <div className="bg-slate-950/90 backdrop-blur-md border border-slate-800 rounded-xl px-3.5 py-2.5 space-y-2 shadow-inner">
-        <div className="flex items-center justify-between text-[11px] font-bold tracking-wider">
-          <span className="text-sky-400">
-            NIVEL {infoNivel.nivel}: {infoNivel.nombre}
-          </span>
-          <span className="text-slate-300 font-mono">
-            {puntos} / {infoNivel.max} PTS ·{' '}
-            <span className="text-emerald-400">{segmentosActivos}/100</span>
-          </span>
-        </div>
+        {/* FILA SUPERIOR: PROGRESO GLOBAL DEL NIVEL (5.000 PTS) */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-[11px] font-bold tracking-wider">
+            <span className="text-sky-400">
+              NIVEL {infoNivel.nivel}: {infoNivel.nombre}
+            </span>
+            <span className="text-slate-300 font-mono">
+              {puntos} / {infoNivel.max} PTS ·{' '}
+              <span className="text-emerald-400">{lucesEncendidas}/100 luces</span>
+            </span>
+          </div>
 
-        <div
-          className="grid gap-[1.5px] h-3.5 p-1 rounded-lg bg-slate-900/95 border border-slate-800/90"
-          style={{ gridTemplateColumns: `repeat(${totalSegmentos}, minmax(0, 1fr))` }}
-        >
-          {Array.from({ length: totalSegmentos }).map((_, idx) => {
-            const encendido = idx < segmentosActivos;
-            return (
+          <div
+            className="grid gap-[1.5px] h-3 p-0.5 rounded-lg bg-slate-900/95 border border-slate-800/90"
+            style={{ gridTemplateColumns: `repeat(${totalSegmentos}, minmax(0, 1fr))` }}
+          >
+            {Array.from({ length: totalSegmentos }).map((_, idx) => (
               <div
                 key={idx}
-                className={`rounded-[1.5px] transition-all duration-300 ${obtenerColorSegmento(
+                className={`rounded-[1px] transition-all duration-300 ${obtenerColorSegmento(
                   idx,
-                  encendido
+                  totalSegmentos,
+                  idx < lucesEncendidas
                 )}`}
               />
-            );
-          })}
+            ))}
+          </div>
         </div>
 
-        <div className="grid grid-cols-42 gap-[2px] h-2.5" style={{ gridTemplateColumns: `repeat(${totalSegmentos}, minmax(0, 1fr))` }}>
-          {Array.from({ length: totalSegmentos }).map((_, idx) => {
-            const encendido = idx < segmentosActivos;
-            let colorBarra = 'bg-slate-800/90';
-            if (encendido) {
-              if (idx > totalSegmentos * 0.8) colorBarra = 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.7)]';
-              else if (idx > totalSegmentos * 0.5) colorBarra = 'bg-emerald-400';
-              else colorBarra = 'bg-sky-400';
-            }
-            return <div key={idx} className={`rounded-[1px] transition-all duration-300 ${colorBarra}`} />;
-          })}
+        {/* FILA INFERIOR: AVANCE DE LOS 50 PUNTOS PARA LA SIGUIENTE LUZ */}
+        <div className="space-y-1 pt-0.5">
+          <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-slate-400">
+            <span>SIGUIENTE LUZ (BLOQUE DE 50 PTS)</span>
+            <span className="font-mono text-amber-300">
+              {subSegmentosActivos} / {totalSubSegmentos} PTS
+            </span>
+          </div>
+
+          <div
+            className="grid gap-[2px] h-2.5 p-0.5 rounded-lg bg-slate-900/95 border border-slate-800/90"
+            style={{ gridTemplateColumns: `repeat(${totalSubSegmentos}, minmax(0, 1fr))` }}
+          >
+            {Array.from({ length: totalSubSegmentos }).map((_, idx) => (
+              <div
+                key={idx}
+                className={`rounded-[1px] transition-all duration-200 ${obtenerColorSegmento(
+                  idx,
+                  totalSubSegmentos,
+                  idx < subSegmentosActivos
+                )}`}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
