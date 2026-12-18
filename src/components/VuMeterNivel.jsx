@@ -37,7 +37,7 @@ export default function VuMeterNivel() {
   const totalSegmentos = 100;
   const segmentosActivos =
     progresoEnNivel > 0
-      ? Math.max(1, Math.floor((progresoEnNivel / rango) * totalSegmentos))
+      ? Math.min(totalSegmentos, Math.ceil((progresoEnNivel / rango) * totalSegmentos))
       : 0;
 
   const obtenerColorSegmento = (idx, encendido) => {
@@ -73,7 +73,8 @@ export default function VuMeterNivel() {
             NIVEL {infoNivel.nivel}: {infoNivel.nombre}
           </span>
           <span className="text-slate-300 font-mono">
-            {puntos} / {infoNivel.max} PTS
+            {puntos} / {infoNivel.max} PTS ·{' '}
+            <span className="text-emerald-400">{segmentosActivos}/100</span>
           </span>
         </div>
 
