@@ -359,6 +359,15 @@ function TarjetasFlashcards({ items }) {
 }
 
 export default function App() {
+  const [escalaTexto, setEscalaTexto] = useState(
+  () => Number(localStorage.getItem('kimun_escala_texto')) || 100
+);
+
+useEffect(() => {
+  document.documentElement.style.setProperty('--escala-texto', `${escalaTexto}%`);
+  localStorage.setItem('kimun_escala_texto', String(escalaTexto));
+}, [escalaTexto]);
+
   const [pestana, setPestana] = useState('diccionario');
   const [manualAbierto, setManualAbierto] = useState(false);
   const [glosarioPersonal, setGlosarioPersonal] = useState([]);
@@ -449,15 +458,16 @@ export default function App() {
   };
 
   return (
+    
     <div
-      className="min-h-[100dvh] bg-slate-950 text-slate-100 px-3 py-4 sm:p-6 md:p-8 font-sans bg-cover bg-center bg-fixed relative"
+      className="min-h-[100dvh] text-slate-100 px-3 py-4 sm:p-6 md:p-8 font-sans bg-cover bg-center bg-fixed relative"
       style={{ backgroundImage: "url('/fondo-mapuche.png')" }}
     >
-      <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-[1px] pointer-events-none" />
+      <div className="fixed inset-0 bg-slate-950/55 pointer-events-none" />
 
       <div className="relative z-10 max-w-5xl mx-auto space-y-6">
 
-        <header className="flex flex-col gap-3 border-b border-slate-800/80 pb-3">
+<header className="bg-slate-900/85 backdrop-blur-xl border border-emerald-500/25 rounded-2xl p-4 shadow-[0_10px_30px_rgba(0,0,0,0.6)] space-y-3">
           {/* FILA 1: Logo + Título a la izquierda | Estado y Botones a la derecha */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -492,7 +502,7 @@ export default function App() {
                   {avisoActualizado}
                 </span>
               )}
-                          <a
+              <a
                 href="https://link.mercadopago.cl/edicioneschakana2026"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -502,6 +512,26 @@ export default function App() {
               >
                 <Heart className="w-4 h-4 fill-rose-500/40" />
               </a>
+
+           <div className="hidden sm:flex items-center bg-slate-900/90 border border-slate-700/80 rounded-xl p-0.5">
+             <button
+               type="button"
+               onClick={() => setEscalaTexto((s) => Math.max(85, s - 5))}
+               title="Reducir tamaño de letra"
+               className="px-2 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition"
+             >
+               A-
+             </button>
+             <button
+               type="button"
+               onClick={() => setEscalaTexto((s) => Math.min(120, s + 5))}
+               title="Aumentar tamaño de letra"
+               className="px-2 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition"
+             >
+               A+
+             </button>
+           </div>
+
          <button
            type="button"
            onClick={() => setManualAbierto(true)}
