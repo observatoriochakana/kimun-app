@@ -111,10 +111,23 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
     }
   };
 
-    const categoriasOrdenadas = useMemo(() => {
+  const categoriasOrdenadas = useMemo(() => {
     const intermedias = CATEGORIAS_DICCIONARIO.filter(
       (cat) => cat !== 'Todas' && cat !== 'Frases Útiles'
     ).sort((a, b) => a.localeCompare(b, 'es'));
+
+    const conExtras = [];
+    intermedias.forEach((cat) => {
+      conExtras.push(cat);
+      if (cat === 'Colores') conExtras.push('Colores en Oraciones');
+      if (cat === 'Números') conExtras.push('Números 1-9999');
+    });
+
+    const lista = ['Todas', ...conExtras];
+    if (CATEGORIAS_DICCIONARIO.includes('Frases Útiles')) {
+      lista.push('Frases Útiles');
+    }
+    return lista;
 
     const conNumerales = [];
     intermedias.forEach((cat) => {
@@ -165,8 +178,20 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
       if (categoriaActiva === 'Números' && item.categoria !== 'Números') {
         return false;
       }
-      const coincideCategoria =
-        categoriaActiva === 'Todas' || item.categoria === categoriaActiva;
+
+      const palabrasCount = item.mapudungun.trim().split(/\s+/).length;
+      let coincideCategoria = false;
+
+      if (categoriaActiva === 'Todas') {
+        coincideCategoria = true;
+      } else if (categoriaActiva === 'Colores') {
+        coincideCategoria = item.categoria === 'Colores' && palabrasCount === 1;
+      } else if (categoriaActiva === 'Colores en Oraciones') {
+        coincideCategoria = item.categoria === 'Colores' && palabrasCount > 1;
+      } else {
+        coincideCategoria = item.categoria === categoriaActiva;
+      }
+
       const texto = busqueda.toLowerCase();
       const coincideTexto =
         String(item.mapudungun || '').toLowerCase().includes(texto) ||
