@@ -16,8 +16,8 @@ import {
 } from 'lucide-react';
 
 const CLAVE_MAESTRA = 'tierra12345';
-const LINK_PAGO_NACIONAL = 'https://link.mercadopago.cl/edicioneschakana2026';
-const LINK_PAGO_EXTRANJERO = 'https://link.mercadopago.cl/edicioneschakana2026';
+const LINK_PAGO_NACIONAL = 'https://mpago.la/2iVUkB9';
+const LINK_PAGO_EXTRANJERO = 'https://mpago.la/2iVUkB9';
 const CORREO_DESTINO = 'edicioneschakana@gmail.com';
 
 export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloquear }) {
