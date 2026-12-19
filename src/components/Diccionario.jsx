@@ -128,18 +128,6 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
       lista.push('Frases Útiles');
     }
     return lista;
-
-    const conNumerales = [];
-    intermedias.forEach((cat) => {
-      conNumerales.push(cat);
-      if (cat === 'Números') conNumerales.push('Números 1-9999');
-    });
-
-    const lista = ['Todas', ...conNumerales];
-    if (CATEGORIAS_DICCIONARIO.includes('Frases Útiles')) {
-      lista.push('Frases Útiles');
-    }
-    return lista;
   }, []);
 
   const numeralesFiltrados = useMemo(() => {
