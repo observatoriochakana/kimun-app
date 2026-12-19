@@ -170,7 +170,11 @@ export function establecerModoSilencioso(activo) {
 }
 
 export function pronunciarMapudungun(texto, opciones = {}) {
-    if (obtenerModoSilencioso()) return;
+  
+  // Solo permite pronunciación sintetizada en el módulo de Dictado (Wirin)
+  if (!opciones.esDictado) return;
+
+  if (obtenerModoSilencioso()) return;
 
   if (!('speechSynthesis' in window) || !texto) return;
 

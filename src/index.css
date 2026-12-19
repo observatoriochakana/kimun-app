@@ -12,3 +12,11 @@ html, body {
     font-size: 16px !important;
   }
 }
+
+/* Atenúa y desactiva botones de escuchar sintetizados en toda la app,
+   excepto grabaciones reales, botón de silencio general y Dictado (Wirin) */
+button:has(svg.lucide-volume-2):not(.btn-dictado-activo):not([title*="grabación"]):not([title*="grabada"]):not([title*="Silenciar"]):not([title*="Activar"]) {
+  opacity: 0.25 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
