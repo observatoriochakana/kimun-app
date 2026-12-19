@@ -65,9 +65,12 @@ export const LECTURAS_INTERACTIVAS = [
           { texto: 'küme', raiz: 'küme', sufijos: [], glosa: 'bueno / hermoso' },
           { texto: 'dungun.', raiz: 'dungun', sufijos: [], glosa: 'palabra / habla / asunto' },
         ],
-      },  
-      {
+      },
+    ],
+  },
+  {
     id: 'we-tripantu',
+
     tipo: 'Nütram (Ciclo Natural)',
     titulo: 'We Tripantu',
     subtitulo: 'El regreso del nuevo sol y renovación de la vida',
