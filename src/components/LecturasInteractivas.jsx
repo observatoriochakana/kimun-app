@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpenText, Sparkles, Layers, Printer } from 'lucide-react';
+import { BookOpenText, Volume2, Sparkles, Layers, Printer } from 'lucide-react';
 import { LECTURAS_INTERACTIVAS } from '../data/lecturasData';
 import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
 
