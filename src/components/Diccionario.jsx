@@ -167,15 +167,21 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
         return false;
       }
 
-      const palabrasCount = item.mapudungun.trim().split(/\s+/).length;
+      const palabrasMapu = item.mapudungun.trim().split(/\s+/).length;
+      const palabrasEsp = String(item.espanol || '').trim().split(/\s+/).length;
+      const esColorCompuesto = /^(kallfürayen|chodrayen|ligkura|kurükura)$/i.test(
+        item.mapudungun.trim()
+      );
+      const esColorPuro = palabrasMapu === 1 && palabrasEsp === 1 && !esColorCompuesto;
+
       let coincideCategoria = false;
 
       if (categoriaActiva === 'Todas') {
         coincideCategoria = true;
       } else if (categoriaActiva === 'Colores') {
-        coincideCategoria = item.categoria === 'Colores' && palabrasCount === 1;
+        coincideCategoria = item.categoria === 'Colores' && esColorPuro;
       } else if (categoriaActiva === 'Colores en Oraciones') {
-        coincideCategoria = item.categoria === 'Colores' && palabrasCount > 1;
+        coincideCategoria = item.categoria === 'Colores' && !esColorPuro;
       } else {
         coincideCategoria = item.categoria === categoriaActiva;
       }
