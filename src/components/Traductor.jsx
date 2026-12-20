@@ -473,10 +473,6 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           salidaPalabras.push(CONECTORES_ES_MAPU[limpio]);
           desglose.push({ origen: tok, destino: CONECTORES_ES_MAPU[limpio], nota: 'Partícula / Pronombre' });
           return;
-        if (CONECTORES_ES_MAPU[limpio]) {
-          salidaPalabras.push(CONECTORES_ES_MAPU[limpio]);
-          desglose.push({ origen: tok, destino: CONECTORES_ES_MAPU[limpio], nota: 'Partícula / Pronombre' });
-          return;
         }
 
         if (ARTICULOS_IGNORAR.has(limpio)) {
