@@ -63,6 +63,21 @@ const FRASES_IDIOMA_ES_MAPU = {
 };
 
 const CONECTORES_ES_MAPU = {
+      cuanto: 'tunten',
+  cuanta: 'tunten',
+  cuantos: 'tunten',
+  cuantas: 'tunten',
+  donde: 'chew',
+  quien: 'iney',
+  que: 'chem',
+  como: 'chumngechi',
+  cuando: 'chumül',
+  hay: 'müley',
+  esta: 'müley',
+  estan: 'müleyngün',
+  casa: 'ruka',
+  casas: 'pu ruka',
+
   yo: 'iñche',
   tu: 'eymi',
   el: 'fey',
@@ -267,18 +282,31 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
 
       });
 
-      const fraseFinal = salidaPalabras.join(' ');
-      let textoCapitalizado = fraseFinal
-        ? fraseFinal.charAt(0).toUpperCase() + fraseFinal.slice(1)
+      // Reordena posposición "mew" (en español "en X" -> en mapudungun "X mew")
+      const reordenadas = [];
+      for (let i = 0; i < salidaPalabras.length; i++) {
+        if (salidaPalabras[i] === 'mew' && i + 1 < salidaPalabras.length) {
+          reordenadas.push(salidaPalabras[i + 1]);
+          reordenadas.push('mew');
+          i++;
+        } else {
+          reordenadas.push(salidaPalabras[i]);
+        }
+      }
+
+      const fraseLimpia = reordenadas
+        .join(' ')
+        .replace(/[¿?¡!]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      let textoCapitalizado = fraseLimpia
+        ? fraseLimpia.charAt(0).toUpperCase() + fraseLimpia.slice(1)
         : '';
 
       if (esPregunta && textoCapitalizado) {
         textoCapitalizado = `¿${textoCapitalizado} am?`;
       }
-
-      const sugerencias = items
-        .filter((it) => it && it.espanol && normalizar(it.espanol).includes(normCompleto))
-        .slice(0, 4);
 
       return {
         traduccion: textoCapitalizado || '—',
