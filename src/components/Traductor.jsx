@@ -12,29 +12,60 @@ import { DICCIONARIO_ITEMS } from '../utils/diccionarioData';
 import { numeroAMapudungun } from '../utils/numerosMapudungun';
 
 const ARTICULOS_IGNORAR = new Set([
-  'el',
-  'la',
-  'los',
-  'las',
-  'un',
-  'una',
-  'unos',
-  'unas',
-  'de',
-  'del',
-  'al',
-  'a',
-  'que',
-  'es',
-  'son',
+  'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas',
+  'de', 'del', 'al', 'a', 'que', 'es', 'son', 'esta', 'está',
 ]);
+
+// Frases cotidianas y construcciones verbales propias del mapudungun
+const FRASES_IDIOMA_ES_MAPU = {
+  'tienes hambre': '¿Ngüñüymi am?',
+  'tengo hambre': 'Ngüñün',
+  'tiene hambre': 'Ngüñüy',
+  'tienes sed': '¿Wüywüymi am?',
+  'tengo sed': 'Wüywün',
+  'tienes frio': '¿Wütreymi am?',
+  'tengo frio': 'Wütren',
+  'tienes sueno': '¿Umawtuymi am?',
+  'tengo sueno': 'Umawtun',
+  'como estas': '¿Chumleymi am?',
+  'como esta': '¿Chumley am?',
+  'estoy bien': 'Kümelekan',
+  'estoy muy bien': 'Rume kümelekan',
+  'como te llamas': '¿Iney pingeymi am?',
+  'me llamo': 'Iñche ... pingen',
+  'de donde eres': '¿Chew tuwimi am?',
+  'donde vives': '¿Chew müleymi am?',
+  'te quiero': 'Piwkeyeyu',
+  'te amo': 'Rume piwkeyeyu',
+  'muchas gracias': 'Chaltu may / Fütra chaltu',
+  'gracias': 'Chaltu may',
+  'buenos dias': 'Mari mari',
+  'buenas tardes': 'Mari mari',
+  'buenas noches': 'Mari mari',
+  'hasta luego': 'Pewkallal',
+  'hasta pronto': 'Pewkallal',
+  'nos vemos': 'Pewkallal',
+  'que tengas buen dia': 'Küme antü nieaymi',
+  'bienvenido': 'Küme akunge',
+  'bienvenida': 'Küme akunge',
+  'no entiendo': 'Kimlan',
+  'entiendo': 'Kimün',
+  'no se': 'Kimlan',
+  'yo se': 'Kimün',
+  'vamos': 'Amuyu / Amuiñ',
+  'ven': 'Küpange',
+  'ven aqui': 'Faw küpange',
+  'sientate': 'Anünge',
+  'entra': 'Konpange',
+  'pasa': 'Konpange',
+  'hablemos': 'Nütramkayu',
+  'conversamos': 'Nütramkayiñ',
+};
 
 const CONECTORES_ES_MAPU = {
   yo: 'iñche',
   tu: 'eymi',
-  tú: 'eymi',
   el: 'fey',
-  él: 'fey',
   ella: 'fey',
   nosotros: 'iñchiñ',
   nosotras: 'iñchiñ',
@@ -43,36 +74,45 @@ const CONECTORES_ES_MAPU = {
   ellas: 'fey engün',
   mi: 'tañi',
   mis: 'tañi',
-  tu_pos: 'tami',
   su: 'tañi',
   nuestro: 'taiñ',
   nuestra: 'taiñ',
   y: 'ka',
   tambien: 'ka',
-  también: 'ka',
   en: 'mew',
   con: 'engu',
   por: 'mew',
   para: 'mew',
   si: 'may',
-  sí: 'may',
-  no: 'müngelay / no',
+  no: 'müngelay',
   hoy: 'fachantü',
   ayer: 'wiya',
-  mañana: 'wüle',
+  manana: 'wüle',
   aqui: 'faw',
-  aquí: 'faw',
   alla: 'üyew',
-  allá: 'üyew',
   mucho: 'fütra / alün',
   muy: 'rume',
   bueno: 'küme',
   buena: 'küme',
   grande: 'fütra',
-  pequeño: 'pichi',
-  pequeña: 'pichi',
+  pequeno: 'pichi',
+  pequena: 'pichi',
   nuevo: 'we',
   nueva: 'we',
+  hambre: 'ngüñün',
+  sed: 'wüywün',
+  frio: 'wütre',
+  calor: 'are',
+  tengo: 'nien',
+  tienes: 'nieymi',
+  tiene: 'niey',
+  tenemos: 'nieyiñ',
+  quiero: 'ayün',
+  quieres: 'ayüymi',
+  quiere: 'ayüy',
+  voy: 'amun',
+  vas: 'amuymi',
+  va: 'amuy',
 };
 
 function normalizar(texto) {
@@ -81,12 +121,13 @@ function normalizar(texto) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[¿?¡!.,;:()"]/g, '')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
 export default function Traductor({ items = DICCIONARIO_ITEMS }) {
   const [textoEntrada, setTextoEntrada] = useState('');
-  const [direccion, setDireccion] = useState('es-mapu'); // 'es-mapu' | 'mapu-es'
+  const [direccion, setDireccion] = useState('es-mapu');
   const [copiado, setCopiado] = useState(false);
 
   const indiceDiccionario = useMemo(() => {
@@ -102,7 +143,6 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
       if (espNorm && !mapaEsMapu.has(espNorm)) {
         mapaEsMapu.set(espNorm, item);
       }
-      // También indexa sinónimos separados por "/" o "," en español
       item.espanol.split(/[/,]/).forEach((parte) => {
         const pNorm = normalizar(parte);
         if (pNorm && !mapaEsMapu.has(pNorm)) {
@@ -122,12 +162,13 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
     const crudo = textoEntrada.trim();
     if (!crudo) return null;
 
+    const esPregunta = crudo.includes('?');
     const normCompleto = normalizar(crudo);
 
     if (direccion === 'es-mapu') {
-      // 1. Si es solo un número del 1 al 9999
-      if (/^\d+$/.test(crudo)) {
-        const n = Number(crudo);
+      // 1. Números del 1 al 9999
+      if (/^\d+$/.test(normCompleto)) {
+        const n = Number(normCompleto);
         if (n >= 1 && n <= 9999) {
           return {
             traduccion: numeroAMapudungun(n),
@@ -138,19 +179,35 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         }
       }
 
-      // 2. Coincidencia exacta de frase o palabra completa
+      // 2. Frases cotidianas y construcciones idiomáticas
+      if (FRASES_IDIOMA_ES_MAPU[normCompleto]) {
+        const trad = FRASES_IDIOMA_ES_MAPU[normCompleto];
+        return {
+          traduccion: trad,
+          tipo: 'Expresión natural en Mapudungun',
+          desglose: [{ origen: crudo, destino: trad, nota: 'Forma verbal / idiomática' }],
+          sugerencias: items
+            .filter((it) => it && it.espanol && normalizar(it.espanol).includes(normCompleto))
+            .slice(0, 4),
+        };
+      }
+
+      // 3. Coincidencia exacta en el diccionario
       const exacta = indiceDiccionario.mapaEsMapu.get(normCompleto);
       if (exacta) {
+        const salidaExacta = esPregunta
+          ? `¿${exacta.mapudungun} am?`
+          : exacta.mapudungun;
         return {
-          traduccion: exacta.mapudungun,
+          traduccion: salidaExacta,
           tipo: `Coincidencia exacta (${exacta.categoria})`,
           ejemplo: exacta.ejemplo,
-          desglose: [{ origen: crudo, destino: exacta.mapudungun, nota: exacta.espanol }],
+          desglose: [{ origen: crudo, destino: salidaExacta, nota: exacta.espanol }],
           sugerencias: [],
         };
       }
 
-      // 3. Traducción frase / palabra por palabra
+      // 4. Traducción palabra por palabra (limpiando signos de cada token)
       const tokens = crudo.split(/\s+/);
       const desglose = [];
       const salidaPalabras = [];
@@ -171,12 +228,12 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
 
         if (CONECTORES_ES_MAPU[limpio]) {
           salidaPalabras.push(CONECTORES_ES_MAPU[limpio]);
-          desglose.push({ origen: tok, destino: CONECTORES_ES_MAPU[limpio], nota: 'Partícula / Pronombre' });
+          desglose.push({ origen: tok, destino: CONECTORES_ES_MAPU[limpio], nota: 'Verbo / Partícula' });
           return;
         }
 
         if (ARTICULOS_IGNORAR.has(limpio)) {
-          desglose.push({ origen: tok, destino: '(omitido en mapudungun)', nota: 'Artículo/nexo' });
+          desglose.push({ origen: tok, destino: '(omitido)', nota: 'Artículo / nexo' });
           return;
         }
 
@@ -186,29 +243,32 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           salidaPalabras.push(palabraMapu);
           desglose.push({ origen: tok, destino: palabraMapu, nota: encontrada.categoria });
         } else {
-          salidaPalabras.push(`[${tok}]`);
+          salidaPalabras.push(`[${limpio}]`);
           desglose.push({ origen: tok, destino: 'Sin coincidencia exacta', nota: 'No hallada' });
         }
       });
 
       const fraseFinal = salidaPalabras.join(' ');
-      const textoCapitalizado = fraseFinal
+      let textoCapitalizado = fraseFinal
         ? fraseFinal.charAt(0).toUpperCase() + fraseFinal.slice(1)
         : '';
 
-      // 4. Frases relacionadas del diccionario
+      if (esPregunta && textoCapitalizado) {
+        textoCapitalizado = `¿${textoCapitalizado} am?`;
+      }
+
       const sugerencias = items
         .filter((it) => it && it.espanol && normalizar(it.espanol).includes(normCompleto))
         .slice(0, 4);
 
       return {
         traduccion: textoCapitalizado || '—',
-        tipo: 'Traducción aproximada por términos',
+        tipo: 'Traducción término por término',
         desglose,
         sugerencias,
       };
     } else {
-      // Dirección Mapudungun -> Español
+      // Mapudungun -> Español
       const exacta = indiceDiccionario.mapaMapuEs.get(normCompleto);
       if (exacta) {
         return {
@@ -226,12 +286,13 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
 
       tokens.forEach((tok) => {
         const limpio = normalizar(tok);
+        if (!limpio) return;
         const encontrada = indiceDiccionario.mapaMapuEs.get(limpio);
         if (encontrada) {
           salida.push(encontrada.espanol.toLowerCase());
           desglose.push({ origen: tok, destino: encontrada.espanol, nota: encontrada.categoria });
         } else {
-          salida.push(`[${tok}]`);
+          salida.push(`[${limpio}]`);
           desglose.push({ origen: tok, destino: 'Sin coincidencia', nota: 'No hallada' });
         }
       });
@@ -239,7 +300,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
       const fraseEs = salida.join(' ');
       return {
         traduccion: fraseEs ? fraseEs.charAt(0).toUpperCase() + fraseEs.slice(1) : '—',
-        tipo: 'Traducción aproximada Mapudungun → Español',
+        tipo: 'Traducción Mapudungun → Español',
         desglose,
         sugerencias: items
           .filter((it) => it && it.mapudungun && normalizar(it.mapudungun).includes(normCompleto))
