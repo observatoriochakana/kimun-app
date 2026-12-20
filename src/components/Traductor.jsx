@@ -13,71 +13,31 @@ import { numeroAMapudungun } from '../utils/numerosMapudungun';
 
 const ARTICULOS_IGNORAR = new Set([
   'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas',
-  'de', 'del', 'al', 'a', 'que', 'es', 'son', 'esta', 'está',
+  'de', 'del', 'al', 'a', 'que', 'es', 'son', 'se', 'lo', 'le',
 ]);
 
-// Frases cotidianas y construcciones verbales propias del mapudungun
 const FRASES_IDIOMA_ES_MAPU = {
   'tienes hambre': '¿Ngüñüymi am?',
   'tengo hambre': 'Ngüñün',
-  'tiene hambre': 'Ngüñüy',
   'tienes sed': '¿Wüywüymi am?',
   'tengo sed': 'Wüywün',
   'tienes frio': '¿Wütreymi am?',
   'tengo frio': 'Wütren',
-  'tienes sueno': '¿Umawtuymi am?',
-  'tengo sueno': 'Umawtun',
   'como estas': '¿Chumleymi am?',
-  'como esta': '¿Chumley am?',
   'estoy bien': 'Kümelekan',
-  'estoy muy bien': 'Rume kümelekan',
   'como te llamas': '¿Iney pingeymi am?',
-  'me llamo': 'Iñche ... pingen',
   'de donde eres': '¿Chew tuwimi am?',
-  'donde vives': '¿Chew müleymi am?',
   'te quiero': 'Piwkeyeyu',
-  'te amo': 'Rume piwkeyeyu',
   'muchas gracias': 'Chaltu may / Fütra chaltu',
   'gracias': 'Chaltu may',
   'buenos dias': 'Mari mari',
-  'buenas tardes': 'Mari mari',
-  'buenas noches': 'Mari mari',
   'hasta luego': 'Pewkallal',
-  'hasta pronto': 'Pewkallal',
   'nos vemos': 'Pewkallal',
-  'que tengas buen dia': 'Küme antü nieaymi',
-  'bienvenido': 'Küme akunge',
-  'bienvenida': 'Küme akunge',
-  'no entiendo': 'Kimlan',
-  'entiendo': 'Kimün',
-  'no se': 'Kimlan',
-  'yo se': 'Kimün',
-  'vamos': 'Amuyu / Amuiñ',
-  'ven': 'Küpange',
-  'ven aqui': 'Faw küpange',
-  'sientate': 'Anünge',
-  'entra': 'Konpange',
-  'pasa': 'Konpange',
-  'hablemos': 'Nütramkayu',
-  'conversamos': 'Nütramkayiñ',
+  'esta vez': 'fachi rupan',
+  'esta vez es correcto': 'Fachi rupan kümeley',
 };
 
 const CONECTORES_ES_MAPU = {
-      cuanto: 'tunten',
-  cuanta: 'tunten',
-  cuantos: 'tunten',
-  cuantas: 'tunten',
-  donde: 'chew',
-  quien: 'iney',
-  que: 'chem',
-  como: 'chumngechi',
-  cuando: 'chumül',
-  hay: 'müley',
-  esta: 'müley',
-  estan: 'müleyngün',
-  casa: 'ruka',
-  casas: 'pu ruka',
-
   yo: 'iñche',
   tu: 'eymi',
   el: 'fey',
@@ -105,29 +65,11 @@ const CONECTORES_ES_MAPU = {
   manana: 'wüle',
   aqui: 'faw',
   alla: 'üyew',
-  mucho: 'fütra / alün',
   muy: 'rume',
-  bueno: 'küme',
-  buena: 'küme',
-  grande: 'fütra',
-  pequeno: 'pichi',
-  pequena: 'pichi',
-  nuevo: 'we',
-  nueva: 'we',
-  hambre: 'ngüñün',
-  sed: 'wüywün',
-  frio: 'wütre',
-  calor: 'are',
-  tengo: 'nien',
-  tienes: 'nieymi',
-  tiene: 'niey',
-  tenemos: 'nieyiñ',
-  quiero: 'ayün',
-  quieres: 'ayüymi',
-  quiere: 'ayüy',
-  voy: 'amun',
-  vas: 'amuymi',
-  va: 'amuy',
+  hay: 'müley',
+  vez: 'rupan',
+  correcto: 'küme / nor',
+  correcta: 'küme / nor',
 };
 
 function normalizar(texto) {
@@ -145,33 +87,68 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
   const [direccion, setDireccion] = useState('es-mapu');
   const [copiado, setCopiado] = useState(false);
 
+  // Indexa TODAS las 5.000 entradas del diccionario (frases, sinónimos y palabras clave)
   const indiceDiccionario = useMemo(() => {
     const mapaEsMapu = new Map();
+    const mapaPalabrasClaveEs = new Map();
     const mapaMapuEs = new Map();
 
-    (Array.isArray(items) ? items : []).forEach((item) => {
+    const lista = Array.isArray(items) && items.length > 0 ? items : DICCIONARIO_ITEMS;
+
+    // Ordenamos primero las entradas más cortas para que las palabras directas tengan prioridad
+    const ordenados = [...lista].sort(
+      (a, b) => String(a?.espanol || '').length - String(b?.espanol || '').length
+    );
+
+    ordenados.forEach((item) => {
       if (!item || !item.mapudungun || !item.espanol) return;
       const mapuLimpio = item.mapudungun.trim();
       const espNorm = normalizar(item.espanol);
       const mapuNorm = normalizar(mapuLimpio);
 
+      // 1. Índice completo en español
       if (espNorm && !mapaEsMapu.has(espNorm)) {
         mapaEsMapu.set(espNorm, item);
       }
-      item.espanol.split(/[/,]/).forEach((parte) => {
+
+      // 2. Índice por sinónimos separados por coma, barra o paréntesis
+      item.espanol.split(/[/,;()]/).forEach((parte) => {
         const pNorm = normalizar(parte);
         if (pNorm && !mapaEsMapu.has(pNorm)) {
           mapaEsMapu.set(pNorm, item);
         }
+
+        // 3. Índice por cada palabra significativa dentro de las definiciones
+        pNorm.split(/\s+/).forEach((palabra) => {
+          if (palabra.length >= 2 && !ARTICULOS_IGNORAR.has(palabra)) {
+            if (!mapaPalabrasClaveEs.has(palabra)) {
+              mapaPalabrasClaveEs.set(palabra, item);
+            }
+          }
+        });
       });
 
+      // 4. Índice Mapudungun -> Español
       if (mapuNorm && !mapaMapuEs.has(mapuNorm)) {
         mapaMapuEs.set(mapuNorm, item);
       }
+      mapuNorm.split(/\s+/).forEach((palMapu) => {
+        if (palMapu.length >= 2 && !mapaMapuEs.has(palMapu)) {
+          mapaMapuEs.set(palMapu, item);
+        }
+      });
     });
 
-    return { mapaEsMapu, mapaMapuEs };
+    return { mapaEsMapu, mapaPalabrasClaveEs, mapaMapuEs, lista };
   }, [items]);
+
+  const buscarEnDiccionarioEs = (palabraNorm) => {
+    return (
+      indiceDiccionario.mapaEsMapu.get(palabraNorm) ||
+      indiceDiccionario.mapaPalabrasClaveEs.get(palabraNorm) ||
+      null
+    );
+  };
 
   const resultado = useMemo(() => {
     const crudo = textoEntrada.trim();
@@ -194,35 +171,43 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         }
       }
 
-      // 2. Frases cotidianas y construcciones idiomáticas
+      // 2. Expresiones idiomáticas
       if (FRASES_IDIOMA_ES_MAPU[normCompleto]) {
         const trad = FRASES_IDIOMA_ES_MAPU[normCompleto];
         return {
           traduccion: trad,
           tipo: 'Expresión natural en Mapudungun',
-          desglose: [{ origen: crudo, destino: trad, nota: 'Forma verbal / idiomática' }],
-          sugerencias: items
+          desglose: [{ origen: crudo, destino: trad, nota: 'Forma idiomática' }],
+          sugerencias: indiceDiccionario.lista
             .filter((it) => it && it.espanol && normalizar(it.espanol).includes(normCompleto))
-            .slice(0, 4),
+            .slice(0, 6),
         };
       }
 
-      // 3. Coincidencia exacta en el diccionario
+      // 3. Coincidencia exacta en las 5.000 entradas
       const exacta = indiceDiccionario.mapaEsMapu.get(normCompleto);
       if (exacta) {
         const salidaExacta = esPregunta
-          ? `¿${exacta.mapudungun} am?`
+          ? `¿${exacta.mapudungun.replace(/[¿?]/g, '')} am?`
           : exacta.mapudungun;
         return {
           traduccion: salidaExacta,
           tipo: `Coincidencia exacta (${exacta.categoria})`,
           ejemplo: exacta.ejemplo,
           desglose: [{ origen: crudo, destino: salidaExacta, nota: exacta.espanol }],
-          sugerencias: [],
+          sugerencias: indiceDiccionario.lista
+            .filter(
+              (it) =>
+                it &&
+                it.id !== exacta.id &&
+                it.espanol &&
+                normalizar(it.espanol).includes(normCompleto)
+            )
+            .slice(0, 4),
         };
       }
 
-      // 4. Traducción palabra por palabra (limpiando signos de cada token)
+      // 4. Traducción palabra por palabra usando las 5.000 entradas + plurales
       const tokens = crudo.split(/\s+/);
       const desglose = [];
       const salidaPalabras = [];
@@ -243,7 +228,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
 
         if (CONECTORES_ES_MAPU[limpio]) {
           salidaPalabras.push(CONECTORES_ES_MAPU[limpio]);
-          desglose.push({ origen: tok, destino: CONECTORES_ES_MAPU[limpio], nota: 'Verbo / Partícula' });
+          desglose.push({ origen: tok, destino: CONECTORES_ES_MAPU[limpio], nota: 'Partícula / Verbo' });
           return;
         }
 
@@ -252,16 +237,16 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           return;
         }
 
-        let encontrada = indiceDiccionario.mapaEsMapu.get(limpio);
+        let encontrada = buscarEnDiccionarioEs(limpio);
         let esPlural = false;
 
         if (!encontrada && limpio.length > 3) {
           if (limpio.endsWith('es')) {
-            encontrada = indiceDiccionario.mapaEsMapu.get(limpio.slice(0, -2));
+            encontrada = buscarEnDiccionarioEs(limpio.slice(0, -2));
             if (encontrada) esPlural = true;
           }
           if (!encontrada && limpio.endsWith('s')) {
-            encontrada = indiceDiccionario.mapaEsMapu.get(limpio.slice(0, -1));
+            encontrada = buscarEnDiccionarioEs(limpio.slice(0, -1));
             if (encontrada) esPlural = true;
           }
         }
@@ -273,16 +258,15 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           desglose.push({
             origen: tok,
             destino: palabraMapu,
-            nota: esPlural ? `Plural (${encontrada.categoria})` : encontrada.categoria,
+            nota: `${encontrada.categoria} (${encontrada.espanol})`,
           });
         } else {
           salidaPalabras.push(`[${limpio}]`);
-          desglose.push({ origen: tok, destino: 'Sin coincidencia exacta', nota: 'No hallada' });
+          desglose.push({ origen: tok, destino: 'Sin coincidencia', nota: 'No hallada' });
         }
-
       });
 
-      // Reordena posposición "mew" (en español "en X" -> en mapudungun "X mew")
+      // Reordena posposición "mew" ("en X" -> "X mew")
       const reordenadas = [];
       for (let i = 0; i < salidaPalabras.length; i++) {
         if (salidaPalabras[i] === 'mew' && i + 1 < salidaPalabras.length) {
@@ -308,14 +292,18 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         textoCapitalizado = `¿${textoCapitalizado} am?`;
       }
 
+      const sugerencias = indiceDiccionario.lista
+        .filter((it) => it && it.espanol && normalizar(it.espanol).includes(normCompleto))
+        .slice(0, 6);
+
       return {
         traduccion: textoCapitalizado || '—',
-        tipo: 'Traducción término por término',
+        tipo: `Traducción usando las ${indiceDiccionario.lista.length} entradas del diccionario`,
         desglose,
         sugerencias,
       };
     } else {
-      // Mapudungun -> Español
+      // Dirección Mapudungun -> Español
       const exacta = indiceDiccionario.mapaMapuEs.get(normCompleto);
       if (exacta) {
         return {
@@ -326,6 +314,10 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           sugerencias: [],
         };
       }
+
+      const tokens = crudo.split(/\s+/);
+      const desglose = [];
+      const salida = [];
 
       const tokens = crudo.split(/\s+/);
       const desglose = [];
@@ -349,12 +341,12 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         traduccion: fraseEs ? fraseEs.charAt(0).toUpperCase() + fraseEs.slice(1) : '—',
         tipo: 'Traducción Mapudungun → Español',
         desglose,
-        sugerencias: items
+        sugerencias: indiceDiccionario.lista
           .filter((it) => it && it.mapudungun && normalizar(it.mapudungun).includes(normCompleto))
-          .slice(0, 4),
+          .slice(0, 6),
       };
     }
-  }, [textoEntrada, direccion, indiceDiccionario, items]);
+  }, [textoEntrada, direccion, indiceDiccionario]);
 
   const copiarTraduccion = () => {
     if (!resultado?.traduccion) return;
@@ -363,7 +355,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
     setTimeout(() => setCopiado(false), 2000);
   };
 
-    return (
+   return (
     <section className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <div className="flex items-center gap-2.5">
@@ -373,7 +365,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
               Traductor {direccion === 'es-mapu' ? 'Español → Mapudungun' : 'Mapudungun → Español'}
             </h2>
             <p className="text-xs text-slate-400">
-              Escribe una palabra, número o frase para traducir al instante sin internet
+              Conectado a las {indiceDiccionario.lista.length} entradas del diccionario · Funciona sin internet
             </p>
           </div>
         </div>
@@ -395,7 +387,6 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
 
       {/* CAJAS DE ENTRADA Y SALIDA */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* ENTRADA */}
         <div className="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
@@ -418,8 +409,8 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
             onChange={(e) => setTextoEntrada(e.target.value)}
             placeholder={
               direccion === 'es-mapu'
-                ? 'Escribe aquí (ej: Buenos días, agua fría, 3 casas, gracias)...'
-                : 'Escribe en Alfabeto Unificado (ej: Mari mari, küme antü, ko)...'
+                ? 'Escribe cualquier palabra, número o frase...'
+                : 'Escribe en Alfabeto Unificado...'
             }
             className="w-full bg-transparent text-base sm:text-lg text-white placeholder-slate-600 focus:outline-none resize-none"
           />
@@ -441,7 +432,6 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           </div>
         </div>
 
-        {/* SALIDA */}
         <div className="rounded-2xl bg-slate-950/90 border border-emerald-500/30 p-4 flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
@@ -505,7 +495,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         <div className="p-4 rounded-2xl bg-slate-950/75 border border-slate-800 space-y-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
-            Expresiones relacionadas en el Diccionario
+            Entradas relacionadas en el Diccionario
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {resultado.sugerencias.map((sug, i) => (
