@@ -37,7 +37,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import Conjugacion from './components/Conjugacion';
-import EstudioVoz from './components/EstudioVoz';
+import Traductor from './components/Traductor';
 import Diccionario from './components/Diccionario';
 import Quiz from './components/Quiz';
 import LaboratorioMorfologico from './components/LaboratorioMorfologico';
@@ -624,17 +624,17 @@ useEffect(() => {
             </button>
 
             <button
-              onClick={() => seleccionarPestana('voz')}
+              onClick={() => seleccionarPestana('traductor')}
               className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
                 !desbloqueada ? 'opacity-60' : ''
               } ${
-                pestana === 'voz'
+                pestana === 'traductor'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Mic className="w-4 h-4 shrink-0" />
-              <span className="truncate">Voz</span>
+              <Languages className="w-4 h-4 shrink-0" />
+              <span className="truncate">Traductor</span>
             </button>
 
             <button
@@ -721,7 +721,7 @@ useEffect(() => {
         )}
 
         {pestana === 'flashcards' && <TarjetasFlashcards items={itemsActivos} />}
-        {pestana === 'voz' && <EstudioVoz key={`voz-${refreshKey}`} />}
+        {pestana === 'traductor' && <Traductor items={itemsActivos} />}
         {pestana === 'quiz' && <Quiz key={`quiz-${refreshKey}`} />}
         {pestana === 'conjugacion' && <Conjugacion key={`conj-${refreshKey}`} />}
         {pestana === 'laboratorio' && (
