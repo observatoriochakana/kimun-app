@@ -38,7 +38,7 @@ const SECCIONES_MANUAL = [
       },
     ],
   },
-  {
+{
     id: 'diccionario',
     titulo: '1. Diccionario y 2. Tarjetas',
     icono: Search,
@@ -46,7 +46,7 @@ const SECCIONES_MANUAL = [
       {
         subtitulo: 'Pestaña Diccionario (Acceso libre)',
         detalle:
-          '• Buscador: Escribe en español, mapudungun o en cifras (ej. 1984) para filtrar al instante.\n• Categorías: Filtra por temática (Saludos, Familia, Naturaleza, Verbos, etc.) e incluye la sección especial «Números 1-9999» ordenada con su formato numeral.\n• Botones de cada tarjeta: Marca la palabra como aprendida (✓), reproduce tu grabación propia (🔊) si existe, o edita la entrada y graba tu voz con el micrófono (✏️).',
+          '• Buscador: Escribe en español, mapudungun o en cifras (ej. 1984) para filtrar al instante.\n• Categorías: Filtra por temática (incluyendo «Colores» puros, «Colores en Oraciones» y la tabla ordenada «Números 1-9999»).\n• Botones de cada tarjeta: Marca la palabra como aprendida (✓ +1 pt), reproduce tu grabación propia (🔊) si existe, o edita la entrada y graba tu voz con el micrófono (✏️).',
       },
       {
         subtitulo: 'Pestaña Tarjetas (Flashcards)',
@@ -57,13 +57,13 @@ const SECCIONES_MANUAL = [
   },
   {
     id: 'practica',
-    titulo: '3. Voz, 4. Quiz y 5. Conjugación',
+    titulo: '3. Traductor, 4. Quiz y 5. Conjugación',
     icono: Brain,
     items: [
       {
-        subtitulo: 'Pestaña Voz (Estudio de Pronunciación)',
+        subtitulo: 'Pestaña Traductor (Español ↔ Mapudungun offline)',
         detalle:
-          'Permite practicar las vocales y consonantes características del Alfabeto Mapuche Unificado (como la sexta vocal ü, tr, ng, ll) y grabar tu propia voz para compararla.',
+          '• Motor morfológico + 5.001 entradas: Traduce palabras, números (1–9999) y frases completas detectando tiempos verbales (presente, pasado -fu-, futuro -a-, condicional -afuy-), negación (-la-), plurales (pu), posposiciones (mew) e interrogativos (¿... am?).\n• Invertir idioma y desglose: Permite alternar entre Español → Mapudungun y Mapudungun → Español, copiar el resultado y revisar el análisis término por término.',
       },
       {
         subtitulo: 'Pestaña Quiz (4 Modos de Evaluación)',
@@ -71,7 +71,7 @@ const SECCIONES_MANUAL = [
           '• 1. Alternativas: Elige la traducción correcta entre 4 opciones.\n• 2. Ordenar: Forma la frase ordenando las palabras sueltas.\n• 3. Escribir: Escribe en Alfabeto Unificado usando el teclado especial (ü, ḻ, ṉ, ṯ, ñ).\n• 4. Conjugación: Evalúa formas verbales por persona y tiempo.\n• Puntaje: Cada acierto suma +1 pt, cada error resta -1 pt y cada racha de 10 aciertos seguidos otorga un bono de +10 puntos.',
       },
       {
-        subtitulo: 'Pestaña Conjugación',
+        subtitulo: 'Pestaña Conjugación (Disponible en PC / Tablet)',
         detalle:
           'Tabla interactiva por verbo, tiempo (Presente, Habitual, Progresivo, Pasado, Futuro, Condicional, Hipotético, Imperativo), modo (Afirmativo / Negativo) y persona (Singular, Dual, Plural), con modo de práctica integrado.',
       },

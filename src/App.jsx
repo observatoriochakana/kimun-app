@@ -488,9 +488,8 @@ useEffect(() => {
 
       <div className="relative z-10 max-w-5xl mx-auto space-y-6">
 
-<header className="bg-slate-900/85 backdrop-blur-xl border border-emerald-500/25 rounded-2xl p-4 shadow-[0_10px_30px_rgba(0,0,0,0.6)] space-y-3">
-          {/* FILA 1: Logo + Título a la izquierda | Estado y Botones a la derecha */}
-          <div className="flex items-center justify-between gap-3">
+        <header className="bg-slate-900/85 backdrop-blur-xl border border-emerald-500/25 rounded-2xl p-3.5 sm:p-4 shadow-[0_10px_30px_rgba(0,0,0,0.6)] space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-3 min-w-0">
               <img
                 src="/logo-192.png"
@@ -498,92 +497,93 @@ useEffect(() => {
                 className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shadow-lg shadow-emerald-950/50 object-cover shrink-0"
               />
               <div className="min-w-0">
-                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white truncate">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">
                   Kimün App
                 </h1>
-                <p className="text-[11px] text-slate-400 truncate">
+                <p className="text-[11px] text-slate-400">
                   Alfabeto Mapuche Unificado · {itemsActivos.length} entradas
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
               {sinConexion && (
                 <span
                   title="Usando caché local sin acceso a internet"
-                  className="flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse"
+                  className="flex items-center gap-1 text-[11px] font-semibold px-2 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse"
                 >
                   <WifiOff className="w-3.5 h-3.5 shrink-0" />
-                  <span className="hidden sm:inline">Sin conexión</span>
+                  <span>Offline</span>
                 </span>
               )}
 
               {avisoActualizado && (
-                <span className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                <span className="text-[11px] font-medium px-2 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40">
                   {avisoActualizado}
                 </span>
               )}
+
               <a
-                href="https://link.mercadopago.cl/edicioneschakana2026"
+                href="https://mercadopago.cl"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Realizar una donación voluntaria (Trafkin)"
                 aria-label="Donar voluntariamente"
-                className="p-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-300 hover:text-rose-200 transition active:scale-95"
+                className="p-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-300 hover:text-rose-200 transition active:scale-95"
               >
                 <Heart className="w-4 h-4 fill-rose-500/40" />
               </a>
 
-           <div className="hidden sm:flex items-center bg-slate-900/90 border border-slate-700/80 rounded-xl p-0.5">
-             <button
-               type="button"
-               onClick={() => setEscalaTexto((s) => Math.max(85, s - 5))}
-               title="Reducir tamaño de letra"
-               className="px-2 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition"
-             >
-               A-
-             </button>
-             <button
-               type="button"
-               onClick={() => setEscalaTexto((s) => Math.min(120, s + 5))}
-               title="Aumentar tamaño de letra"
-               className="px-2 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition"
-             >
-               A+
-             </button>
-           </div>
+              <div className="hidden sm:flex items-center bg-slate-900/90 border border-slate-700/80 rounded-xl p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setEscalaTexto((s) => Math.max(85, s - 5))}
+                  title="Reducir tamaño de letra"
+                  className="px-2 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition"
+                >
+                  A-
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEscalaTexto((s) => Math.min(120, s + 5))}
+                  title="Aumentar tamaño de letra"
+                  className="px-2 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition"
+                >
+                  A+
+                </button>
+              </div>
 
-         <button
-           type="button"
-           onClick={() => setManualAbierto(true)}
-           title="Abrir Manual de Usuario"
-           aria-label="Manual de Usuario"
-           className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-300 hover:text-white text-xs font-bold transition active:scale-95"
-         >
-           <HelpCircle className="w-4 h-4 shrink-0" />
-           <span className="hidden sm:inline">Manual</span>
-         </button>
+              <button
+                type="button"
+                onClick={() => setManualAbierto(true)}
+                title="Abrir Manual de Usuario"
+                aria-label="Manual de Usuario"
+                className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-300 hover:text-white text-xs font-bold transition active:scale-95"
+              >
+                <HelpCircle className="w-4 h-4 shrink-0" />
+                <span>Manual</span>
+              </button>
 
-           <button
-             type="button"
-             onClick={() => setModalAccesoAbierto(true)}
-             title={desbloqueada ? 'App desbloqueada' : 'Ingresar clave o donar para liberar'}
-             className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition active:scale-95 ${
-               desbloqueada
-                 ? 'bg-emerald-600/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-600/30'
-                 : 'bg-amber-600 hover:bg-amber-500 border-amber-400/50 text-white shadow-lg shadow-amber-950/40'
-             }`}
-           >
-             {desbloqueada ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-             <span>{desbloqueada ? 'Liberada' : 'Ingresar'}</span>
-           </button>
+              <button
+                type="button"
+                onClick={() => setModalAccesoAbierto(true)}
+                title={desbloqueada ? 'App desbloqueada' : 'Ingresar clave o donar para liberar'}
+                className={`flex items-center gap-1 px-2.5 py-2 rounded-xl border text-xs font-bold transition active:scale-95 ${
+                  desbloqueada
+                    ? 'bg-emerald-600/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-600/30'
+                    : 'bg-amber-600 hover:bg-amber-500 border-amber-400/50 text-white shadow-lg shadow-amber-950/40'
+                }`}
+              >
+                {desbloqueada ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                <span>{desbloqueada ? 'Liberada' : 'Ingresar'}</span>
+              </button>
 
-                            <button
+              <button
                 type="button"
                 onClick={alternarSilencio}
                 title={silenciado ? 'Activar sonido de la app' : 'Silenciar app (modo silencioso)'}
                 aria-label={silenciado ? 'Activar sonido' : 'Silenciar app'}
-                className={`p-2.5 rounded-xl border transition active:scale-95 ${
+                className={`p-2 rounded-xl border transition active:scale-95 ${
                   silenciado
                     ? 'bg-rose-600/25 border-rose-500/60 text-rose-300 hover:bg-rose-600/35'
                     : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
@@ -598,7 +598,7 @@ useEffect(() => {
                   onClick={instalarApp}
                   title="Instalar Kimün App en este dispositivo"
                   aria-label="Instalar Kimün App"
-                  className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/40 transition active:scale-95"
+                  className="p-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/40 transition active:scale-95"
                 >
                   <Download className="w-4 h-4" />
                 </button>
@@ -609,30 +609,28 @@ useEffect(() => {
                 onClick={manejarActualizarApp}
                 title="Actualizar y sincronizar toda la app"
                 aria-label="Actualizar app"
-                className="p-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-950/40 transition active:scale-95"
+                className="p-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-950/40 transition active:scale-95"
               >
                 <RefreshCw className={`w-4 h-4 ${actualizando ? 'animate-spin' : ''}`} />
               </button>
             </div>
           </div>
-
-          {/* FILA 2: Las 7 pestañas en una sola línea en PC y cuadrícula cómoda en celular */}
-          <nav className="grid grid-cols-5 md:grid-cols-8 bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 gap-1">
+          <nav className="grid grid-cols-5 md:grid-cols-8 bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-slate-800 gap-1">
             <button
               onClick={() => setPestana('diccionario')}
-              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+              className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-1.5 px-1 py-1.5 md:px-2 md:py-2 rounded-lg text-[10px] md:text-xs font-medium transition ${
                 pestana === 'diccionario'
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
               <BookMarked className="w-4 h-4 shrink-0" />
-              <span className="truncate">Diccionario</span>
+              <span>Diccionario</span>
             </button>
 
             <button
               onClick={() => seleccionarPestana('flashcards')}
-              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+              className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-1.5 px-1 py-1.5 md:px-2 md:py-2 rounded-lg text-[10px] md:text-xs font-medium transition ${
                 !desbloqueada ? 'opacity-60' : ''
               } ${
                 pestana === 'flashcards'
@@ -641,12 +639,12 @@ useEffect(() => {
               }`}
             >
               <Layers className="w-4 h-4 shrink-0" />
-              <span className="truncate">Tarjetas</span>
+              <span>Tarjetas</span>
             </button>
 
             <button
               onClick={() => seleccionarPestana('traductor')}
-              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+              className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-1.5 px-1 py-1.5 md:px-2 md:py-2 rounded-lg text-[10px] md:text-xs font-medium transition ${
                 !desbloqueada ? 'opacity-60' : ''
               } ${
                 pestana === 'traductor'
@@ -655,12 +653,12 @@ useEffect(() => {
               }`}
             >
               <Languages className="w-4 h-4 shrink-0" />
-              <span className="truncate">Traductor</span>
+              <span>Traductor</span>
             </button>
 
             <button
               onClick={() => seleccionarPestana('quiz')}
-              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+              className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-1.5 px-1 py-1.5 md:px-2 md:py-2 rounded-lg text-[10px] md:text-xs font-medium transition ${
                 !desbloqueada ? 'opacity-60' : ''
               } ${
                 pestana === 'quiz'
@@ -669,7 +667,7 @@ useEffect(() => {
               }`}
             >
               <Brain className="w-4 h-4 shrink-0" />
-              <span className="truncate">Quiz</span>
+              <span>Quiz</span>
             </button>
 
             <button
@@ -702,7 +700,7 @@ useEffect(() => {
 
             <button
               onClick={() => seleccionarPestana('oraciones')}
-              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+              className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-1.5 px-1 py-1.5 md:px-2 md:py-2 rounded-lg text-[10px] md:text-xs font-medium transition ${
                 !desbloqueada ? 'opacity-60' : ''
               } ${
                 pestana === 'oraciones'
@@ -711,7 +709,7 @@ useEffect(() => {
               }`}
             >
               <ArrowRightLeft className="w-4 h-4 shrink-0" />
-              <span className="truncate">Oraciones</span>
+              <span>Oraciones</span>
             </button>
 
             <button
@@ -728,8 +726,7 @@ useEffect(() => {
               <span className="truncate">Kimün+</span>
             </button>
           </nav>
-
-     </header>
+        </header>
 
      <VuMeterNivel />
 
@@ -802,7 +799,6 @@ useEffect(() => {
             )}
           </Suspense>
         )}
-
 
         <footer className="pt-6 pb-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
           <span>Kimün App · Ediciones Chakana</span>
