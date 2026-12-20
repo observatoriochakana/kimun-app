@@ -15,7 +15,7 @@ import { construirPalabraMapudungun } from '../utils/motorMorfologico';
 
 const ARTICULOS_IGNORAR = new Set([
   'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas',
-  'de', 'del', 'al', 'a', 'que', 'es', 'son', 'se', 'lo', 'le',
+  'de', 'del', 'a', 'que', 'es', 'son', 'se', 'lo', 'le',
 ]);
 
 const FRASES_IDIOMA_ES_MAPU = {
