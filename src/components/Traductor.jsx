@@ -302,6 +302,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         desglose,
         sugerencias,
       };
+
     } else {
       // Dirección Mapudungun -> Español
       const exacta = indiceDiccionario.mapaMapuEs.get(normCompleto);
@@ -314,10 +315,6 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           sugerencias: [],
         };
       }
-
-      const tokens = crudo.split(/\s+/);
-      const desglose = [];
-      const salida = [];
 
       const tokens = crudo.split(/\s+/);
       const desglose = [];
