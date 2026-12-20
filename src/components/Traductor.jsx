@@ -142,6 +142,100 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
     return { mapaEsMapu, mapaPalabrasClaveEs, mapaMapuEs, lista };
   }, [items]);
 
+    // Índice de raíces verbales mapuches desde los infinitivos de las 5.001 entradas
+  const indiceVerbosEsMapu = useMemo(() => {
+    const mapa = new Map();
+    indiceDiccionario.lista.forEach((item) => {
+      if (!item || !item.mapudungun || !item.espanol) return;
+      const mapu = item.mapudungun.trim().toLowerCase();
+      // Detecta infinitivos en mapudungun (terminados en -n o -ün)
+      if (!/^[a-zñü]+(ün|n)$/i.test(mapu) || mapu.length < 3) return;
+      const raiz = mapu.endsWith('ün') ? mapu.slice(0, -2) : mapu.slice(0, -1);
+
+      item.espanol.split(/[/,;()]/).forEach((parte) => {
+        const infEs = normalizar(parte).replace(/^a\s+/, '');
+        if (/^[a-z]+(ar|er|ir)$/.test(infEs) && infEs.length >= 4) {
+          const baseEs = infEs.slice(0, -2); // Ej: "camin" de "caminar"
+          if (!mapa.has(baseEs)) {
+            mapa.set(baseEs, { raiz, infMapu: mapu, infEs });
+          }
+        }
+      });
+    });
+    return mapa;
+  }, [indiceDiccionario.lista]);
+
+  const intentarConjugarVerboEs = (palabraNorm) => {
+    // Irregulares muy frecuentes en español -> forma directa en mapudungun
+    const IRREGULARES = {
+      voy: 'amun', vas: 'amuymi', va: 'amuy', vamos: 'amuiñ', van: 'amuyngün',
+      vengo: 'küpan', vienes: 'küpaymi', viene: 'küpay', venimos: 'küpaiñ', vienen: 'küpayngün',
+      veo: 'pen', ves: 'peymi', ve: 'pey', vemos: 'peiñ', ven: 'peyngün',
+      se: 'kimün', sabes: 'kimimi', sabe: 'kimi', sabemos: 'kimiñ', saben: 'kimingün',
+      tengo: 'nien', tienes: 'nieymi', tiene: 'niey', tenemos: 'nieiñ', tienen: 'nieyngün',
+      quiero: 'ayün', quieres: 'ayüymi', quiere: 'ayüy', queremos: 'ayüiñ', quieren: 'ayüyngün',
+      estoy: 'mülen', estas: 'müleymi', esta: 'müley', estamos: 'müleiñ', estan: 'müleyngün',
+    };
+    if (IRREGULARES[palabraNorm]) {
+      return { forma: IRREGULARES[palabraNorm], nota: 'Verbo conjugado' };
+    }
+
+    // Patrones regulares de conjugación en español (-ar, -er, -ir)
+    const PATRONES = [
+      { suf: 'aremos', pers: '1p', tiempo: 'fut' },
+      { suf: 'eremos', pers: '1p', tiempo: 'fut' },
+      { suf: 'iremos', pers: '1p', tiempo: 'fut' },
+      { suf: 'amos', pers: '1p', tiempo: 'pres' },
+      { suf: 'emos', pers: '1p', tiempo: 'pres' },
+      { suf: 'imos', pers: '1p', tiempo: 'pres' },
+      { suf: 'aran', pers: '3p', tiempo: 'fut' },
+      { suf: 'eran', pers: '3p', tiempo: 'fut' },
+      { suf: 'iran', pers: '3p', tiempo: 'fut' },
+      { suf: 'aras', pers: '2s', tiempo: 'fut' },
+      { suf: 'eras', pers: '2s', tiempo: 'fut' },
+      { suf: 'iras', pers: '2s', tiempo: 'fut' },
+      { suf: 'are', pers: '1s', tiempo: 'fut' },
+      { suf: 'ere', pers: '1s', tiempo: 'fut' },
+      { suf: 'ire', pers: '1s', tiempo: 'fut' },
+      { suf: 'ara', pers: '3s', tiempo: 'fut' },
+      { suf: 'era', pers: '3s', tiempo: 'fut' },
+      { suf: 'ira', pers: '3s', tiempo: 'fut' },
+      { suf: 'an', pers: '3p', tiempo: 'pres' },
+      { suf: 'en', pers: '3p', tiempo: 'pres' },
+      { suf: 'as', pers: '2s', tiempo: 'pres' },
+      { suf: 'es', pers: '2s', tiempo: 'pres' },
+      { suf: 'o', pers: '1s', tiempo: 'pres' },
+      { suf: 'a', pers: '3s', tiempo: 'pres' },
+      { suf: 'e', pers: '3s', tiempo: 'pres' },
+    ];
+
+    for (const pat of PATRONES) {
+      if (palabraNorm.endsWith(pat.suf) && palabraNorm.length > pat.suf.length + 2) {
+        const base = palabraNorm.slice(0, -pat.suf.length);
+        const infoVerbo = indiceVerbosEsMapu.get(base);
+        if (infoVerbo) {
+          const { raiz, infEs } = infoVerbo;
+          const cons = /[mnñlrwy]$/i.test(raiz);
+          const sufPers = {
+            '1s': cons ? 'ün' : 'n',
+            '2s': cons ? 'imi' : 'ymi',
+            '3s': cons ? 'i' : 'y',
+            '1p': cons ? 'iñ' : 'iñ',
+            '3p': cons ? 'ingün' : 'yngün',
+          }[pat.pers];
+
+          const forma =
+            pat.tiempo === 'fut'
+              ? `${raiz}a${sufPers.replace(/^ü/, '').replace(/^i/, 'y')}`
+              : `${raiz}${sufPers}`;
+
+          return { forma, nota: `Verbo (${infEs} · ${pat.tiempo === 'fut' ? 'futuro' : 'presente'})` };
+        }
+      }
+    }
+    return null;
+  };
+
   const buscarEnDiccionarioEs = (palabraNorm) => {
     return (
       indiceDiccionario.mapaEsMapu.get(palabraNorm) ||
@@ -237,6 +331,14 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           return;
         }
 
+                // Intenta conjugar si es un verbo en español
+        const verboConj = intentarConjugarVerboEs(limpio);
+        if (verboConj) {
+          salidaPalabras.push(verboConj.forma);
+          desglose.push({ origen: tok, destino: verboConj.forma, nota: verboConj.nota });
+          return;
+        }
+
         let encontrada = buscarEnDiccionarioEs(limpio);
         let esPlural = false;
 
@@ -251,32 +353,47 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           }
         }
 
-        if (encontrada) {
-          const baseMapu = encontrada.mapudungun.toLowerCase();
-          const palabraMapu = esPlural ? `pu ${baseMapu}` : baseMapu;
-          salidaPalabras.push(palabraMapu);
-          desglose.push({
-            origen: tok,
-            destino: palabraMapu,
-            nota: `${encontrada.categoria} (${encontrada.espanol})`,
-          });
-        } else {
-          salidaPalabras.push(`[${limpio}]`);
-          desglose.push({ origen: tok, destino: 'Sin coincidencia', nota: 'No hallada' });
-        }
+     if (encontrada) {
+       const baseMapu = encontrada.mapudungun.toLowerCase();
+       const palabraMapu = esPlural ? `pu ${baseMapu}` : baseMapu;
+       salidaPalabras.push(palabraMapu);
+       desglose.push({
+         origen: tok,
+         destino: palabraMapu,
+         nota: `${encontrada.categoria} (${encontrada.espanol})`,
+       });
+     } else {
+       const limpiaIntacta = tok.replace(/[¿?¡!]/g, '');
+       salidaPalabras.push(limpiaIntacta);
+       desglose.push({
+         origen: tok,
+         destino: limpiaIntacta,
+         nota: 'Se mantiene intacta',
+       });
+     }
+
       });
 
-      // Reordena posposición "mew" ("en X" -> "X mew")
-      const reordenadas = [];
-      for (let i = 0; i < salidaPalabras.length; i++) {
-        if (salidaPalabras[i] === 'mew' && i + 1 < salidaPalabras.length) {
-          reordenadas.push(salidaPalabras[i + 1]);
-          reordenadas.push('mew');
-          i++;
-        } else {
-          reordenadas.push(salidaPalabras[i]);
-        }
-      }
+   // Reordena posposición "mew" ("en X" -> "X mew" y "en mi/tu X" -> "tañi/tami X mew")
+   const reordenadas = [];
+   for (let i = 0; i < salidaPalabras.length; i++) {
+     if (salidaPalabras[i] === 'mew' && i + 1 < salidaPalabras.length) {
+       const siguiente = salidaPalabras[i + 1];
+       const esPosesivo = ['tañi', 'tami', 'taiñ'].includes(siguiente);
+       if (esPosesivo && i + 2 < salidaPalabras.length) {
+         reordenadas.push(siguiente);
+         reordenadas.push(salidaPalabras[i + 2]);
+         reordenadas.push('mew');
+         i += 2;
+       } else {
+         reordenadas.push(siguiente);
+         reordenadas.push('mew');
+         i++;
+       }
+     } else {
+       reordenadas.push(salidaPalabras[i]);
+     }
+   }
 
       const fraseLimpia = reordenadas
         .join(' ')
