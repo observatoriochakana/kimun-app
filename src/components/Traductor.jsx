@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { DICCIONARIO_ITEMS } from '../utils/diccionarioData';
 import { numeroAMapudungun } from '../utils/numerosMapudungun';
+import { PARTICULAS } from '../data/morfologia';
+import { construirPalabraMapudungun } from '../utils/motorMorfologico';
 
 const ARTICULOS_IGNORAR = new Set([
   'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas',
@@ -39,7 +41,8 @@ const FRASES_IDIOMA_ES_MAPU = {
 
 const CONECTORES_ES_MAPU = {
   yo: 'iñche',
-  tu: 'eymi',
+  tu: 'tami',
+  tus: 'tami',
   el: 'fey',
   ella: 'fey',
   nosotros: 'iñchiñ',
@@ -59,7 +62,6 @@ const CONECTORES_ES_MAPU = {
   por: 'mew',
   para: 'mew',
   si: 'may',
-  no: 'müngelay',
   hoy: 'fachantü',
   ayer: 'wiya',
   manana: 'wüle',
@@ -70,6 +72,85 @@ const CONECTORES_ES_MAPU = {
   vez: 'rupan',
   correcto: 'küme / nor',
   correcta: 'küme / nor',
+  donde: 'chew',
+  quien: 'iney',
+  cuando: 'chumül',
+  cuanto: 'tunten',
+  cuantos: 'tunten',
+};
+
+const RAICES_ES_IRREGULARES = {
+  estoy: { raiz: 'müle', pers: '1s', tiempo: 'pres', inf: 'estar' },
+  estas: { raiz: 'müle', pers: '2s', tiempo: 'pres', inf: 'estar' },
+  esta: { raiz: 'müle', pers: '3s', tiempo: 'pres', inf: 'estar' },
+  estamos: { raiz: 'müle', pers: '1p', tiempo: 'pres', inf: 'estar' },
+  estan: { raiz: 'müle', pers: '3p', tiempo: 'pres', inf: 'estar' },
+  estaba: { raiz: 'müle', pers: '1s', tiempo: 'pas', inf: 'estar' },
+  estabas: { raiz: 'müle', pers: '2s', tiempo: 'pas', inf: 'estar' },
+  estabamos: { raiz: 'müle', pers: '1p', tiempo: 'pas', inf: 'estar' },
+  estaban: { raiz: 'müle', pers: '3p', tiempo: 'pas', inf: 'estar' },
+  estuve: { raiz: 'müle', pers: '1s', tiempo: 'pas', inf: 'estar' },
+  estuviste: { raiz: 'müle', pers: '2s', tiempo: 'pas', inf: 'estar' },
+  estuvo: { raiz: 'müle', pers: '3s', tiempo: 'pas', inf: 'estar' },
+  estare: { raiz: 'müle', pers: '1s', tiempo: 'fut', inf: 'estar' },
+  estaras: { raiz: 'müle', pers: '2s', tiempo: 'fut', inf: 'estar' },
+  estara: { raiz: 'müle', pers: '3s', tiempo: 'fut', inf: 'estar' },
+  voy: { raiz: 'amu', pers: '1s', tiempo: 'pres', inf: 'ir' },
+  vas: { raiz: 'amu', pers: '2s', tiempo: 'pres', inf: 'ir' },
+  va: { raiz: 'amu', pers: '3s', tiempo: 'pres', inf: 'ir' },
+  vamos: { raiz: 'amu', pers: '1p', tiempo: 'pres', inf: 'ir' },
+  van: { raiz: 'amu', pers: '3p', tiempo: 'pres', inf: 'ir' },
+  iba: { raiz: 'amu', pers: '1s', tiempo: 'pas', inf: 'ir' },
+  ibas: { raiz: 'amu', pers: '2s', tiempo: 'pas', inf: 'ir' },
+  ibamos: { raiz: 'amu', pers: '1p', tiempo: 'pas', inf: 'ir' },
+  fui: { raiz: 'amu', pers: '1s', tiempo: 'pas', inf: 'ir' },
+  fuiste: { raiz: 'amu', pers: '2s', tiempo: 'pas', inf: 'ir' },
+  fue: { raiz: 'amu', pers: '3s', tiempo: 'pas', inf: 'ir' },
+  ire: { raiz: 'amu', pers: '1s', tiempo: 'fut', inf: 'ir' },
+  iras: { raiz: 'amu', pers: '2s', tiempo: 'fut', inf: 'ir' },
+  iremos: { raiz: 'amu', pers: '1p', tiempo: 'fut', inf: 'ir' },
+  vengo: { raiz: 'küpa', pers: '1s', tiempo: 'pres', inf: 'venir' },
+  vienes: { raiz: 'küpa', pers: '2s', tiempo: 'pres', inf: 'venir' },
+  viene: { raiz: 'küpa', pers: '3s', tiempo: 'pres', inf: 'venir' },
+  venimos: { raiz: 'küpa', pers: '1p', tiempo: 'pres', inf: 'venir' },
+  vienen: { raiz: 'küpa', pers: '3p', tiempo: 'pres', inf: 'venir' },
+  vine: { raiz: 'küpa', pers: '1s', tiempo: 'pas', inf: 'venir' },
+  viniste: { raiz: 'küpa', pers: '2s', tiempo: 'pas', inf: 'venir' },
+  vino: { raiz: 'küpa', pers: '3s', tiempo: 'pas', inf: 'venir' },
+  vendre: { raiz: 'küpa', pers: '1s', tiempo: 'fut', inf: 'venir' },
+  vendras: { raiz: 'küpa', pers: '2s', tiempo: 'fut', inf: 'venir' },
+  tengo: { raiz: 'nie', pers: '1s', tiempo: 'pres', inf: 'tener' },
+  tienes: { raiz: 'nie', pers: '2s', tiempo: 'pres', inf: 'tener' },
+  tiene: { raiz: 'nie', pers: '3s', tiempo: 'pres', inf: 'tener' },
+  tenemos: { raiz: 'nie', pers: '1p', tiempo: 'pres', inf: 'tener' },
+  tienen: { raiz: 'nie', pers: '3p', tiempo: 'pres', inf: 'tener' },
+  tenia: { raiz: 'nie', pers: '1s', tiempo: 'pas', inf: 'tener' },
+  tenias: { raiz: 'nie', pers: '2s', tiempo: 'pas', inf: 'tener' },
+  tuve: { raiz: 'nie', pers: '1s', tiempo: 'pas', inf: 'tener' },
+  tuviste: { raiz: 'nie', pers: '2s', tiempo: 'pas', inf: 'tener' },
+  se: { raiz: 'kim', pers: '1s', tiempo: 'pres', inf: 'saber' },
+  sabes: { raiz: 'kim', pers: '2s', tiempo: 'pres', inf: 'saber' },
+  sabe: { raiz: 'kim', pers: '3s', tiempo: 'pres', inf: 'saber' },
+  sabemos: { raiz: 'kim', pers: '1p', tiempo: 'pres', inf: 'saber' },
+  saben: { raiz: 'kim', pers: '3p', tiempo: 'pres', inf: 'saber' },
+  sabia: { raiz: 'kim', pers: '1s', tiempo: 'pas', inf: 'saber' },
+  sabias: { raiz: 'kim', pers: '2s', tiempo: 'pas', inf: 'saber' },
+  sabiamos: { raiz: 'kim', pers: '1p', tiempo: 'pas', inf: 'saber' },
+  supe: { raiz: 'kim', pers: '1s', tiempo: 'pas', inf: 'saber' },
+  supiste: { raiz: 'kim', pers: '2s', tiempo: 'pas', inf: 'saber' },
+  quiero: { raiz: 'ayü', pers: '1s', tiempo: 'pres', inf: 'querer' },
+  quieres: { raiz: 'ayü', pers: '2s', tiempo: 'pres', inf: 'querer' },
+  quiere: { raiz: 'ayü', pers: '3s', tiempo: 'pres', inf: 'querer' },
+  queremos: { raiz: 'ayü', pers: '1p', tiempo: 'pres', inf: 'querer' },
+  quieren: { raiz: 'ayü', pers: '3p', tiempo: 'pres', inf: 'querer' },
+  veo: { raiz: 'pe', pers: '1s', tiempo: 'pres', inf: 'ver' },
+  ves: { raiz: 'pe', pers: '2s', tiempo: 'pres', inf: 'ver' },
+  ve: { raiz: 'pe', pers: '3s', tiempo: 'pres', inf: 'ver' },
+  vemos: { raiz: 'pe', pers: '1p', tiempo: 'pres', inf: 'ver' },
+  ven: { raiz: 'pe', pers: '3p', tiempo: 'pres', inf: 'ver' },
+  vi: { raiz: 'pe', pers: '1s', tiempo: 'pas', inf: 'ver' },
+  viste: { raiz: 'pe', pers: '2s', tiempo: 'pas', inf: 'ver' },
+  vio: { raiz: 'pe', pers: '3s', tiempo: 'pas', inf: 'ver' },
 };
 
 function normalizar(texto) {
@@ -82,20 +163,54 @@ function normalizar(texto) {
     .trim();
 }
 
+function ensamblarConMotorMorfologico(raizTexto, { tiempo = 'pres', pers = '3s', negado = false, habitual = false }) {
+  const particulas = new Array();
+
+  if (habitual) {
+    const pHab = PARTICULAS.find((p) => p.id === 'ke');
+    if (pHab) particulas.push(pHab);
+  }
+  if (negado) {
+    const pNeg = PARTICULAS.find((p) => p.id === 'la');
+    if (pNeg) particulas.push(pNeg);
+  }
+  if (tiempo === 'pas') {
+    const pPas = PARTICULAS.find((p) => p.id === 'fu');
+    if (pPas) particulas.push(pPas);
+  } else if (tiempo === 'fut') {
+    const pFut = PARTICULAS.find((p) => p.id === 'a');
+    if (pFut) particulas.push(pFut);
+  } else if (tiempo === 'cond') {
+    const pCond = PARTICULAS.find((p) => p.id === 'afuy');
+    if (pCond) particulas.push(pCond);
+  }
+
+  const mapaPersonaId = {
+    '1s': 'n_1s',
+    '2s': 'ymi_2s',
+    '3s': 'y_3s',
+    '1p': 'in_1p',
+    '3p': 'yngun_3p',
+  };
+  const pPers = PARTICULAS.find((p) => p.id === mapaPersonaId[pers]);
+  if (pPers) particulas.push(pPers);
+
+  const ordenadas = [...particulas].sort((a, b) => a.orden - b.orden);
+  const { palabra } = construirPalabraMapudungun({ raiz: raizTexto }, ordenadas);
+  return palabra;
+}
+
 export default function Traductor({ items = DICCIONARIO_ITEMS }) {
   const [textoEntrada, setTextoEntrada] = useState('');
   const [direccion, setDireccion] = useState('es-mapu');
   const [copiado, setCopiado] = useState(false);
 
-  // Indexa TODAS las 5.000 entradas del diccionario (frases, sinónimos y palabras clave)
   const indiceDiccionario = useMemo(() => {
     const mapaEsMapu = new Map();
     const mapaPalabrasClaveEs = new Map();
     const mapaMapuEs = new Map();
 
     const lista = Array.isArray(items) && items.length > 0 ? items : DICCIONARIO_ITEMS;
-
-    // Ordenamos primero las entradas más cortas para que las palabras directas tengan prioridad
     const ordenados = [...lista].sort(
       (a, b) => String(a?.espanol || '').length - String(b?.espanol || '').length
     );
@@ -106,19 +221,12 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
       const espNorm = normalizar(item.espanol);
       const mapuNorm = normalizar(mapuLimpio);
 
-      // 1. Índice completo en español
-      if (espNorm && !mapaEsMapu.has(espNorm)) {
-        mapaEsMapu.set(espNorm, item);
-      }
+      if (espNorm && !mapaEsMapu.has(espNorm)) mapaEsMapu.set(espNorm, item);
 
-      // 2. Índice por sinónimos separados por coma, barra o paréntesis
       item.espanol.split(/[/,;()]/).forEach((parte) => {
         const pNorm = normalizar(parte);
-        if (pNorm && !mapaEsMapu.has(pNorm)) {
-          mapaEsMapu.set(pNorm, item);
-        }
+        if (pNorm && !mapaEsMapu.has(pNorm)) mapaEsMapu.set(pNorm, item);
 
-        // 3. Índice por cada palabra significativa dentro de las definiciones
         pNorm.split(/\s+/).forEach((palabra) => {
           if (palabra.length >= 2 && !ARTICULOS_IGNORAR.has(palabra)) {
             if (!mapaPalabrasClaveEs.has(palabra)) {
@@ -128,10 +236,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         });
       });
 
-      // 4. Índice Mapudungun -> Español
-      if (mapuNorm && !mapaMapuEs.has(mapuNorm)) {
-        mapaMapuEs.set(mapuNorm, item);
-      }
+      if (mapuNorm && !mapaMapuEs.has(mapuNorm)) mapaMapuEs.set(mapuNorm, item);
       mapuNorm.split(/\s+/).forEach((palMapu) => {
         if (palMapu.length >= 2 && !mapaMapuEs.has(palMapu)) {
           mapaMapuEs.set(palMapu, item);
@@ -142,20 +247,18 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
     return { mapaEsMapu, mapaPalabrasClaveEs, mapaMapuEs, lista };
   }, [items]);
 
-    // Índice de raíces verbales mapuches desde los infinitivos de las 5.001 entradas
   const indiceVerbosEsMapu = useMemo(() => {
     const mapa = new Map();
     indiceDiccionario.lista.forEach((item) => {
       if (!item || !item.mapudungun || !item.espanol) return;
       const mapu = item.mapudungun.trim().toLowerCase();
-      // Detecta infinitivos en mapudungun (terminados en -n o -ün)
       if (!/^[a-zñü]+(ün|n)$/i.test(mapu) || mapu.length < 3) return;
       const raiz = mapu.endsWith('ün') ? mapu.slice(0, -2) : mapu.slice(0, -1);
 
       item.espanol.split(/[/,;()]/).forEach((parte) => {
         const infEs = normalizar(parte).replace(/^a\s+/, '');
         if (/^[a-z]+(ar|er|ir)$/.test(infEs) && infEs.length >= 4) {
-          const baseEs = infEs.slice(0, -2); // Ej: "camin" de "caminar"
+          const baseEs = infEs.slice(0, -2);
           if (!mapa.has(baseEs)) {
             mapa.set(baseEs, { raiz, infMapu: mapu, infEs });
           }
@@ -165,29 +268,35 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
     return mapa;
   }, [indiceDiccionario.lista]);
 
-  const intentarConjugarVerboEs = (palabraNorm) => {
-    // Irregulares muy frecuentes en español -> forma directa en mapudungun
-    const IRREGULARES = {
-      voy: 'amun', vas: 'amuymi', va: 'amuy', vamos: 'amuiñ', van: 'amuyngün',
-      vengo: 'küpan', vienes: 'küpaymi', viene: 'küpay', venimos: 'küpaiñ', vienen: 'küpayngün',
-      veo: 'pen', ves: 'peymi', ve: 'pey', vemos: 'peiñ', ven: 'peyngün',
-      se: 'kimün', sabes: 'kimimi', sabe: 'kimi', sabemos: 'kimiñ', saben: 'kimingün',
-      tengo: 'nien', tienes: 'nieymi', tiene: 'niey', tenemos: 'nieiñ', tienen: 'nieyngün',
-      quiero: 'ayün', quieres: 'ayüymi', quiere: 'ayüy', queremos: 'ayüiñ', quieren: 'ayüyngün',
-      estoy: 'mülen', estas: 'müleymi', esta: 'müley', estamos: 'müleiñ', estan: 'müleyngün',
-    };
-    if (IRREGULARES[palabraNorm]) {
-      return { forma: IRREGULARES[palabraNorm], nota: 'Verbo conjugado' };
+  const analizarVerboEs = (palabraNorm) => {
+    if (RAICES_ES_IRREGULARES[palabraNorm]) {
+      return RAICES_ES_IRREGULARES[palabraNorm];
     }
 
-    // Patrones regulares de conjugación en español (-ar, -er, -ir)
     const PATRONES = [
+      { suf: 'ariamos', pers: '1p', tiempo: 'cond' },
+      { suf: 'eriamos', pers: '1p', tiempo: 'cond' },
+      { suf: 'iriamos', pers: '1p', tiempo: 'cond' },
+      { suf: 'arias', pers: '2s', tiempo: 'cond' },
+      { suf: 'erias', pers: '2s', tiempo: 'cond' },
+      { suf: 'irias', pers: '2s', tiempo: 'cond' },
+      { suf: 'aria', pers: '3s', tiempo: 'cond' },
+      { suf: 'eria', pers: '3s', tiempo: 'cond' },
+      { suf: 'iria', pers: '3s', tiempo: 'cond' },
+      { suf: 'abamos', pers: '1p', tiempo: 'pas' },
+      { suf: 'iamos', pers: '1p', tiempo: 'pas' },
+      { suf: 'aban', pers: '3p', tiempo: 'pas' },
+      { suf: 'ian', pers: '3p', tiempo: 'pas' },
+      { suf: 'abas', pers: '2s', tiempo: 'pas' },
+      { suf: 'ias', pers: '2s', tiempo: 'pas' },
+      { suf: 'aste', pers: '2s', tiempo: 'pas' },
+      { suf: 'iste', pers: '2s', tiempo: 'pas' },
+      { suf: 'aba', pers: '3s', tiempo: 'pas' },
+      { suf: 'ia', pers: '3s', tiempo: 'pas' },
+      { suf: 'io', pers: '3s', tiempo: 'pas' },
       { suf: 'aremos', pers: '1p', tiempo: 'fut' },
       { suf: 'eremos', pers: '1p', tiempo: 'fut' },
       { suf: 'iremos', pers: '1p', tiempo: 'fut' },
-      { suf: 'amos', pers: '1p', tiempo: 'pres' },
-      { suf: 'emos', pers: '1p', tiempo: 'pres' },
-      { suf: 'imos', pers: '1p', tiempo: 'pres' },
       { suf: 'aran', pers: '3p', tiempo: 'fut' },
       { suf: 'eran', pers: '3p', tiempo: 'fut' },
       { suf: 'iran', pers: '3p', tiempo: 'fut' },
@@ -200,6 +309,9 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
       { suf: 'ara', pers: '3s', tiempo: 'fut' },
       { suf: 'era', pers: '3s', tiempo: 'fut' },
       { suf: 'ira', pers: '3s', tiempo: 'fut' },
+      { suf: 'amos', pers: '1p', tiempo: 'pres' },
+      { suf: 'emos', pers: '1p', tiempo: 'pres' },
+      { suf: 'imos', pers: '1p', tiempo: 'pres' },
       { suf: 'an', pers: '3p', tiempo: 'pres' },
       { suf: 'en', pers: '3p', tiempo: 'pres' },
       { suf: 'as', pers: '2s', tiempo: 'pres' },
@@ -214,22 +326,12 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         const base = palabraNorm.slice(0, -pat.suf.length);
         const infoVerbo = indiceVerbosEsMapu.get(base);
         if (infoVerbo) {
-          const { raiz, infEs } = infoVerbo;
-          const cons = /[mnñlrwy]$/i.test(raiz);
-          const sufPers = {
-            '1s': cons ? 'ün' : 'n',
-            '2s': cons ? 'imi' : 'ymi',
-            '3s': cons ? 'i' : 'y',
-            '1p': cons ? 'iñ' : 'iñ',
-            '3p': cons ? 'ingün' : 'yngün',
-          }[pat.pers];
-
-          const forma =
-            pat.tiempo === 'fut'
-              ? `${raiz}a${sufPers.replace(/^ü/, '').replace(/^i/, 'y')}`
-              : `${raiz}${sufPers}`;
-
-          return { forma, nota: `Verbo (${infEs} · ${pat.tiempo === 'fut' ? 'futuro' : 'presente'})` };
+          return {
+            raiz: infoVerbo.raiz,
+            pers: pat.pers,
+            tiempo: pat.tiempo,
+            inf: infoVerbo.infEs,
+          };
         }
       }
     }
@@ -252,7 +354,6 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
     const normCompleto = normalizar(crudo);
 
     if (direccion === 'es-mapu') {
-      // 1. Números del 1 al 9999
       if (/^\d+$/.test(normCompleto)) {
         const n = Number(normCompleto);
         if (n >= 1 && n <= 9999) {
@@ -260,12 +361,11 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
             traduccion: numeroAMapudungun(n),
             tipo: 'Traducción numérica exacta',
             desglose: [{ origen: crudo, destino: numeroAMapudungun(n), nota: 'Numeral' }],
-            sugerencias: [],
+            sugerencias: new Array(),
           };
         }
       }
 
-      // 2. Expresiones idiomáticas
       if (FRASES_IDIOMA_ES_MAPU[normCompleto]) {
         const trad = FRASES_IDIOMA_ES_MAPU[normCompleto];
         return {
@@ -278,7 +378,6 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         };
       }
 
-      // 3. Coincidencia exacta en las 5.000 entradas
       const exacta = indiceDiccionario.mapaEsMapu.get(normCompleto);
       if (exacta) {
         const salidaExacta = esPregunta
@@ -301,14 +400,28 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         };
       }
 
-      // 4. Traducción palabra por palabra usando las 5.000 entradas + plurales
       const tokens = crudo.split(/\s+/);
-      const desglose = [];
-      const salidaPalabras = [];
+      const desglose = new Array();
+      const salidaPalabras = new Array();
+
+      let negacionPendiente = false;
+      let habitualPendiente = false;
 
       tokens.forEach((tok) => {
         const limpio = normalizar(tok);
         if (!limpio) return;
+
+        if (limpio === 'no') {
+          negacionPendiente = true;
+          desglose.push({ origen: tok, destino: '-la- (sufijo verbal)', nota: 'Negación morfológica' });
+          return;
+        }
+
+        if (limpio === 'siempre') {
+          habitualPendiente = true;
+          desglose.push({ origen: tok, destino: '-ke- (sufijo verbal)', nota: 'Aspecto habitual' });
+          return;
+        }
 
         if (/^\d+$/.test(limpio)) {
           const n = Number(limpio);
@@ -320,22 +433,54 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           }
         }
 
+        const analisisVerbo = analizarVerboEs(limpio);
+        if (analisisVerbo) {
+          const formaMorf = ensamblarConMotorMorfologico(analisisVerbo.raiz, {
+            tiempo: analisisVerbo.tiempo,
+            pers: analisisVerbo.pers,
+            negado: negacionPendiente,
+            habitual: habitualPendiente,
+          });
+          const etiquetasTiempo = {
+            pres: 'presente',
+            pas: 'pasado (-fu-)',
+            fut: 'futuro (-a-)',
+            cond: 'condicional (-afuy-)',
+          };
+          salidaPalabras.push(formaMorf);
+          desglose.push({
+            origen: tok,
+            destino: formaMorf,
+            nota: `Raíz ${analisisVerbo.raiz}- · ${etiquetasTiempo[analisisVerbo.tiempo]}${
+              negacionPendiente ? ' + negación (-la-)' : ''
+            }${habitualPendiente ? ' + habitual (-ke-)' : ''}`,
+          });
+          negacionPendiente = false;
+          habitualPendiente = false;
+          return;
+        }
+
+        if (negacionPendiente) {
+          salidaPalabras.push('müngelay');
+          negacionPendiente = false;
+        }
+        if (habitualPendiente) {
+          salidaPalabras.push('rumel');
+          habitualPendiente = false;
+        }
+
         if (CONECTORES_ES_MAPU[limpio]) {
           salidaPalabras.push(CONECTORES_ES_MAPU[limpio]);
-          desglose.push({ origen: tok, destino: CONECTORES_ES_MAPU[limpio], nota: 'Partícula / Verbo' });
+          desglose.push({ origen: tok, destino: CONECTORES_ES_MAPU[limpio], nota: 'Partícula / Pronombre' });
+          return;
+        if (CONECTORES_ES_MAPU[limpio]) {
+          salidaPalabras.push(CONECTORES_ES_MAPU[limpio]);
+          desglose.push({ origen: tok, destino: CONECTORES_ES_MAPU[limpio], nota: 'Partícula / Pronombre' });
           return;
         }
 
         if (ARTICULOS_IGNORAR.has(limpio)) {
           desglose.push({ origen: tok, destino: '(omitido)', nota: 'Artículo / nexo' });
-          return;
-        }
-
-                // Intenta conjugar si es un verbo en español
-        const verboConj = intentarConjugarVerboEs(limpio);
-        if (verboConj) {
-          salidaPalabras.push(verboConj.forma);
-          desglose.push({ origen: tok, destino: verboConj.forma, nota: verboConj.nota });
           return;
         }
 
@@ -353,47 +498,48 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           }
         }
 
-     if (encontrada) {
-       const baseMapu = encontrada.mapudungun.toLowerCase();
-       const palabraMapu = esPlural ? `pu ${baseMapu}` : baseMapu;
-       salidaPalabras.push(palabraMapu);
-       desglose.push({
-         origen: tok,
-         destino: palabraMapu,
-         nota: `${encontrada.categoria} (${encontrada.espanol})`,
-       });
-     } else {
-       const limpiaIntacta = tok.replace(/[¿?¡!]/g, '');
-       salidaPalabras.push(limpiaIntacta);
-       desglose.push({
-         origen: tok,
-         destino: limpiaIntacta,
-         nota: 'Se mantiene intacta',
-       });
-     }
-
+        if (encontrada) {
+          const baseMapu = encontrada.mapudungun.toLowerCase();
+          const palabraMapu = esPlural ? `pu ${baseMapu}` : baseMapu;
+          salidaPalabras.push(palabraMapu);
+          desglose.push({
+            origen: tok,
+            destino: palabraMapu,
+            nota: `${encontrada.categoria} (${encontrada.espanol})`,
+          });
+        } else {
+          const limpiaIntacta = tok.replace(/[¿?¡!]/g, '');
+          salidaPalabras.push(limpiaIntacta);
+          desglose.push({
+            origen: tok,
+            destino: limpiaIntacta,
+            nota: 'Se mantiene intacta',
+          });
+        }
       });
 
-   // Reordena posposición "mew" ("en X" -> "X mew" y "en mi/tu X" -> "tañi/tami X mew")
-   const reordenadas = [];
-   for (let i = 0; i < salidaPalabras.length; i++) {
-     if (salidaPalabras[i] === 'mew' && i + 1 < salidaPalabras.length) {
-       const siguiente = salidaPalabras[i + 1];
-       const esPosesivo = ['tañi', 'tami', 'taiñ'].includes(siguiente);
-       if (esPosesivo && i + 2 < salidaPalabras.length) {
-         reordenadas.push(siguiente);
-         reordenadas.push(salidaPalabras[i + 2]);
-         reordenadas.push('mew');
-         i += 2;
-       } else {
-         reordenadas.push(siguiente);
-         reordenadas.push('mew');
-         i++;
-       }
-     } else {
-       reordenadas.push(salidaPalabras[i]);
-     }
-   }
+      if (negacionPendiente) salidaPalabras.push('müngelay');
+      if (habitualPendiente) salidaPalabras.push('rumel');
+
+      const reordenadas = new Array();
+      for (let i = 0; i < salidaPalabras.length; i++) {
+        if (salidaPalabras[i] === 'mew' && i + 1 < salidaPalabras.length) {
+          const siguiente = salidaPalabras[i + 1];
+          const esPosesivo = ['tañi', 'tami', 'taiñ'].includes(siguiente);
+          if (esPosesivo && i + 2 < salidaPalabras.length) {
+            reordenadas.push(siguiente);
+            reordenadas.push(salidaPalabras[i + 2]);
+            reordenadas.push('mew');
+            i += 2;
+          } else {
+            reordenadas.push(siguiente);
+            reordenadas.push('mew');
+            i++;
+          }
+        } else {
+          reordenadas.push(salidaPalabras[i]);
+        }
+      }
 
       const fraseLimpia = reordenadas
         .join(' ')
@@ -415,13 +561,11 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
 
       return {
         traduccion: textoCapitalizado || '—',
-        tipo: `Traducción usando las ${indiceDiccionario.lista.length} entradas del diccionario`,
+        tipo: `Motor morfológico + ${indiceDiccionario.lista.length} entradas del diccionario`,
         desglose,
         sugerencias,
       };
-
     } else {
-      // Dirección Mapudungun -> Español
       const exacta = indiceDiccionario.mapaMapuEs.get(normCompleto);
       if (exacta) {
         return {
@@ -429,13 +573,13 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           tipo: `Coincidencia exacta (${exacta.categoria})`,
           ejemplo: exacta.ejemplo,
           desglose: [{ origen: crudo, destino: exacta.espanol, nota: exacta.mapudungun }],
-          sugerencias: [],
+          sugerencias: new Array(),
         };
       }
 
       const tokens = crudo.split(/\s+/);
-      const desglose = [];
-      const salida = [];
+      const desglose = new Array();
+      const salida = new Array();
 
       tokens.forEach((tok) => {
         const limpio = normalizar(tok);
@@ -445,8 +589,9 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           salida.push(encontrada.espanol.toLowerCase());
           desglose.push({ origen: tok, destino: encontrada.espanol, nota: encontrada.categoria });
         } else {
-          salida.push(`[${limpio}]`);
-          desglose.push({ origen: tok, destino: 'Sin coincidencia', nota: 'No hallada' });
+          const limpiaIntacta = tok.replace(/[¿?¡!]/g, '');
+          salida.push(limpiaIntacta);
+          desglose.push({ origen: tok, destino: limpiaIntacta, nota: 'Se mantiene intacta' });
         }
       });
 
@@ -460,7 +605,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           .slice(0, 6),
       };
     }
-  }, [textoEntrada, direccion, indiceDiccionario]);
+  }, [textoEntrada, direccion, indiceDiccionario, indiceVerbosEsMapu]);
 
   const copiarTraduccion = () => {
     if (!resultado?.traduccion) return;
@@ -469,7 +614,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
     setTimeout(() => setCopiado(false), 2000);
   };
 
-   return (
+  return (
     <section className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <div className="flex items-center gap-2.5">
@@ -479,7 +624,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
               Traductor {direccion === 'es-mapu' ? 'Español → Mapudungun' : 'Mapudungun → Español'}
             </h2>
             <p className="text-xs text-slate-400">
-              Conectado a las {indiceDiccionario.lista.length} entradas del diccionario · Funciona sin internet
+              Con reglas de conjugación y morfología + {indiceDiccionario.lista.length} entradas
             </p>
           </div>
         </div>
@@ -499,7 +644,6 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         </button>
       </div>
 
-      {/* CAJAS DE ENTRADA Y SALIDA */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
@@ -523,7 +667,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
             onChange={(e) => setTextoEntrada(e.target.value)}
             placeholder={
               direccion === 'es-mapu'
-                ? 'Escribe cualquier palabra, número o frase...'
+                ? 'Escribe frases, verbos conjugados (ej: donde estabas?, no sabíamos)...'
                 : 'Escribe en Alfabeto Unificado...'
             }
             className="w-full bg-transparent text-base sm:text-lg text-white placeholder-slate-600 focus:outline-none resize-none"
@@ -531,7 +675,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
 
           <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
             {(direccion === 'es-mapu'
-              ? ['Buenos días', 'Muchas gracias', 'Agua', 'Sol', '2026']
+              ? ['donde estabas?', 'no sabíamos', 'Buenos días', 'Agua', '2026']
               : ['Mari mari', 'Chaltu may', 'Ko', 'Antü', 'Kümelekan']
             ).map((ej) => (
               <button
@@ -582,12 +726,11 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         </div>
       </div>
 
-      {/* DESGLOSE PALABRA POR PALABRA */}
       {resultado && resultado.desglose.length > 0 && (
         <div className="p-4 rounded-2xl bg-slate-950/75 border border-slate-800 space-y-2.5">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
             <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
-            Desglose término por término
+            Desglose morfológico y léxico
           </h3>
           <div className="flex flex-wrap gap-2">
             {resultado.desglose.map((d, i) => (
@@ -604,7 +747,6 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         </div>
       )}
 
-      {/* SUGERENCIAS DEL DICCIONARIO */}
       {resultado && resultado.sugerencias.length > 0 && (
         <div className="p-4 rounded-2xl bg-slate-950/75 border border-slate-800 space-y-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">

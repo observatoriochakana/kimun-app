@@ -363,6 +363,10 @@ export default function App() {
   () => Number(localStorage.getItem('kimun_escala_texto')) || 100
 );
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pestana]);
+
 useEffect(() => {
   document.documentElement.style.setProperty('--escala-texto', `${escalaTexto}%`);
   localStorage.setItem('kimun_escala_texto', String(escalaTexto));
