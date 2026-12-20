@@ -534,24 +534,24 @@ useEffect(() => {
                 <Heart className="w-4 h-4 fill-rose-500/40" />
               </a>
 
-              <div className="hidden sm:flex items-center bg-slate-900/90 border border-slate-700/80 rounded-xl p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setEscalaTexto((s) => Math.max(85, s - 5))}
-                  title="Reducir tamaño de letra"
-                  className="px-2 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition"
-                >
-                  A-
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEscalaTexto((s) => Math.min(120, s + 5))}
-                  title="Aumentar tamaño de letra"
-                  className="px-2 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition"
-                >
-                  A+
-                </button>
-              </div>
+<div className="flex items-center bg-slate-900/90 border border-slate-700/80 rounded-xl p-0.5 shrink-0">
+  <button
+    type="button"
+    onClick={() => setEscalaTexto((s) => Math.max(85, s - 5))}
+    title="Reducir tamaño de letra"
+    className="px-1.5 sm:px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition"
+  >
+    A-
+  </button>
+  <button
+    type="button"
+    onClick={() => setEscalaTexto((s) => Math.min(120, s + 5))}
+    title="Aumentar tamaño de letra"
+    className="px-1.5 sm:px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition"
+  >
+    A+
+  </button>
+</div>
 
               <button
                 type="button"
