@@ -81,3 +81,12 @@ button:has(svg.lucide-volume-2):not(.btn-dictado-activo):not([title*="grabación
   cursor: not-allowed !important;
   pointer-events: none !important;
 }
+
+@media (max-width: 767px) {
+  .backdrop-blur-md,
+  .backdrop-blur-xl,
+  .backdrop-blur-sm {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

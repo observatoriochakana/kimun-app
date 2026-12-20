@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import {
   pronunciarMapudungun,
   obtenerModoSilencioso,
@@ -8,7 +8,6 @@ import VuMeterNivel from './components/VuMeterNivel';
 import { notificarCambioPuntos } from './utils/gamificacion';
 import RelacionesGramaticales from './components/RelacionesGramaticales';
 import ModalFeedback from './components/ModalFeedback';
-import VariantesTerritoriales from './components/VariantesTerritoriales';
 import ManualUsuario from './components/ManualUsuario';
 import {
   HelpCircle,
@@ -36,17 +35,19 @@ import {
   CheckCircle2,
   Sparkles,
 } from 'lucide-react';
-import Conjugacion from './components/Conjugacion';
 import Traductor from './components/Traductor';
 import Diccionario from './components/Diccionario';
 import Quiz from './components/Quiz';
-import LaboratorioMorfologico from './components/LaboratorioMorfologico';
 import { DICCIONARIO_ITEMS } from './utils/diccionarioData';
-import Allkutun from './components/Allkutun';
-import Pentukun from './components/Pentukun';
-import PanelProgreso from './components/PanelProgreso';
 import ModalAcceso from './components/ModalAcceso';
-import LecturasInteractivas from './components/LecturasInteractivas';
+
+const Conjugacion = lazy(() => import('./components/Conjugacion'));
+const LaboratorioMorfologico = lazy(() => import('./components/LaboratorioMorfologico'));
+const Pentukun = lazy(() => import('./components/Pentukun'));
+const LecturasInteractivas = lazy(() => import('./components/LecturasInteractivas'));
+const Allkutun = lazy(() => import('./components/Allkutun'));
+const PanelProgreso = lazy(() => import('./components/PanelProgreso'));
+const VariantesTerritoriales = lazy(() => import('./components/VariantesTerritoriales'));
 
 function TarjetasFlashcards({ items }) {
   const [categoria, setCategoria] = useState('Todas');
@@ -374,7 +375,21 @@ useEffect(() => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pestana]);
-  
+
+    const [esMovil, setEsMovil] = useState(() => window.innerWidth < 768);
+
+  useEffect(() => {
+    const manejarTamano = () => {
+      const movil = window.innerWidth < 768;
+      setEsMovil(movil);
+      if (movil && ['conjugacion', 'laboratorio', 'kimunplus'].includes(pestana)) {
+        setPestana('diccionario');
+      }
+    };
+    window.addEventListener('resize', manejarTamano);
+    return () => window.removeEventListener('resize', manejarTamano);
+  }, [pestana]);
+
   const [manualAbierto, setManualAbierto] = useState(false);
   const [glosarioPersonal, setGlosarioPersonal] = useState([]);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -602,7 +617,7 @@ useEffect(() => {
           </div>
 
           {/* FILA 2: Las 7 pestañas en una sola línea en PC y cuadrícula cómoda en celular */}
-          <nav className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-8 bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 gap-1">
+          <nav className="grid grid-cols-5 md:grid-cols-8 bg-slate-900/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 gap-1">
             <button
               onClick={() => setPestana('diccionario')}
               className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
@@ -659,7 +674,7 @@ useEffect(() => {
 
             <button
               onClick={() => seleccionarPestana('conjugacion')}
-              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+              className={`hidden md:flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
                 !desbloqueada ? 'opacity-60' : ''
               } ${
                 pestana === 'conjugacion'
@@ -673,7 +688,7 @@ useEffect(() => {
 
             <button
               onClick={() => seleccionarPestana('laboratorio')}
-              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+              className={`hidden md:flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
                 !desbloqueada ? 'opacity-60' : ''
               } ${
                 pestana === 'laboratorio'
@@ -701,7 +716,7 @@ useEffect(() => {
 
             <button
               onClick={() => seleccionarPestana('kimunplus')}
-              className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
+              className={`hidden md:flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium transition ${
                 !desbloqueada ? 'opacity-60' : ''
               } ${
                 pestana === 'kimunplus'
@@ -712,8 +727,8 @@ useEffect(() => {
               <Award className="w-4 h-4 shrink-0" />
               <span className="truncate">Kimün+</span>
             </button>
+          </nav>
 
-       </nav>
      </header>
 
      <VuMeterNivel />
@@ -729,54 +744,65 @@ useEffect(() => {
         {pestana === 'flashcards' && <TarjetasFlashcards items={itemsActivos} />}
         {pestana === 'traductor' && <Traductor items={itemsActivos} />}
         {pestana === 'quiz' && <Quiz key={`quiz-${refreshKey}`} />}
-        {pestana === 'conjugacion' && <Conjugacion key={`conj-${refreshKey}`} />}
-        {pestana === 'laboratorio' && (
+        {pestana === 'oraciones' && <RelacionesGramaticales />}
 
-          <div className="space-y-6">
-            <LaboratorioMorfologico
-              onGuardarPalabra={(nueva) =>
-                setGlosarioPersonal((prev) => [nueva, ...prev])
-              }
-            />
-            {glosarioPersonal.length > 0 && (
-              <section className="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 backdrop-blur-md space-y-3">
-                <h3 className="text-sm font-bold text-emerald-400">
-                  Mi Glosario del Laboratorio ({glosarioPersonal.length})
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {glosarioPersonal.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-xl bg-slate-950/80 border border-slate-800"
-                    >
-                      <div className="font-bold text-emerald-300 text-sm">
-                        {item.palabra}
-                      </div>
-                      <div className="text-xs text-slate-400">
-                        {item.significado}
-                      </div>
+        {!esMovil && (
+          <Suspense
+            fallback={
+              <div className="p-8 text-center text-xs text-slate-400">
+                Cargando módulo...
+              </div>
+            }
+          >
+            {pestana === 'conjugacion' && <Conjugacion key={`conj-${refreshKey}`} />}
+
+            {pestana === 'laboratorio' && (
+              <div className="space-y-6">
+                <LaboratorioMorfologico
+                  onGuardarPalabra={(nueva) =>
+                    setGlosarioPersonal((prev) => [nueva, ...prev])
+                  }
+                />
+                {glosarioPersonal.length > 0 && (
+                  <section className="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 backdrop-blur-md space-y-3">
+                    <h3 className="text-sm font-bold text-emerald-400">
+                      Mi Glosario del Laboratorio ({glosarioPersonal.length})
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {glosarioPersonal.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="p-3 rounded-xl bg-slate-950/80 border border-slate-800"
+                        >
+                          <div className="font-bold text-emerald-300 text-sm">
+                            {item.palabra}
+                          </div>
+                          <div className="text-xs text-slate-400">
+                            {item.significado}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </section>
+                  </section>
+                )}
+              </div>
             )}
-          </div>
 
+            {pestana === 'kimunplus' && (
+              <div className="space-y-6">
+                <PanelProgreso
+                  glosarioPersonal={glosarioPersonal}
+                  onRestaurarGlosario={setGlosarioPersonal}
+                />
+                <VariantesTerritoriales />
+                <Pentukun />
+                <LecturasInteractivas />
+                <Allkutun />
+              </div>
+            )}
+          </Suspense>
         )}
-             {pestana === 'oraciones' && <RelacionesGramaticales />}
-              
-     {pestana === 'kimunplus' && (
-       <div className="space-y-6">
-         <PanelProgreso
-           glosarioPersonal={glosarioPersonal}
-           onRestaurarGlosario={setGlosarioPersonal}
-         />
-         <VariantesTerritoriales />
-         <Pentukun />
-         <LecturasInteractivas />
-         <Allkutun />
-       </div>
-     )}
+
 
         <footer className="pt-6 pb-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
           <span>Kimün App · Ediciones Chakana</span>
