@@ -237,15 +237,34 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
           return;
         }
 
-        const encontrada = indiceDiccionario.mapaEsMapu.get(limpio);
+        let encontrada = indiceDiccionario.mapaEsMapu.get(limpio);
+        let esPlural = false;
+
+        if (!encontrada && limpio.length > 3) {
+          if (limpio.endsWith('es')) {
+            encontrada = indiceDiccionario.mapaEsMapu.get(limpio.slice(0, -2));
+            if (encontrada) esPlural = true;
+          }
+          if (!encontrada && limpio.endsWith('s')) {
+            encontrada = indiceDiccionario.mapaEsMapu.get(limpio.slice(0, -1));
+            if (encontrada) esPlural = true;
+          }
+        }
+
         if (encontrada) {
-          const palabraMapu = encontrada.mapudungun.toLowerCase();
+          const baseMapu = encontrada.mapudungun.toLowerCase();
+          const palabraMapu = esPlural ? `pu ${baseMapu}` : baseMapu;
           salidaPalabras.push(palabraMapu);
-          desglose.push({ origen: tok, destino: palabraMapu, nota: encontrada.categoria });
+          desglose.push({
+            origen: tok,
+            destino: palabraMapu,
+            nota: esPlural ? `Plural (${encontrada.categoria})` : encontrada.categoria,
+          });
         } else {
           salidaPalabras.push(`[${limpio}]`);
           desglose.push({ origen: tok, destino: 'Sin coincidencia exacta', nota: 'No hallada' });
         }
+
       });
 
       const fraseFinal = salidaPalabras.join(' ');
