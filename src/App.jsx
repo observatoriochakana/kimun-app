@@ -826,8 +826,6 @@ useEffect(() => {
           >
             {pestana === 'conjugacion' && <Conjugacion key={`conj-${refreshKey}`} />}
             {pestana === 'oraciones' && <RelacionesGramaticales />}
-
-            {pestana === 'oraciones' && <RelacionesGramaticales />}
             {pestana === 'laboratorio' && (
               <div className="space-y-6">
                 <LaboratorioMorfologico
