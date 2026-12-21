@@ -28,7 +28,6 @@ const LINK_PAGO_NACIONAL = 'https://mpago.la/2iVUkB9';
 const LINK_PAGO_EXTRANJERO = 'https://mpago.la/2iVUkB9';
 const CORREO_DESTINO = 'edicioneschakana@gmail.com';
 
-// Completa aquí tus datos bancarios reales para transferencia en Chile
 const DATOS_TRANSFERENCIA = {
   titular: 'Observatorio Chakana SPA',
   rut: '77.517.549-3',
@@ -39,7 +38,7 @@ const DATOS_TRANSFERENCIA = {
 };
 
 export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloquear }) {
-  const [vista, setVista] = useState('opciones'); // 'opciones' | 'donacion'
+  const [vista, setVista] = useState('opciones');
   const [viaAporte, setViaAporte] = useState('Chile (Webpay / Banco)');
   const [mostrarTransferencia, setMostrarTransferencia] = useState(false);
   const [datosCopiados, setDatosCopiados] = useState(false);
@@ -49,9 +48,9 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
   const [correoUsuario, setCorreoUsuario] = useState('');
   const [correoEnviado, setCorreoEnviado] = useState(false);
   const [mostrarSync, setMostrarSync] = useState(false);
-const [codigoSyncInput, setCodigoSyncInput] = useState('');
-const [codigoCopiado, setCodigoCopiado] = useState(false);
-const [mensajeSync, setMensajeSync] = useState('');
+  const [codigoSyncInput, setCodigoSyncInput] = useState('');
+  const [codigoCopiado, setCodigoCopiado] = useState(false);
+  const [mensajeSync, setMensajeSync] = useState('');
 
   if (!abierto) return null;
 
@@ -97,8 +96,7 @@ const [mensajeSync, setMensajeSync] = useState('');
     window.location.href = `mailto:${CORREO_DESTINO}?subject=${asunto}&body=${cuerpo}`;
     setCorreoEnviado(true);
   };
-
-    return (
+  return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
       <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-slate-900 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5 relative">
         <button
@@ -191,12 +189,23 @@ const [mensajeSync, setMensajeSync] = useState('');
                 <span>¿Ya realizaste tu aporte? Solicitar clave aquí</span>
               </button>
             </form>
-
-            {/* OPCIÓN 2: DONAR SIN CUENTA DE MERCADO PAGO O TRANSFERENCIA */}
-            <div className="p-4 rounded-xl bg-slate-950/90 border border-amber-500/30 space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                <HeartHandshake className="w-4 h-4" /> 2. Donar y liberar app (Trafkin)
+            {/* OPCIÓN 2: ADQUIRIR / LIBERAR APP */}
+            <div className="p-4 rounded-xl bg-slate-950/90 border border-amber-500/40 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <HeartHandshake className="w-4 h-4 shrink-0" /> 2. Liberar Acceso Completo
+                </div>
+                <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">
+                  $10.000 CLP
+                </span>
               </div>
+
+              <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 leading-snug">
+                <strong>Pago único de por vida</strong> (sin mensualidades). Tu clave sirve para{' '}
+                <strong className="text-white">todos tus dispositivos personales</strong> (teléfono,
+                tablet y PC).
+              </div>
+
               <p className="text-xs text-slate-300 leading-relaxed">
                 <strong className="text-white">No necesitas cuenta en Mercado Pago.</strong> Paga
                 como invitado con CuentaRUT, Débito, Crédito o desde la app de tu banco:
@@ -224,7 +233,6 @@ const [mensajeSync, setMensajeSync] = useState('');
                 </button>
               </div>
 
-              {/* BOTÓN DESPLEGABLE DE TRANSFERENCIA BANCARIA DIRECTA */}
               <button
                 type="button"
                 onClick={() => setMostrarTransferencia((prev) => !prev)}
@@ -274,7 +282,7 @@ const [mensajeSync, setMensajeSync] = useState('');
                 </div>
               )}
             </div>
-                      {/* OPCIÓN 3: SINCRONIZAR AVANCE ENTRE TELÉFONO Y PC */}
+            {/* OPCIÓN 3: SINCRONIZAR AVANCE ENTRE TELÉFONO Y PC */}
             <div className="p-4 rounded-xl bg-slate-950/90 border border-sky-500/30 space-y-2.5">
               <button
                 type="button"
@@ -346,7 +354,7 @@ const [mensajeSync, setMensajeSync] = useState('');
                 </div>
               )}
             </div>
-</div>
+          </div>
         ) : (
           /* VENTANA DE SOLICITUD POR CORREO TRAS DONAR */
           <form
