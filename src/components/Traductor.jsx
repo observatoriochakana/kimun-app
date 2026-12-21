@@ -7,7 +7,9 @@ import {
   Eraser,
   Sparkles,
   BookOpen,
+  AlertCircle,
 } from 'lucide-react';
+
 import { numeroAMapudungun } from '../utils/numerosMapudungun';
 import { PARTICULAS } from '../data/morfologia';
 import { construirPalabraMapudungun } from '../utils/motorMorfologico';
@@ -220,7 +222,7 @@ function ensamblarConMotorMorfologico(raizTexto, { tiempo = 'pres', pers = '3s',
   return palabra;
 }
 
-export default function Traductor({ items = DICCIONARIO_ITEMS }) {
+export default function Traductor({ items = [] }) {
   const [textoEntrada, setTextoEntrada] = useState('');
   const [direccion, setDireccion] = useState('es-mapu');
   const [copiado, setCopiado] = useState(false);
@@ -230,7 +232,7 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
     const mapaPalabrasClaveEs = new Map();
     const mapaMapuEs = new Map();
 
-    const lista = Array.isArray(items) && items.length > 0 ? items : DICCIONARIO_ITEMS;
+  const lista = Array.isArray(items) ? items : [];
     const ordenados = [...lista].sort(
       (a, b) => String(a?.espanol || '').length - String(b?.espanol || '').length
     );
@@ -695,6 +697,13 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
             }
             className="w-full bg-transparent text-base sm:text-lg text-white placeholder-slate-600 focus:outline-none resize-none"
           />
+
+          <p className="text-[11px] text-rose-300/85 bg-rose-950/35 border border-rose-500/25 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5 leading-snug">
+            <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+            <span>
+              Nota: A mayor complejidad de la oración o uso de modismos, mayor es la probabilidad de imprecisión en la traducción automática.
+            </span>
+          </p>
 
           <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
             {(direccion === 'es-mapu'
