@@ -53,6 +53,7 @@ const Allkutun = lazy(() => import('./components/Allkutun'));
 const PanelProgreso = lazy(() => import('./components/PanelProgreso'));
 const VariantesTerritoriales = lazy(() => import('./components/VariantesTerritoriales'));
 const Quiz = lazy(() => import('./components/Quiz'));
+const InsigniasDiploma = lazy(() => import('./components/InsigniasDiploma'));
 const RelacionesGramaticales = lazy(() => import('./components/RelacionesGramaticales'));
 
 function TarjetasFlashcards({ items }) {
@@ -858,18 +859,20 @@ useEffect(() => {
               </div>
             )}
 
-            {pestana === 'kimunplus' && (
-              <div className="space-y-6">
-                <PanelProgreso
-                  glosarioPersonal={glosarioPersonal}
-                  onRestaurarGlosario={setGlosarioPersonal}
-                />
-                <VariantesTerritoriales />
-                <Pentukun />
-                <LecturasInteractivas />
-                <Allkutun />
-              </div>
-            )}
+         {pestana === 'kimunplus' && (
+           <div className="space-y-6">
+             <PanelProgreso
+               glosarioPersonal={glosarioPersonal}
+               onRestaurarGlosario={setGlosarioPersonal}
+             />
+             <InsigniasDiploma />
+             <VariantesTerritoriales />
+             <Pentukun />
+             <LecturasInteractivas />
+             <Allkutun />
+           </div>
+         )}
+
           </Suspense>
         )}
 
