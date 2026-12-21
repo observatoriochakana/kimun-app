@@ -10,7 +10,6 @@ import {
   Trash2,
   Check,
   X,
-  RotateCcw,
   Mic,
   Square,
   CheckCircle2,
@@ -304,17 +303,6 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
             <FileCheck className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Prueba PDF</span>
           </button>
-
-          {hayCambiosLocales && (
-            <button
-              type="button"
-              onClick={restaurarOriginales}
-              className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Restaurar base
-            </button>
-          )}
 
           <span className="text-xs text-slate-400">
             {categoriaActiva === 'Números 1-9999' && !busqueda.trim()
