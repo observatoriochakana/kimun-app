@@ -18,6 +18,11 @@ import {
   Check,
 } from 'lucide-react';
 
+import {
+  generarCodigoSincronizacion,
+  aplicarCodigoSincronizacion,
+} from '../utils/sincronizacionCodigo';
+
 const CLAVE_MAESTRA = 'tierra12345';
 const LINK_PAGO_NACIONAL = 'https://mpago.la/2iVUkB9';
 const LINK_PAGO_EXTRANJERO = 'https://mpago.la/2iVUkB9';
@@ -43,6 +48,10 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
   const [errorClave, setErrorClave] = useState('');
   const [correoUsuario, setCorreoUsuario] = useState('');
   const [correoEnviado, setCorreoEnviado] = useState(false);
+  const [mostrarSync, setMostrarSync] = useState(false);
+const [codigoSyncInput, setCodigoSyncInput] = useState('');
+const [codigoCopiado, setCodigoCopiado] = useState(false);
+const [mensajeSync, setMensajeSync] = useState('');
 
   if (!abierto) return null;
 
@@ -265,7 +274,79 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
                 </div>
               )}
             </div>
-          </div>
+                      {/* OPCIÓN 3: SINCRONIZAR AVANCE ENTRE TELÉFONO Y PC */}
+            <div className="p-4 rounded-xl bg-slate-950/90 border border-sky-500/30 space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMostrarSync((prev) => !prev);
+                  setMensajeSync('');
+                }}
+                className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-sky-400"
+              >
+                <span>3. Sincronizar avance (Teléfono ↔ PC)</span>
+                <span className="text-[11px] text-slate-400">
+                  {mostrarSync ? 'Ocultar ▲' : 'Abrir ▼'}
+                </span>
+              </button>
+
+              {mostrarSync && (
+                <div className="space-y-2.5 pt-1 text-xs">
+                  <p className="text-slate-400 leading-relaxed">
+                    Copia tu código en este dispositivo y pégalo en otro para trasladar tus puntos,
+                    tarjetas aprendidas y clave:
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const cod = generarCodigoSincronizacion();
+                      navigator.clipboard.writeText(cod);
+                      setCodigoCopiado(true);
+                      setTimeout(() => setCodigoCopiado(false), 2500);
+                    }}
+                    className="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold flex items-center justify-center gap-1.5 transition"
+                  >
+                    {codigoCopiado ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    <span>
+                      {codigoCopiado
+                        ? '¡Código copiado al portapapeles!'
+                        : 'Copiar código de este dispositivo'}
+                    </span>
+                  </button>
+
+                  <div className="flex gap-2 pt-1">
+                    <input
+                      type="text"
+                      value={codigoSyncInput}
+                      onChange={(e) => setCodigoSyncInput(e.target.value)}
+                      placeholder="Pega aquí un código KIMUN-..."
+                      className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try {
+                          aplicarCodigoSincronizacion(codigoSyncInput);
+                          setMensajeSync('¡Avance sincronizado! Recargando...');
+                          setTimeout(() => window.location.reload(), 900);
+                        } catch (err) {
+                          setMensajeSync(err.message || 'Código inválido');
+                        }
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shrink-0"
+                    >
+                      Cargar
+                    </button>
+                  </div>
+
+                  {mensajeSync && (
+                    <p className="text-xs font-semibold text-amber-300">{mensajeSync}</p>
+                  )}
+                </div>
+              )}
+            </div>
+</div>
         ) : (
           /* VENTANA DE SOLICITUD POR CORREO TRAS DONAR */
           <form
