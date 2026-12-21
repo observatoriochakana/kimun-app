@@ -38,7 +38,7 @@ const FRASES_IDIOMA_ES_MAPU = {
   'nos vemos': 'Pewkallal',
   'esta vez': 'fachi rupan',
   'esta vez es correcto': 'Fachi rupan kümeley',
-'por favor': 'fürenen',
+  'por favor': 'fürenen',
   'me ayudas': 'kelluen',
   'me ayudas por favor': 'Kelluen, fürenen',
   'me puedes pasar la sal por favor': 'Eluen chadi, fürenen',
@@ -46,9 +46,8 @@ const FRASES_IDIOMA_ES_MAPU = {
   'buen dia': 'küme antü',
   'hola buen dia': 'Mari mari, küme antü',
   'hola buen dia amor': 'Mari mari, küme antü tañi piwke',
-
+  'por la manana': 'liwen',
 };
-
 const CONECTORES_ES_MAPU = {
   yo: 'iñche',
   tu: 'tami',
@@ -66,8 +65,10 @@ const CONECTORES_ES_MAPU = {
   nuestro: 'taiñ',
   nuestra: 'taiñ',
   y: 'ka',
+  o: 'kam',
   tambien: 'ka',
   en: 'mew',
+  al: 'mew',
   con: 'engu',
   por: 'mew',
   para: 'mew',
@@ -87,7 +88,7 @@ const CONECTORES_ES_MAPU = {
   cuando: 'chumül',
   cuanto: 'tunten',
   cuantos: 'tunten',
-    hola: 'mari mari',
+  hola: 'mari mari',
   me: 'iñche mew',
   te: 'eymi mew',
   amor: 'piwke / ayün',
@@ -98,7 +99,6 @@ const CONECTORES_ES_MAPU = {
   ayudar: 'kellun',
   puedes: 'pepimi',
   pasar: 'elun',
-
 };
 
 const RAICES_ES_IRREGULARES = {
@@ -221,7 +221,6 @@ function ensamblarConMotorMorfologico(raizTexto, { tiempo = 'pres', pers = '3s',
   const { palabra } = construirPalabraMapudungun({ raiz: raizTexto }, ordenadas);
   return palabra;
 }
-
 export default function Traductor({ items = [] }) {
   const [textoEntrada, setTextoEntrada] = useState('');
   const [direccion, setDireccion] = useState('es-mapu');
@@ -232,7 +231,7 @@ export default function Traductor({ items = [] }) {
     const mapaPalabrasClaveEs = new Map();
     const mapaMapuEs = new Map();
 
-  const lista = Array.isArray(items) ? items : [];
+    const lista = Array.isArray(items) ? items : [];
     const ordenados = [...lista].sort(
       (a, b) => String(a?.espanol || '').length - String(b?.espanol || '').length
     );
@@ -370,7 +369,6 @@ export default function Traductor({ items = [] }) {
       null
     );
   };
-
   const resultado = useMemo(() => {
     const crudo = textoEntrada.trim();
     if (!crudo) return null;
@@ -428,7 +426,8 @@ export default function Traductor({ items = [] }) {
       const preProcesado = crudo
         .replace(/por\s+favor/gi, 'fürenen')
         .replace(/buen\s+d[ií]a/gi, 'küme antü')
-        .replace(/buenos\s+d[ií]as/gi, 'mari mari');
+        .replace(/buenos\s+d[ií]as/gi, 'mari mari')
+        .replace(/por\s+la\s+ma[ñn]ana/gi, 'liwen');
       const tokens = preProcesado.split(/\s+/);
       const desglose = new Array();
       const salidaPalabras = new Array();
@@ -638,7 +637,6 @@ export default function Traductor({ items = [] }) {
     setCopiado(true);
     setTimeout(() => setCopiado(false), 2000);
   };
-
   return (
     <section className="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
