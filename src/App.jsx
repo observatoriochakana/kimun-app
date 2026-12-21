@@ -36,7 +36,6 @@ import {
 } from 'lucide-react';
 import Traductor from './components/Traductor';
 import Diccionario from './components/Diccionario';
-import { DICCIONARIO_ITEMS } from './utils/diccionarioData';
 import {
   obtenerAgendaRepaso,
   programarTarjeta,
@@ -520,7 +519,7 @@ useEffect(() => {
     }
   };
 
-  const itemsActivos = useMemo(() => {
+  const [itemsActivos, setItemsActivos] = useState(() => {
     try {
       const guardados = localStorage.getItem('kimun_diccionario_v2');
       if (guardados) {
@@ -528,7 +527,28 @@ useEffect(() => {
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch {}
-    return DICCIONARIO_ITEMS;
+    return [];
+  });
+
+  useEffect(() => {
+    let activo = true;
+    import('./utils/diccionarioData').then(({ DICCIONARIO_ITEMS }) => {
+      if (!activo) return;
+      try {
+        const guardados = localStorage.getItem('kimun_diccionario_v2');
+        if (guardados) {
+          const parsed = JSON.parse(guardados);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setItemsActivos(parsed);
+            return;
+          }
+        }
+      } catch {}
+      setItemsActivos(DICCIONARIO_ITEMS);
+    });
+    return () => {
+      activo = false;
+    };
   }, [refreshKey]);
 
   const manejarActualizarApp = () => {

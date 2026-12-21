@@ -8,7 +8,6 @@ import {
   Sparkles,
   BookOpen,
 } from 'lucide-react';
-import { DICCIONARIO_ITEMS } from '../utils/diccionarioData';
 import { numeroAMapudungun } from '../utils/numerosMapudungun';
 import { PARTICULAS } from '../data/morfologia';
 import { construirPalabraMapudungun } from '../utils/motorMorfologico';
