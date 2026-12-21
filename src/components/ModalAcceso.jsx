@@ -194,7 +194,8 @@ document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=
               </div>
             </div>
           </div>
-
+) : (
+  
           /* VENTANA DE SOLICITUD POR CORREO TRAS DONAR */
           <form
             onSubmit={enviarSolicitudCorreo}
