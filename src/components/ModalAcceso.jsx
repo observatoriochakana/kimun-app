@@ -13,6 +13,9 @@ import {
   EyeOff,
   Globe,
   CreditCard,
+  Landmark,
+  Copy,
+  Check,
 } from 'lucide-react';
 
 const CLAVE_MAESTRA = 'tierra12345';
@@ -20,9 +23,21 @@ const LINK_PAGO_NACIONAL = 'https://mpago.la/2iVUkB9';
 const LINK_PAGO_EXTRANJERO = 'https://mpago.la/2iVUkB9';
 const CORREO_DESTINO = 'edicioneschakana@gmail.com';
 
+// Completa aquí tus datos bancarios reales para transferencia en Chile
+const DATOS_TRANSFERENCIA = {
+  titular: 'Observatorio Chakana SPA',
+  rut: '77.517.549-3',
+  banco: 'Mercado Pago',
+  tipoCuenta: 'Cuenta Vista / Cuenta Corriente',
+  numeroCuenta: '1005208303',
+  correo: 'edicioneschakana@gmail.com',
+};
+
 export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloquear }) {
   const [vista, setVista] = useState('opciones'); // 'opciones' | 'donacion'
-  const [viaAporte, setViaAporte] = useState('Chile (Mercado Pago)');
+  const [viaAporte, setViaAporte] = useState('Chile (Webpay / Banco)');
+  const [mostrarTransferencia, setMostrarTransferencia] = useState(false);
+  const [datosCopiados, setDatosCopiados] = useState(false);
   const [claveInput, setClaveInput] = useState('');
   const [mostrarClave, setMostrarClave] = useState(true);
   const [errorClave, setErrorClave] = useState('');
@@ -34,8 +49,8 @@ export default function ModalAcceso({ abierto, alCerrar, desbloqueada, alDesbloq
   const verificarClave = (e) => {
     e.preventDefault();
     if (claveInput.trim().toLowerCase() === CLAVE_MAESTRA) {
-localStorage.setItem('kimun_app_desbloqueada', '1');
-document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=Lax';
+      localStorage.setItem('kimun_app_desbloqueada', '1');
+      document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=Lax';
       setErrorClave('');
       setClaveInput('');
       alDesbloquear();
@@ -48,10 +63,17 @@ document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=
   const iniciarPago = (tipo) => {
     const esExtranjero = tipo === 'extranjero';
     const url = esExtranjero ? LINK_PAGO_EXTRANJERO : LINK_PAGO_NACIONAL;
-    setViaAporte(esExtranjero ? 'Internacional (Tarjeta Extranjera)' : 'Chile (Mercado Pago)');
+    setViaAporte(esExtranjero ? 'Internacional (Tarjeta Extranjera)' : 'Chile (Webpay / Banco)');
     window.open(url, '_blank', 'noopener,noreferrer');
     setVista('donacion');
     setCorreoEnviado(false);
+  };
+
+  const copiarDatosBancarios = () => {
+    const texto = `Titular: ${DATOS_TRANSFERENCIA.titular}\nRUT: ${DATOS_TRANSFERENCIA.rut}\nBanco: ${DATOS_TRANSFERENCIA.banco}\nTipo: ${DATOS_TRANSFERENCIA.tipoCuenta}\nN° Cuenta: ${DATOS_TRANSFERENCIA.numeroCuenta}\nCorreo: ${DATOS_TRANSFERENCIA.correo}`;
+    navigator.clipboard.writeText(texto);
+    setDatosCopiados(true);
+    setTimeout(() => setDatosCopiados(false), 2500);
   };
 
   const enviarSolicitudCorreo = (e) => {
@@ -69,7 +91,7 @@ document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=
 
     return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5 relative">
+      <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-slate-900 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5 relative">
         <button
           type="button"
           onClick={() => {
@@ -107,7 +129,7 @@ document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=
 
         {vista === 'opciones' ? (
           <div className="space-y-4">
-            {/* OPCIÓN 1: INGRESAR CLAVE */}
+            {/* OPCIÓN 1: INGRESAR CLAVE + BOTÓN DE SOLICITUD */}
             <form
               onSubmit={verificarClave}
               className="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3"
@@ -161,14 +183,14 @@ document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=
               </button>
             </form>
 
-            {/* OPCIÓN 2: DONAR NACIONAL O EXTRANJERO */}
+            {/* OPCIÓN 2: DONAR SIN CUENTA DE MERCADO PAGO O TRANSFERENCIA */}
             <div className="p-4 rounded-xl bg-slate-950/90 border border-amber-500/30 space-y-3">
               <div className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                 <HeartHandshake className="w-4 h-4" /> 2. Donar y liberar app (Trafkin)
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Realiza tu aporte voluntario desde Chile o el extranjero y solicita tu clave de
-                acceso completo:
+                <strong className="text-white">No necesitas cuenta en Mercado Pago.</strong> Paga
+                como invitado con CuentaRUT, Débito, Crédito o desde la app de tu banco:
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -178,7 +200,7 @@ document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=
                   className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition"
                 >
                   <CreditCard className="w-4 h-4 shrink-0" />
-                  <span>Chile (Mercado Pago)</span>
+                  <span>Chile (Webpay / Banco)</span>
                   <ExternalLink className="w-3 h-3 shrink-0" />
                 </button>
 
@@ -192,10 +214,59 @@ document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=
                   <ExternalLink className="w-3 h-3 shrink-0" />
                 </button>
               </div>
+
+              {/* BOTÓN DESPLEGABLE DE TRANSFERENCIA BANCARIA DIRECTA */}
+              <button
+                type="button"
+                onClick={() => setMostrarTransferencia((prev) => !prev)}
+                className="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5"
+              >
+                <Landmark className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>
+                  {mostrarTransferencia
+                    ? 'Ocultar datos de transferencia bancaria'
+                    : 'Ver datos para Transferencia Bancaria (App Banco)'}
+                </span>
+              </button>
+
+              {mostrarTransferencia && (
+                <div className="p-3 rounded-xl bg-slate-900/95 border border-emerald-500/30 space-y-2 text-xs">
+                  <div className="space-y-1 text-slate-300 font-mono text-[11px]">
+                    <div><strong className="text-slate-400">Titular:</strong> {DATOS_TRANSFERENCIA.titular}</div>
+                    <div><strong className="text-slate-400">RUT:</strong> {DATOS_TRANSFERENCIA.rut}</div>
+                    <div><strong className="text-slate-400">Banco:</strong> {DATOS_TRANSFERENCIA.banco}</div>
+                    <div><strong className="text-slate-400">Cuenta:</strong> {DATOS_TRANSFERENCIA.tipoCuenta}</div>
+                    <div><strong className="text-slate-400">N° Cuenta:</strong> {DATOS_TRANSFERENCIA.numeroCuenta}</div>
+                    <div><strong className="text-slate-400">Correo:</strong> {DATOS_TRANSFERENCIA.correo}</div>
+                  </div>
+
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={copiarDatosBancarios}
+                      className="flex-1 py-2 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center gap-1.5 transition"
+                    >
+                      {datosCopiados ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{datosCopiados ? '¡Datos copiados!' : 'Copiar datos'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setViaAporte('Transferencia Bancaria Chile');
+                        setVista('donacion');
+                        setCorreoEnviado(false);
+                      }}
+                      className="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold transition"
+                    >
+                      Ya transferí →
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-) : (
-  
+        ) : (
           /* VENTANA DE SOLICITUD POR CORREO TRAS DONAR */
           <form
             onSubmit={enviarSolicitudCorreo}
