@@ -37,6 +37,12 @@ import {
 import Traductor from './components/Traductor';
 import Diccionario from './components/Diccionario';
 import { DICCIONARIO_ITEMS } from './utils/diccionarioData';
+import {
+  obtenerAgendaRepaso,
+  programarTarjeta,
+  requiereRepasoHoy,
+} from './utils/repasoEspaciado';
+
 import ModalAcceso from './components/ModalAcceso';
 
 const Conjugacion = lazy(() => import('./components/Conjugacion'));
@@ -81,14 +87,41 @@ function TarjetasFlashcards({ items }) {
     return lista;
   }, [itemsValidos]);
 
-  const listaFiltrada = useMemo(() => {
+    const [agendaRepaso, setAgendaRepaso] = useState(() => obtenerAgendaRepaso());
+
+  const calificarDominio = (nivel) => {
+    if (!tarjetaActual) return;
+    const nuevaAgenda = programarTarjeta(tarjetaActual.id, nivel);
+    setAgendaRepaso(nuevaAgenda);
+
+    if (!aprendidas.includes(tarjetaActual.id)) {
+      const nuevas = [...aprendidas, tarjetaActual.id];
+      setAprendidas(nuevas);
+      localStorage.setItem('kimun_tarjetas_aprendidas', JSON.stringify(nuevas));
+      localStorage.setItem('kimun_tarjetas_pts', String(nuevas.length));
+      notificarCambioPuntos();
+    }
+
+    setVolteada(false);
+    setIndice((prev) => (prev + 1) % listaFiltrada.length);
+  };
+
+  const totalParaRepasarHoy = useMemo(
+    () => itemsValidos.filter((it) => requiereRepasoHoy(it.id, agendaRepaso)).length,
+    [itemsValidos, agendaRepaso]
+  );
+
+   const listaFiltrada = useMemo(() => {
     let base = barajadas
       ? barajadas
       : categoria === 'Todas'
       ? itemsValidos
       : itemsValidos.filter((item) => item.categoria === categoria);
 
-    if (filtroEstado === 'pendientes') {
+    if (filtroEstado === 'repaso') {
+      const rep = base.filter((item) => requiereRepasoHoy(item.id, agendaRepaso));
+      if (rep.length > 0) base = rep;
+    } else if (filtroEstado === 'pendientes') {
       const pend = base.filter((item) => !aprendidas.includes(item.id));
       if (pend.length > 0) base = pend;
     } else if (filtroEstado === 'aprendidas') {
@@ -96,7 +129,7 @@ function TarjetasFlashcards({ items }) {
       if (apr.length > 0) base = apr;
     }
     return base;
-  }, [categoria, barajadas, itemsValidos, filtroEstado, aprendidas]);
+  }, [categoria, barajadas, itemsValidos, filtroEstado, aprendidas, agendaRepaso]);
 
   const tarjetaActual = listaFiltrada[indice] || listaFiltrada[0];
 
@@ -211,6 +244,10 @@ function TarjetasFlashcards({ items }) {
          <option value="aprendidas" disabled={aprendidas.length === 0}>
            Solo aprendidas ({aprendidas.length})
          </option>
+        <option value="repaso" disabled={totalParaRepasarHoy === 0}>
+           Para repasar hoy ({totalParaRepasarHoy})
+         </option>
+
        </select>
 
           <button
@@ -300,6 +337,32 @@ function TarjetasFlashcards({ items }) {
           )}
         </div>
       </div>
+
+      {volteada && (
+        <div className="grid grid-cols-3 gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() => calificarDominio('dificil')}
+            className="py-2 px-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-300 text-xs font-bold transition"
+          >
+            Difícil · Repasar hoy
+          </button>
+          <button
+            type="button"
+            onClick={() => calificarDominio('bien')}
+            className="py-2 px-2.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/40 text-amber-300 text-xs font-bold transition"
+          >
+            Bien · En 3 días
+          </button>
+          <button
+            type="button"
+            onClick={() => calificarDominio('facil')}
+            className="py-2 px-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition"
+          >
+            Fácil · En 7 días
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <button
@@ -741,6 +804,18 @@ useEffect(() => {
         {pestana === 'flashcards' && <TarjetasFlashcards items={itemsActivos} />}
         {pestana === 'traductor' && <Traductor items={itemsActivos} />}
 
+        {pestana === 'quiz' && (
+          <Suspense
+            fallback={
+              <div className="p-8 text-center text-xs text-slate-400">
+                Cargando Quiz...
+              </div>
+            }
+          >
+            <Quiz key={`quiz-${refreshKey}`} />
+          </Suspense>
+        )}
+
         {!esMovil && (
           <Suspense
             fallback={
@@ -750,8 +825,8 @@ useEffect(() => {
             }
           >
             {pestana === 'conjugacion' && <Conjugacion key={`conj-${refreshKey}`} />}
+            {pestana === 'oraciones' && <RelacionesGramaticales />}
 
-            {pestana === 'quiz' && <Quiz key={`quiz-${refreshKey}`} />}
             {pestana === 'oraciones' && <RelacionesGramaticales />}
             {pestana === 'laboratorio' && (
               <div className="space-y-6">
