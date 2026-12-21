@@ -14,10 +14,14 @@ import {
   Mic,
   Square,
   CheckCircle2,
+  Printer,
+  FileCheck,
 } from 'lucide-react';
+
 import { DICCIONARIO_ITEMS, CATEGORIAS_DICCIONARIO } from '../utils/diccionarioData';
 import { numeroAMapudungun, numeroAEspanol } from '../utils/numerosMapudungun';
 import { notificarCambioPuntos } from '../utils/gamificacion';
+import { imprimirGuiaVocabulario } from '../utils/generadorGuiasPdf';
 
 const STORAGE_KEY = 'kimun_diccionario_v2';
 
@@ -268,7 +272,39 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
             Diccionario Unificado y Frases Útiles
           </h2>
         </div>
-        <div className="flex items-center gap-3">
+         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              imprimirGuiaVocabulario({
+                titulo: categoriaActiva,
+                items: itemsFiltrados,
+                modo: 'estudio',
+              })
+            }
+            title="Imprimir Guía de Estudio de esta categoría"
+            className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-slate-700 transition"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Guía PDF</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              imprimirGuiaVocabulario({
+                titulo: categoriaActiva,
+                items: itemsFiltrados,
+                modo: 'prueba',
+              })
+            }
+            title="Generar Hoja de Evaluación con espacios en blanco y pauta docente"
+            className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-sky-300 hover:text-white border border-slate-700 transition"
+          >
+            <FileCheck className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Prueba PDF</span>
+          </button>
+
           {hayCambiosLocales && (
             <button
               type="button"
@@ -279,12 +315,14 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
               Restaurar base
             </button>
           )}
+
           <span className="text-xs text-slate-400">
             {categoriaActiva === 'Números 1-9999' && !busqueda.trim()
               ? `Mostrando 1 al ${limiteNumerales} de 9999`
               : `${itemsFiltrados.length} entradas disponibles`}
           </span>
         </div>
+
       </div>
 
       <div className="relative">
