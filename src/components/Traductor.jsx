@@ -37,6 +37,15 @@ const FRASES_IDIOMA_ES_MAPU = {
   'nos vemos': 'Pewkallal',
   'esta vez': 'fachi rupan',
   'esta vez es correcto': 'Fachi rupan kümeley',
+'por favor': 'fürenen',
+  'me ayudas': 'kelluen',
+  'me ayudas por favor': 'Kelluen, fürenen',
+  'me puedes pasar la sal por favor': 'Eluen chadi, fürenen',
+  'pasame la sal': 'Eluen chadi',
+  'buen dia': 'küme antü',
+  'hola buen dia': 'Mari mari, küme antü',
+  'hola buen dia amor': 'Mari mari, küme antü tañi piwke',
+
 };
 
 const CONECTORES_ES_MAPU = {
@@ -77,6 +86,18 @@ const CONECTORES_ES_MAPU = {
   cuando: 'chumül',
   cuanto: 'tunten',
   cuantos: 'tunten',
+    hola: 'mari mari',
+  me: 'iñche mew',
+  te: 'eymi mew',
+  amor: 'piwke / ayün',
+  sal: 'chadi',
+  agua: 'ko',
+  pan: 'kofke',
+  ayudas: 'kelluymi',
+  ayudar: 'kellun',
+  puedes: 'pepimi',
+  pasar: 'elun',
+
 };
 
 const RAICES_ES_IRREGULARES = {
@@ -227,13 +248,16 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         const pNorm = normalizar(parte);
         if (pNorm && !mapaEsMapu.has(pNorm)) mapaEsMapu.set(pNorm, item);
 
-        pNorm.split(/\s+/).forEach((palabra) => {
-          if (palabra.length >= 2 && !ARTICULOS_IGNORAR.has(palabra)) {
-            if (!mapaPalabrasClaveEs.has(palabra)) {
-              mapaPalabrasClaveEs.set(palabra, item);
+        const palabrasDef = pNorm.split(/\s+/);
+        if (palabrasDef.length <= 2) {
+          palabrasDef.forEach((palabra) => {
+            if (palabra.length >= 3 && !ARTICULOS_IGNORAR.has(palabra)) {
+              if (!mapaPalabrasClaveEs.has(palabra)) {
+                mapaPalabrasClaveEs.set(palabra, item);
+              }
             }
-          }
-        });
+          });
+        }
       });
 
       if (mapuNorm && !mapaMapuEs.has(mapuNorm)) mapaMapuEs.set(mapuNorm, item);
@@ -400,7 +424,11 @@ export default function Traductor({ items = DICCIONARIO_ITEMS }) {
         };
       }
 
-      const tokens = crudo.split(/\s+/);
+      const preProcesado = crudo
+        .replace(/por\s+favor/gi, 'fürenen')
+        .replace(/buen\s+d[ií]a/gi, 'küme antü')
+        .replace(/buenos\s+d[ií]as/gi, 'mari mari');
+      const tokens = preProcesado.split(/\s+/);
       const desglose = new Array();
       const salidaPalabras = new Array();
 

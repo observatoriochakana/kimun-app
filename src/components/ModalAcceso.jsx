@@ -147,6 +147,18 @@ document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=
               </div>
 
               {errorClave && <p className="text-xs text-rose-400 font-medium">{errorClave}</p>}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setVista('donacion');
+                  setCorreoEnviado(false);
+                }}
+                className="w-full py-2.5 px-3 rounded-xl bg-sky-600/25 hover:bg-sky-600/35 border border-sky-500/50 text-sky-300 hover:text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0" />
+                <span>¿Ya realizaste tu aporte? Solicitar clave aquí</span>
+              </button>
             </form>
 
             {/* OPCIÓN 2: DONAR NACIONAL O EXTRANJERO */}
@@ -180,20 +192,9 @@ document.cookie = 'kimun_app_desbloqueada=1; path=/; max-age=31536000; SameSite=
                   <ExternalLink className="w-3 h-3 shrink-0" />
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setVista('donacion');
-                  setCorreoEnviado(false);
-                }}
-                className="w-full py-1.5 text-[11px] text-slate-400 hover:text-emerald-300 transition underline"
-              >
-                Ya realicé mi aporte · Solicitar clave ahora
-              </button>
             </div>
           </div>
-        ) : (
+
           /* VENTANA DE SOLICITUD POR CORREO TRAS DONAR */
           <form
             onSubmit={enviarSolicitudCorreo}

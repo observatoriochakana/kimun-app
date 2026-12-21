@@ -6,7 +6,6 @@ import {
 } from './utils/foneticaMapudungun';
 import VuMeterNivel from './components/VuMeterNivel';
 import { notificarCambioPuntos } from './utils/gamificacion';
-import RelacionesGramaticales from './components/RelacionesGramaticales';
 import ModalFeedback from './components/ModalFeedback';
 import ManualUsuario from './components/ManualUsuario';
 import {
@@ -37,7 +36,6 @@ import {
 } from 'lucide-react';
 import Traductor from './components/Traductor';
 import Diccionario from './components/Diccionario';
-import Quiz from './components/Quiz';
 import { DICCIONARIO_ITEMS } from './utils/diccionarioData';
 import ModalAcceso from './components/ModalAcceso';
 
@@ -48,6 +46,8 @@ const LecturasInteractivas = lazy(() => import('./components/LecturasInteractiva
 const Allkutun = lazy(() => import('./components/Allkutun'));
 const PanelProgreso = lazy(() => import('./components/PanelProgreso'));
 const VariantesTerritoriales = lazy(() => import('./components/VariantesTerritoriales'));
+const Quiz = lazy(() => import('./components/Quiz'));
+const RelacionesGramaticales = lazy(() => import('./components/RelacionesGramaticales'));
 
 function TarjetasFlashcards({ items }) {
   const [categoria, setCategoria] = useState('Todas');
@@ -382,9 +382,9 @@ useEffect(() => {
     const manejarTamano = () => {
       const movil = window.innerWidth < 768;
       setEsMovil(movil);
-      if (movil && ['conjugacion', 'laboratorio', 'kimunplus'].includes(pestana)) {
-        setPestana('diccionario');
-      }
+    if (movil && ['conjugacion', 'laboratorio', 'oraciones', 'kimunplus'].includes(pestana)) {
+      setPestana('diccionario');
+}
     };
     window.addEventListener('resize', manejarTamano);
     return () => window.removeEventListener('resize', manejarTamano);
@@ -615,7 +615,7 @@ useEffect(() => {
               </button>
             </div>
           </div>
-          <nav className="grid grid-cols-5 md:grid-cols-8 bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-slate-800 gap-1">
+          <nav className="grid grid-cols-4 md:grid-cols-8 bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-slate-800 gap-1">
             <button
               onClick={() => setPestana('diccionario')}
               className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-1.5 px-1 py-1.5 md:px-2 md:py-2 rounded-lg text-[10px] md:text-xs font-medium transition ${
@@ -700,7 +700,7 @@ useEffect(() => {
 
             <button
               onClick={() => seleccionarPestana('oraciones')}
-              className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-1.5 px-1 py-1.5 md:px-2 md:py-2 rounded-lg text-[10px] md:text-xs font-medium transition ${
+              className={`hidden md:flex items-center justify-center gap-1 md:gap-1.5 px-1 py-1.5 md:px-2 md:py-2 rounded-lg text-[10px] md:text-xs font-medium transition ${
                 !desbloqueada ? 'opacity-60' : ''
               } ${
                 pestana === 'oraciones'
@@ -740,8 +740,6 @@ useEffect(() => {
 
         {pestana === 'flashcards' && <TarjetasFlashcards items={itemsActivos} />}
         {pestana === 'traductor' && <Traductor items={itemsActivos} />}
-        {pestana === 'quiz' && <Quiz key={`quiz-${refreshKey}`} />}
-        {pestana === 'oraciones' && <RelacionesGramaticales />}
 
         {!esMovil && (
           <Suspense
@@ -753,6 +751,8 @@ useEffect(() => {
           >
             {pestana === 'conjugacion' && <Conjugacion key={`conj-${refreshKey}`} />}
 
+            {pestana === 'quiz' && <Quiz key={`quiz-${refreshKey}`} />}
+            {pestana === 'oraciones' && <RelacionesGramaticales />}
             {pestana === 'laboratorio' && (
               <div className="space-y-6">
                 <LaboratorioMorfologico
