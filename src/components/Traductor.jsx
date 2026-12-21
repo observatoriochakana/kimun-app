@@ -49,6 +49,7 @@ const FRASES_IDIOMA_ES_MAPU = {
   'por la manana': 'liwen',
 };
 const CONECTORES_ES_MAPU = {
+  
   yo: 'iñche',
   tu: 'tami',
   tus: 'tami',
@@ -99,6 +100,82 @@ const CONECTORES_ES_MAPU = {
   ayudar: 'kellun',
   puedes: 'pepimi',
   pasar: 'elun',
+};
+
+const ADJETIVOS_ES_MAPU = {
+  amistoso: 'wenüy / küme',
+  amistosa: 'wenüy / küme',
+  amistosos: 'wenüy / küme',
+  amigable: 'wenüy / küme',
+  amable: 'küme piwke',
+  bueno: 'küme',
+  buena: 'küme',
+  buenos: 'küme',
+  buenas: 'küme',
+  malo: 'weda',
+  mala: 'weda',
+  malos: 'weda',
+  malas: 'weda',
+  grande: 'fütra',
+  grandes: 'fütake',
+  pequeno: 'pichi',
+  pequena: 'pichi',
+  pequenos: 'pichike',
+  pequenas: 'pichike',
+  chico: 'pichi',
+  chica: 'pichi',
+  hermoso: 'küme ad',
+  hermosa: 'küme ad',
+  bonito: 'küme ad',
+  bonita: 'küme ad',
+  lindo: 'küme ad',
+  linda: 'küme ad',
+  feo: 'weda ad',
+  fea: 'weda ad',
+  blanco: 'lig',
+  blanca: 'lig',
+  blancos: 'lig',
+  blancas: 'lig',
+  negro: 'kurü',
+  negra: 'kurü',
+  negros: 'kurü',
+  negras: 'kurü',
+  rojo: 'kelü',
+  roja: 'kelü',
+  azul: 'kallfü',
+  verde: 'karü',
+  amarillo: 'chod',
+  amarilla: 'chod',
+  frio: 'wütre / firkü',
+  fria: 'wütre / firkü',
+  caliente: 'are / eñum',
+  tibio: 'eñum',
+  tibia: 'eñum',
+  feliz: 'ayüwkülelu',
+  alegre: 'ayüwkülelu',
+  triste: 'weñangkülelu',
+  enojado: 'illkulelu',
+  enojada: 'illkulelu',
+  fuerte: 'newen',
+  rapido: 'matu / lef',
+  rapida: 'matu / lef',
+  lento: 'ñochi',
+  lenta: 'ñochi',
+  nuevo: 'we',
+  nueva: 'we',
+  viejo: 'fücha / kuse',
+  vieja: 'kuse',
+  alto: 'fütra püra',
+  alta: 'fütra püra',
+  limpio: 'lif',
+  limpia: 'lif',
+  sucio: 'pod',
+  sucia: 'pod',
+  dulce: 'kochi',
+  salado: 'kotrü',
+  salada: 'kotrü',
+  rico: 'küme / kochi',
+  rica: 'küme / kochi',
 };
 
 const RAICES_ES_IRREGULARES = {
@@ -497,6 +574,16 @@ export default function Traductor({ items = [] }) {
           habitualPendiente = false;
         }
 
+                if (ADJETIVOS_ES_MAPU[limpio]) {
+          salidaPalabras.push({ texto: ADJETIVOS_ES_MAPU[limpio], esAdj: true });
+          desglose.push({
+            origen: tok,
+            destino: ADJETIVOS_ES_MAPU[limpio],
+            nota: 'Adjetivo (antecede al sustantivo)',
+          });
+          return;
+        }
+
         if (CONECTORES_ES_MAPU[limpio]) {
           salidaPalabras.push(CONECTORES_ES_MAPU[limpio]);
           desglose.push({ origen: tok, destino: CONECTORES_ES_MAPU[limpio], nota: 'Partícula / Pronombre' });
@@ -545,14 +632,31 @@ export default function Traductor({ items = [] }) {
       if (negacionPendiente) salidaPalabras.push('müngelay');
       if (habitualPendiente) salidaPalabras.push('rumel');
 
+      // Normaliza elementos a { texto, esAdj }
+      const itemsOrden = salidaPalabras.map((el) =>
+        typeof el === 'string' ? { texto: el, esAdj: false } : el
+      );
+
+      // En mapudungun el adjetivo va ANTES del sustantivo ("trewa" + "wenüy" -> "wenüy trewa")
+      for (let i = 1; i < itemsOrden.length; i++) {
+        if (itemsOrden[i].esAdj && !itemsOrden[i - 1].esAdj) {
+          const temp = itemsOrden[i - 1];
+          itemsOrden[i - 1] = itemsOrden[i];
+          itemsOrden[i] = temp;
+        }
+      }
+
+      const soloTextos = itemsOrden.map((el) => el.texto);
+
+      // Reordena posposición "mew" ("en X" -> "X mew" y "en mi/tu X" -> "tañi/tami X mew")
       const reordenadas = new Array();
-      for (let i = 0; i < salidaPalabras.length; i++) {
-        if (salidaPalabras[i] === 'mew' && i + 1 < salidaPalabras.length) {
-          const siguiente = salidaPalabras[i + 1];
+      for (let i = 0; i < soloTextos.length; i++) {
+        if (soloTextos[i] === 'mew' && i + 1 < soloTextos.length) {
+          const siguiente = soloTextos[i + 1];
           const esPosesivo = ['tañi', 'tami', 'taiñ'].includes(siguiente);
-          if (esPosesivo && i + 2 < salidaPalabras.length) {
+          if (esPosesivo && i + 2 < soloTextos.length) {
             reordenadas.push(siguiente);
-            reordenadas.push(salidaPalabras[i + 2]);
+            reordenadas.push(soloTextos[i + 2]);
             reordenadas.push('mew');
             i += 2;
           } else {
@@ -561,9 +665,10 @@ export default function Traductor({ items = [] }) {
             i++;
           }
         } else {
-          reordenadas.push(salidaPalabras[i]);
+          reordenadas.push(soloTextos[i]);
         }
       }
+
 
       const fraseLimpia = reordenadas
         .join(' ')
@@ -696,12 +801,14 @@ export default function Traductor({ items = [] }) {
             className="w-full bg-transparent text-base sm:text-lg text-white placeholder-slate-600 focus:outline-none resize-none"
           />
 
-          <p className="text-[11px] text-rose-300/85 bg-rose-950/35 border border-rose-500/25 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5 leading-snug">
-            <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
-            <span>
-              Nota: A mayor complejidad de la oración o uso de modismos, mayor es la probabilidad de imprecisión en la traducción automática.
-            </span>
-          </p>
+          {!textoEntrada.trim() && (
+            <p className="text-[11px] text-rose-300/85 bg-rose-950/35 border border-rose-500/25 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5 leading-snug">
+              <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+              <span>
+                Nota: A mayor complejidad de la oración o uso de modismos, mayor es la probabilidad de imprecisión en la traducción automática.
+              </span>
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">
             {(direccion === 'es-mapu'
