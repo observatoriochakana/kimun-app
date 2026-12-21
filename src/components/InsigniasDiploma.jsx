@@ -7,7 +7,6 @@ import {
   Printer,
   UserCheck,
 } from 'lucide-react';
-import { obtenerResumenPuntos, EVENTO_PUNTOS } from '../utils/gamificacion';
 
 const INSIGNIAS_CONFIG = [
   {
@@ -36,8 +35,19 @@ const INSIGNIAS_CONFIG = [
   },
 ];
 
+function leerProgresoLocal() {
+  const quiz = Number(localStorage.getItem('kimun_quiz_pts')) || 0;
+  const oraciones = Number(localStorage.getItem('kimun_oraciones_pts')) || 0;
+  const tarjetas = Number(localStorage.getItem('kimun_tarjetas_pts')) || 0;
+  const mejorRacha = Number(localStorage.getItem('kimun_mejor_racha')) || 0;
+  return {
+    total: Math.max(0, quiz + oraciones + tarjetas),
+    mejorRacha,
+  };
+}
+
 export default function InsigniasDiploma() {
-  const [resumen, setResumen] = useState(() => obtenerResumenPuntos());
+  const [resumen, setResumen] = useState(() => leerProgresoLocal());
   const [aprendidasCount, setAprendidasCount] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('kimun_tarjetas_aprendidas') || '[]').length;
@@ -51,16 +61,17 @@ export default function InsigniasDiploma() {
 
   useEffect(() => {
     const actualizar = () => {
-      setResumen(obtenerResumenPuntos());
+      setResumen(leerProgresoLocal());
       try {
         setAprendidasCount(
           JSON.parse(localStorage.getItem('kimun_tarjetas_aprendidas') || '[]').length
         );
       } catch {}
     };
-    window.addEventListener(EVENTO_PUNTOS, actualizar);
-    return () => window.removeEventListener(EVENTO_PUNTOS, actualizar);
+    window.addEventListener('kimun-puntos-actualizados', actualizar);
+    return () => window.removeEventListener('kimun-puntos-actualizados', actualizar);
   }, []);
+
 
   const guardarNombre = (valor) => {
     setNombreEstudiante(valor);
