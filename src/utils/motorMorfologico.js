@@ -60,15 +60,6 @@ const VERBOS_NATURALES = {
   monge: { inf: 'vivir', ger: 'viviendo', part: 'sanado' },
 };
 
-const VERBOS_NATURALES = {
-  kim: { inf: 'saber', ger: 'sabiendo', part: 'sabido' },
-  amul: { inf: 'enviar', ger: 'enviando', part: 'enviado' },
-  kume: { inf: 'estar bien', ger: 'estando bien', part: 'mejorado' },
-  pewma: { inf: 'soñar', ger: 'soñando', part: 'soñado' },
-  nutram: { inf: 'conversar', ger: 'conversando', part: 'conversado' },
-  monge: { inf: 'vivir', ger: 'viviendo', part: 'sanado' },
-};
-
 const CONJUGACION_AUX = {
   soler: {
     pres: { n: 'suelo', ymi: 'sueles', y: 'suele', yu: 'solemos', ymu: 'suelen', yiñ: 'solemos', ymün: 'suelen', yngün: 'suelen' },
