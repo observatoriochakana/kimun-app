@@ -532,19 +532,36 @@ useEffect(() => {
 
   useEffect(() => {
     let activo = true;
-    import('./utils/diccionarioData').then(({ DICCIONARIO_ITEMS }) => {
+    Promise.all([
+      import('./utils/diccionarioData'),
+      import('./utils/guiaPaillafiluData'),
+    ]).then(([{ DICCIONARIO_ITEMS }, { GUIA_PAILLAFILU_ITEMS }]) => {
       if (!activo) return;
+      const existentes = new Set(
+        DICCIONARIO_ITEMS.map((it) => String(it.mapudungun || '').toLowerCase().trim())
+      );
+      const nuevosGuia = GUIA_PAILLAFILU_ITEMS.filter(
+        (it) => !existentes.has(String(it.mapudungun || '').toLowerCase().trim())
+      );
+      const combinado = [...DICCIONARIO_ITEMS, ...nuevosGuia];
+
       try {
         const guardados = localStorage.getItem('kimun_diccionario_v2');
         if (guardados) {
           const parsed = JSON.parse(guardados);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            setItemsActivos(parsed);
+            const setGuardados = new Set(
+              parsed.map((it) => String(it.mapudungun || '').toLowerCase().trim())
+            );
+            const faltantes = nuevosGuia.filter(
+              (it) => !setGuardados.has(String(it.mapudungun || '').toLowerCase().trim())
+            );
+            setItemsActivos(faltantes.length > 0 ? [...parsed, ...faltantes] : parsed);
             return;
           }
         }
       } catch {}
-      setItemsActivos(DICCIONARIO_ITEMS);
+      setItemsActivos(combinado);
     });
     return () => {
       activo = false;
