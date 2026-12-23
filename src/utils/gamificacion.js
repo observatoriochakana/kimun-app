@@ -30,7 +30,9 @@ export function obtenerPuntosTotalesGlobales() {
   const oraciones = Number(localStorage.getItem('kimun_oraciones_pts')) || 0;
   const conj = Number(localStorage.getItem('kimun_conj_pts')) || 0;
   const tarjetas = Number(localStorage.getItem('kimun_tarjetas_pts')) || 0;
-  return Math.max(0, quiz + oraciones + conj + tarjetas);
+  const allkutun = Number(localStorage.getItem('kimun_allkutun_pts')) || 0;
+  const nominal = Number(localStorage.getItem('kimun_nominal_pts')) || 0;
+  return Math.max(0, quiz + oraciones + conj + tarjetas + allkutun + nominal);
 }
 
 export function notificarCambioPuntos() {

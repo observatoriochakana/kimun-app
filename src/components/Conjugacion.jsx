@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Volume2, Languages, Sparkles, CheckCircle2, Flame } from 'lucide-react';
 import { pronunciarMapudungun } from '../utils/foneticaMapudungun';
+import { notificarCambioPuntos, dispararPremioRacha10 } from '../utils/gamificacion';
 
 const VERBOS_BASE = [
   { raiz: 'Kim', infinitivo: 'Kimün', espanol: 'Saber / Aprender / Conocer', ejemplo: 'Kake aṉtü kimün mapudungun.' },
@@ -182,26 +183,37 @@ export default function Conjugacion() {
 
     if (opcion === reto.correcta) {
       guardarProgreso(reto.clave, 'facil');
-      setEtiquetaRes('🟢 Recordatorio: Fácil');
+      setEtiquetaRes('🟢 Recordatorio: Fácil (+1 pt)');
+      const nuevaRacha = rachaConj + 1;
+      setRachaConj(nuevaRacha);
+      localStorage.setItem('kimun_conj_racha', String(nuevaRacha));
+
+      const esBono10 = nuevaRacha > 0 && nuevaRacha % 10 === 0;
+      const incremento = esBono10 ? 11 : 1;
+
       setPuntosConj((prev) => {
-        const nuevo = prev + 10;
+        const nuevo = prev + incremento;
         localStorage.setItem('kimun_conj_pts', String(nuevo));
         return nuevo;
       });
-      setRachaConj((r) => {
-        const nueva = r + 1;
-        localStorage.setItem('kimun_conj_racha', String(nueva));
-        return nueva;
-      });
+      notificarCambioPuntos();
+      if (esBono10) dispararPremioRacha10(nuevaRacha);
     } else {
       setRachaConj(0);
       localStorage.setItem('kimun_conj_racha', '0');
+      setPuntosConj((prev) => {
+        const nuevo = Math.max(0, prev - 1);
+        localStorage.setItem('kimun_conj_pts', String(nuevo));
+        return nuevo;
+      });
+      notificarCambioPuntos();
+
       if (previo === 'dificil' || previo === 'muy_dificil') {
         guardarProgreso(reto.clave, 'muy_dificil');
-        setEtiquetaRes('🔴 Recordatorio: Muy difícil');
+        setEtiquetaRes('🔴 Recordatorio: Muy difícil (-1 pt)');
       } else {
         guardarProgreso(reto.clave, 'dificil');
-        setEtiquetaRes('🟠 Recordatorio: Difícil');
+        setEtiquetaRes('🟠 Recordatorio: Difícil (-1 pt)');
       }
     }
   };
