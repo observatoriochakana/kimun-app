@@ -58,7 +58,7 @@ const FRASES_IDIOMA_ES_MAPU = {
   'por la manana': 'liwen',
 };
 const CONECTORES_ES_MAPU = {
-    ningun: 'kiñe no rume',
+  ningun: 'kiñe no rume',
   ninguno: 'kiñe no rume',
   ninguna: 'kiñe no rume',
   cero: 'chem no rume',
@@ -90,7 +90,6 @@ const CONECTORES_ES_MAPU = {
   con: 'engu',
   por: 'mew',
   para: 'mew',
-  si: 'may',
   hoy: 'fachantü',
   ayer: 'wiya',
   manana: 'wüle',
@@ -196,6 +195,23 @@ const ADJETIVOS_ES_MAPU = {
 };
 
 const RAICES_ES_IRREGULARES = {
+    fuera: { raiz: 'amu', pers: '1s', tiempo: 'hip', inf: 'ir / ser' },
+  fueras: { raiz: 'amu', pers: '2s', tiempo: 'hip', inf: 'ir / ser' },
+  fueramos: { raiz: 'amu', pers: '1p', tiempo: 'hip', inf: 'ir / ser' },
+  supiera: { raiz: 'kim', pers: '1s', tiempo: 'hip', inf: 'saber' },
+  supieras: { raiz: 'kim', pers: '2s', tiempo: 'hip', inf: 'saber' },
+  supieramos: { raiz: 'kim', pers: '1p', tiempo: 'hip', inf: 'saber' },
+  estuviera: { raiz: 'müle', pers: '1s', tiempo: 'hip', inf: 'estar' },
+  estuvieras: { raiz: 'müle', pers: '2s', tiempo: 'hip', inf: 'estar' },
+  viniera: { raiz: 'küpa', pers: '1s', tiempo: 'hip', inf: 'venir' },
+  vinieras: { raiz: 'küpa', pers: '2s', tiempo: 'hip', inf: 'venir' },
+  tuviera: { raiz: 'nie', pers: '1s', tiempo: 'hip', inf: 'tener' },
+  tuvieras: { raiz: 'nie', pers: '2s', tiempo: 'hip', inf: 'tener' },
+  quisiera: { raiz: 'ayü', pers: '1s', tiempo: 'hip', inf: 'querer' },
+  quisieras: { raiz: 'ayü', pers: '2s', tiempo: 'hip', inf: 'querer' },
+  viera: { raiz: 'pe', pers: '1s', tiempo: 'hip', inf: 'ver' },
+  vieras: { raiz: 'pe', pers: '2s', tiempo: 'hip', inf: 'ver' },
+
   estoy: { raiz: 'müle', pers: '1s', tiempo: 'pres', inf: 'estar' },
   estas: { raiz: 'müle', pers: '2s', tiempo: 'pres', inf: 'estar' },
   esta: { raiz: 'müle', pers: '3s', tiempo: 'pres', inf: 'estar' },
@@ -279,7 +295,27 @@ function normalizar(texto) {
     .trim();
 }
 
-function ensamblarConMotorMorfologico(raizTexto, { tiempo = 'pres', pers = '3s', negado = false, habitual = false }) {
+function ensamblarConMotorMorfologico(
+  raizTexto,
+  { tiempo = 'pres', pers = '3s', negado = false, habitual = false, condicionalSi = false }
+) {
+  // Modo condicional / hipotético ("si voy" -> -li / "si fuera" -> -fuli / "si no..." -> -noli)
+  if (condicionalSi || tiempo === 'hip') {
+    const cons = /[bcdfghjklmnñpqrstvwxyz]$/i.test(raizTexto);
+    const enlace = cons ? 'ü' : '';
+    const marcaPasado = tiempo === 'hip' || tiempo === 'pas' ? 'fu' : '';
+    const marcaNeg = negado ? 'no' : '';
+    const desinenciaCond = {
+      '1s': 'li',
+      '2s': 'lmi',
+      '3s': 'le',
+      '1p': 'liyiñ',
+      '3p': 'lmi / le',
+    }[pers] || 'li';
+
+    return `${raizTexto}${enlace}${marcaPasado}${marcaNeg}${desinenciaCond}`;
+  }
+
   const particulas = new Array();
 
   if (habitual) {
@@ -315,6 +351,7 @@ function ensamblarConMotorMorfologico(raizTexto, { tiempo = 'pres', pers = '3s',
   const { palabra } = construirPalabraMapudungun({ raiz: raizTexto }, ordenadas);
   return palabra;
 }
+
 export default function Traductor({ items = [] }) {
   const [textoEntrada, setTextoEntrada] = useState('');
   const [direccion, setDireccion] = useState('es-mapu');
@@ -392,6 +429,11 @@ export default function Traductor({ items = [] }) {
     }
 
     const PATRONES = [
+      { suf: 'ieramos', pers: '1p', tiempo: 'hip' },
+      { suf: 'aramos', pers: '1p', tiempo: 'hip' },
+      { suf: 'ieras', pers: '2s', tiempo: 'hip' },
+      { suf: 'iera', pers: '1s', tiempo: 'hip' },
+
       { suf: 'ariamos', pers: '1p', tiempo: 'cond' },
       { suf: 'eriamos', pers: '1p', tiempo: 'cond' },
       { suf: 'iriamos', pers: '1p', tiempo: 'cond' },
@@ -528,10 +570,21 @@ export default function Traductor({ items = [] }) {
 
       let negacionPendiente = false;
       let habitualPendiente = false;
+      let condicionalPendiente = false;
 
       tokens.forEach((tok) => {
         const limpio = normalizar(tok);
         if (!limpio) return;
+
+        if (limpio === 'si') {
+          condicionalPendiente = true;
+          desglose.push({
+            origen: tok,
+            destino: '-li- / -fuli- (modo condicional)',
+            nota: 'Condicional fusionado al verbo',
+          });
+          return;
+        }
 
         if (limpio === 'no') {
           negacionPendiente = true;
@@ -557,28 +610,36 @@ export default function Traductor({ items = [] }) {
 
         const analisisVerbo = analizarVerboEs(limpio);
         if (analisisVerbo) {
+          const esCond = condicionalPendiente || analisisVerbo.tiempo === 'hip';
           const formaMorf = ensamblarConMotorMorfologico(analisisVerbo.raiz, {
             tiempo: analisisVerbo.tiempo,
             pers: analisisVerbo.pers,
             negado: negacionPendiente,
             habitual: habitualPendiente,
+            condicionalSi: condicionalPendiente,
           });
           const etiquetasTiempo = {
             pres: 'presente',
             pas: 'pasado (-fu-)',
             fut: 'futuro (-a-)',
             cond: 'condicional (-afuy-)',
+            hip: 'hipotético (-fuli-)',
           };
           salidaPalabras.push(formaMorf);
           desglose.push({
             origen: tok,
             destino: formaMorf,
-            nota: `Raíz ${analisisVerbo.raiz}- · ${etiquetasTiempo[analisisVerbo.tiempo]}${
-              negacionPendiente ? ' + negación (-la-)' : ''
-            }${habitualPendiente ? ' + habitual (-ke-)' : ''}`,
+            nota: `Raíz ${analisisVerbo.raiz}- · ${
+              esCond && analisisVerbo.tiempo !== 'hip'
+                ? 'condicional (-li-)'
+                : etiquetasTiempo[analisisVerbo.tiempo]
+            }${negacionPendiente ? ' + negación (-no-/-la-)' : ''}${
+              habitualPendiente ? ' + habitual (-ke-)' : ''
+            }`,
           });
           negacionPendiente = false;
           habitualPendiente = false;
+          condicionalPendiente = false;
           return;
         }
 
@@ -648,6 +709,7 @@ export default function Traductor({ items = [] }) {
 
       if (negacionPendiente) salidaPalabras.push('müngelay');
       if (habitualPendiente) salidaPalabras.push('rumel');
+      if (condicionalPendiente) salidaPalabras.push('may');
 
       // Normaliza elementos a { texto, esAdj }
       const itemsOrden = salidaPalabras.map((el) =>
