@@ -58,15 +58,22 @@ export function generarGlosaEspanol(raizObj, particulasOrdenadas) {
 
   const formas = new Set(particulasOrdenadas.map((p) => p.forma));
   const persona = particulasOrdenadas.find((p) => p.grupo === 'persona');
+  const modo = particulasOrdenadas.find((p) => p.grupo === 'modo');
 
   const partes = [];
   if (persona) partes.push(persona.glosa);
-  if (formas.has('la')) partes.push(formas.has('we') ? 'ya no' : 'no');
+  else if (modo) partes.push('Yo');
+
+  if (formas.has('kil')) partes.push('[prohibitivo: ¡no!]');
+  else if (formas.has('la')) partes.push(formas.has('we') ? 'ya no' : 'no');
   else if (formas.has('we')) partes.push('ya');
 
+  if (formas.has('li')) partes.push('[optativo: si / cuando]');
+  if (formas.has('chi')) partes.push('[volitivo: ¡haré no más!]');
   if (formas.has('rke')) partes.push('[dicen / resulta que]');
   if (formas.has('ke')) partes.push('suele(n)');
   if (formas.has('pe')) partes.push('recién');
+  if (formas.has('le')) partes.push('estar ...-ndo');
 
   if (formas.has('a') && formas.has('fu')) partes.push('[condicional: -ría]');
   else if (formas.has('a')) partes.push('[futuro: va a]');
@@ -81,6 +88,8 @@ export function generarGlosaEspanol(raizObj, particulasOrdenadas) {
   if (formas.has('fi')) partes.push('(a él/ella/ellos)');
   if (formas.has('uw')) partes.push('(a sí mismo / mutuamente)');
   if (formas.has('nge')) partes.push('(voz pasiva: ser/me/te/se)');
+  if (formas.has('lel')) partes.push('(para / en beneficio de otro)');
+  if (formas.has('ñma')) partes.push('(a / respecto a otro)');
   if (formas.has('tu')) partes.push('de nuevo');
 
   return partes.join(' ');

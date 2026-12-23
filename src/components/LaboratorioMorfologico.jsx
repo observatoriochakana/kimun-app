@@ -23,10 +23,11 @@ const CATEGORIAS_PARTICULAS = [
   'Negación',
   'Tiempo',
   'Objeto',
+  'Modo',
   'Persona',
 ];
 
-const GRUPOS_UNICOS = ['voz', 'direccion', 'evidencial', 'negacion', 'objeto', 'persona'];
+const GRUPOS_UNICOS = ['voz', 'direccion', 'evidencial', 'negacion', 'objeto', 'modo', 'persona'];
 
 export default function LaboratorioMorfologico({ onGuardarPalabra }) {
   const [raizSeleccionada, setRaizSeleccionada] = useState(RAICES[0]);
@@ -41,8 +42,30 @@ export default function LaboratorioMorfologico({ onGuardarPalabra }) {
       if (particulasActivas.some((p) => p.grupo === particula.grupo)) return true;
     }
 
+    // -tu y -fu no se combinan directamente en este casillero
     if (particula.id === 'tu' && particulasActivas.some((p) => p.id === 'fu')) return true;
     if (particula.id === 'fu' && particulasActivas.some((p) => p.id === 'tu')) return true;
+
+    // -le (estativo) solo aplica cuando la raíz termina en vocal (tras consonante es -küle)
+    if (particula.id === 'le' && /[bcdfghjklmnñpqrstvwxyz]$/i.test(raizSeleccionada.raiz)) {
+      return true;
+    }
+
+    // Modo (-li, -chi) ya incluye 1ª persona y es incompatible con terminaciones de persona y tiempo real (-a, -fu)
+    if (particula.grupo === 'modo') {
+      if (particulasActivas.some((p) => p.grupo === 'persona' || p.grupo === 'tiempo')) return true;
+    }
+    if (particula.grupo === 'persona' || particula.grupo === 'tiempo') {
+      if (particulasActivas.some((p) => p.grupo === 'modo')) return true;
+    }
+
+    // -kil (negación prohibitiva/volitiva) no se combina con tiempo real (-a, -fu) ni con optativo -li
+    if (particula.id === 'kil') {
+      if (particulasActivas.some((p) => p.grupo === 'tiempo' || p.id === 'li')) return true;
+    }
+    if (particula.grupo === 'tiempo' || particula.id === 'li') {
+      if (particulasActivas.some((p) => p.id === 'kil')) return true;
+    }
 
     return false;
   };
@@ -120,12 +143,12 @@ export default function LaboratorioMorfologico({ onGuardarPalabra }) {
                 <button
                   key={r.id}
                   type="button"
-                  onClick={() => setRaizSeleccionada(r)}
-                  className={`text-left p-2.5 rounded-xl border transition ${
-                    activa
-                      ? 'bg-emerald-950/60 border-emerald-500 text-white shadow'
-                      : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700'
-                  }`}
+                  onClick={() => {
+                    setRaizSeleccionada(r);
+                    if (/[bcdfghjklmnñpqrstvwxyz]$/i.test(r.raiz)) {
+                      setParticulasActivas((prev) => prev.filter((p) => p.id !== 'le'));
+                    }
+                  }}
                 >
                   <div className="font-bold text-sm text-emerald-300">{r.raiz}-</div>
                   <div className="text-[11px] text-slate-400 truncate">{r.significado}</div>

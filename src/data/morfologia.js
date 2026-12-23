@@ -46,18 +46,18 @@ export const PARTICULAS = [
   { id: 'ymün', forma: 'ymün', grupo: 'persona', categoria: 'Persona', funcion: '2ª plural ("Ustedes")', glosa: 'Ustedes (pl.)', orden: 9 },
   { id: 'yngün', forma: 'yngün', grupo: 'persona', categoria: 'Persona', funcion: '3ª plural ("Ellos / Ellas")', glosa: 'Ellos/as (pl.)', orden: 9 },
 
-  // Partículas indirectizantes (Voz)
-  { id: 'lel', forma: 'lel', grupo: 'voz_ind', categoria: 'Voz', funcion: 'Indirectizante / aplicativo ("hacer algo para / en beneficio de otro")', glosa: 'para otro', orden: 1 },
-  { id: 'nma', forma: 'ñma', grupo: 'voz_ind', categoria: 'Voz', funcion: 'Indirectizante posesivo / malefactivo ("hacer algo respecto a o en perjuicio de otro")', glosa: 'a/de otro', orden: 1 },
+  // Partículas indirectizantes (Casillero 1: Voz — excluyentes entre sí y con -uw / -nge)
+  { id: 'lel', forma: 'lel', grupo: 'voz', categoria: 'Voz', funcion: 'Indirectizante / aplicativo ("hacer algo para / en beneficio de otro")', glosa: 'para otro', orden: 1 },
+  { id: 'nma', forma: 'ñma', grupo: 'voz', categoria: 'Voz', funcion: 'Indirectizante posesivo / malefactivo ("hacer algo respecto a o en perjuicio de otro")', glosa: 'a/de otro', orden: 1 },
 
-  // Aspecto estativo (-le)
+  // Aspecto estativo (-le tras vocal)
   { id: 'le', forma: 'le', grupo: 'aspecto', categoria: 'Aspecto', funcion: 'Estativo / continuo tras vocal ("estar realizando la acción")', glosa: 'estar -ndo', orden: 4 },
 
   // Negación imperativa (-kil)
   { id: 'kil', forma: 'kil', grupo: 'negacion', categoria: 'Negación', funcion: 'Negación imperativa / prohibitiva ("¡no hagas! / no me voy")', glosa: 'no (imperativo)', orden: 6 },
 
   // Modo optativo / volitivo (-li, -chi)
-  { id: 'li', forma: 'li', grupo: 'modo', categoria: 'Modo', funcion: 'Condicional / optativo ("si voy / cuando vaya")', glosa: 'si/cuando (opt.)', orden: 8 },
-  { id: 'chi', forma: 'chi', grupo: 'modo', categoria: 'Modo', funcion: 'Volitivo / imperativo 1ª sing. ("¡voy no más! / que yo haga")', glosa: '¡haré no más!', orden: 8 },
+  { id: 'li', forma: 'li', grupo: 'modo', categoria: 'Modo', funcion: 'Condicional / optativo 1ª sing. ("si voy / cuando vaya")', glosa: 'si/cuando (Yo)', orden: 9 },
+  { id: 'chi', forma: 'chi', grupo: 'modo', categoria: 'Modo', funcion: 'Volitivo / imperativo 1ª sing. ("¡voy no más! / que yo haga")', glosa: '¡haré no más! (Yo)', orden: 9 },
 
 ];
