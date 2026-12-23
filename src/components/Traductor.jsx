@@ -20,6 +20,15 @@ const ARTICULOS_IGNORAR = new Set([
 ]);
 
 const FRASES_IDIOMA_ES_MAPU = {
+    'ni uno': 'kiñe no rume',
+  'ni una': 'kiñe no rume',
+  'ningun': 'kiñe no rume',
+  'ninguno': 'kiñe no rume',
+  'ninguna': 'kiñe no rume',
+  'cero': 'chem no rume / müngelay',
+  '0': 'chem no rume / müngelay',
+  'casi': 'fül / pichin mew',
+
   'tienes hambre': '¿Ngüñüymi am?',
   'tengo hambre': 'Ngüñün',
   'tienes sed': '¿Wüywüymi am?',
@@ -49,6 +58,14 @@ const FRASES_IDIOMA_ES_MAPU = {
   'por la manana': 'liwen',
 };
 const CONECTORES_ES_MAPU = {
+    ningun: 'kiñe no rume',
+  ninguno: 'kiñe no rume',
+  ninguna: 'kiñe no rume',
+  cero: 'chem no rume',
+  casi: 'fül',
+  nadie: 'iney no rume',
+  nada: 'chem no rume',
+  nunca: 'turpu',
   
   yo: 'iñche',
   tu: 'tami',
