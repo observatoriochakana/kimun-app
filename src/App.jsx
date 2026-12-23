@@ -55,6 +55,7 @@ const Quiz = lazy(() => import('./components/Quiz'));
 const InsigniasDiploma = lazy(() => import('./components/InsigniasDiploma'));
 const RelacionesGramaticales = lazy(() => import('./components/RelacionesGramaticales'));
 const AnalizadorInverso = lazy(() => import('./components/AnalizadorInverso'));
+const RutaAprendizaje = lazy(() => import('./components/RutaAprendizaje'));
 
 function TarjetasFlashcards({ items }) {
   const [categoria, setCategoria] = useState('Todas');
@@ -841,6 +842,16 @@ useEffect(() => {
         )}
 
         {pestana === 'flashcards' && <TarjetasFlashcards items={itemsActivos} />}
+        
+        {pestana === 'flashcards' && (
+          <div className="space-y-6">
+            <TarjetasFlashcards items={itemsActivos} />
+            <Suspense fallback={null}>
+              <RutaAprendizaje />
+            </Suspense>
+          </div>
+        )}
+
         {pestana === 'traductor' && <Traductor items={itemsActivos} />}
 
         {pestana === 'quiz' && (
