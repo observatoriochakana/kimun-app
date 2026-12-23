@@ -51,48 +51,99 @@ export function construirPalabraMapudungun(raizObj, particulasOrdenadas) {
   return { palabra: resultado, segmentos };
 }
 
+const VERBOS_NATURALES = {
+  kim: { inf: 'saber', ger: 'sabiendo', part: 'sabido' },
+  amul: { inf: 'enviar', ger: 'enviando', part: 'enviado' },
+  kume: { inf: 'estar bien', ger: 'estando bien', part: 'mejorado' },
+  pewma: { inf: 'soñar', ger: 'soñando', part: 'soñado' },
+  nutram: { inf: 'conversar', ger: 'conversando', part: 'conversado' },
+  monge: { inf: 'vivir', ger: 'viviendo', part: 'sanado' },
+};
+
 export function generarGlosaEspanol(raizObj, particulasOrdenadas) {
   if (!particulasOrdenadas.length) {
-    return `${raizObj.raiz}: ${raizObj.significado}`;
+    return `${raizObj.raiz}- : ${raizObj.significado}`;
   }
 
   const formas = new Set(particulasOrdenadas.map((p) => p.forma));
   const persona = particulasOrdenadas.find((p) => p.grupo === 'persona');
   const modo = particulasOrdenadas.find((p) => p.grupo === 'modo');
 
-  const partes = [];
-  if (persona) partes.push(persona.glosa);
-  else if (modo) partes.push('Yo');
+  const v = VERBOS_NATURALES[raizObj.id] || {
+    inf: raizObj.significado.split('/')[0].trim(),
+    ger: raizObj.significado.split('/')[0].trim(),
+    part: raizObj.significado.split('/')[0].trim(),
+  };
 
-  if (formas.has('kil')) partes.push('[prohibitivo: ¡no!]');
-  else if (formas.has('la')) partes.push(formas.has('we') ? 'ya no' : 'no');
-  else if (formas.has('we')) partes.push('ya');
+  // 1. Encabezado de evidencialidad o modo
+  const inicio = [];
+  if (formas.has('rke')) inicio.push('Dicen que');
+  if (formas.has('li')) inicio.push('Si');
 
-  if (formas.has('li')) partes.push('[optativo: si / cuando]');
-  if (formas.has('chi')) partes.push('[volitivo: ¡haré no más!]');
-  if (formas.has('rke')) partes.push('[dicen / resulta que]');
-  if (formas.has('ke')) partes.push('suele(n)');
-  if (formas.has('pe')) partes.push('recién');
-  if (formas.has('le')) partes.push('estar ...-ndo');
+  // 2. Sujeto
+  const sujetoMap = {
+    n: 'yo',
+    ymi: 'tú',
+    y: 'él/ella',
+    yu: 'nosotros dos',
+    ymu: 'ustedes dos',
+    yiñ: 'nosotros',
+    ymün: 'ustedes',
+    yngün: 'ellos',
+  };
+  const sujeto = persona ? sujetoMap[persona.forma] || persona.glosa.toLowerCase() : modo ? 'yo' : '';
+  if (sujeto) inicio.push(sujeto);
 
-  if (formas.has('a') && formas.has('fu')) partes.push('[condicional: -ría]');
-  else if (formas.has('a')) partes.push('[futuro: va a]');
-  else if (formas.has('fu')) partes.push('[pasado/antes]');
+  // 3. Negación
+  if (formas.has('kil')) {
+    inicio.push('¡no');
+  } else if (formas.has('la')) {
+    inicio.push(formas.has('we') ? 'ya no' : 'no');
+  } else if (formas.has('we')) {
+    inicio.push('ya');
+  }
 
-  if (formas.has('me')) partes.push('ir a');
-  if (formas.has('pa')) partes.push('venir a');
-  if (formas.has('pu')) partes.push('ir allá a');
+  // 4. Auxiliares de tiempo, aspecto y dirección
+  const nucleo = [];
+  if (formas.has('chi')) nucleo.push('voy a');
 
-  partes.push(`«${raizObj.significado}»`);
+  if (formas.has('a') && formas.has('fu')) {
+    nucleo.push('habría de');
+  } else if (formas.has('a')) {
+    nucleo.push('va a');
+  } else if (formas.has('fu')) {
+    nucleo.push('antes');
+  }
 
-  if (formas.has('fi')) partes.push('(a él/ella/ellos)');
-  if (formas.has('uw')) partes.push('(a sí mismo / mutuamente)');
-  if (formas.has('nge')) partes.push('(voz pasiva: ser/me/te/se)');
-  if (formas.has('lel')) partes.push('(para / en beneficio de otro)');
-  if (formas.has('ñma')) partes.push('(a / respecto a otro)');
-  if (formas.has('tu')) partes.push('de nuevo');
+  if (formas.has('ke')) nucleo.push('soler');
+  if (formas.has('pe')) nucleo.push('acabar de');
 
-  return partes.join(' ');
+  if (formas.has('me')) nucleo.push('ir a');
+  else if (formas.has('pa')) nucleo.push('venir a');
+  else if (formas.has('pu')) nucleo.push('ir allá a');
+
+  // 5. Verbo principal según voz y aspecto continuo
+  let accion = v.inf;
+  if (formas.has('nge')) {
+    accion = `ser ${v.part}`;
+  } else if (formas.has('le')) {
+    accion = `estar ${v.ger}`;
+  }
+  nucleo.push(accion);
+
+  // 6. Complementos (objeto, voz aplicativa/reflexiva, reiteración)
+  const complementos = [];
+  if (formas.has('uw')) complementos.push('mutuamente');
+  if (formas.has('lel')) complementos.push('para alguien');
+  if (formas.has('ñma')) complementos.push('respecto a alguien');
+  if (formas.has('fi') && !formas.has('lel') && !formas.has('ñma')) {
+    complementos.push('a alguien');
+  }
+  if (formas.has('tu')) complementos.push('de nuevo');
+
+  const oracion = [...inicio, ...nucleo, ...complementos].join(' ').replace(/\s+/g, ' ').trim();
+  const capitalizada = oracion.charAt(0).toUpperCase() + oracion.slice(1);
+  return formas.has('kil') ? `${capitalizada}!` : `${capitalizada}.`;
 }
 
 export function convertirGrafemario(texto, destino) {
