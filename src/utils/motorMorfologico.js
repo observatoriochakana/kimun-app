@@ -60,6 +60,30 @@ const VERBOS_NATURALES = {
   monge: { inf: 'vivir', ger: 'viviendo', part: 'sanado' },
 };
 
+const VERBOS_NATURALES = {
+  kim: { inf: 'saber', ger: 'sabiendo', part: 'sabido' },
+  amul: { inf: 'enviar', ger: 'enviando', part: 'enviado' },
+  kume: { inf: 'estar bien', ger: 'estando bien', part: 'mejorado' },
+  pewma: { inf: 'soñar', ger: 'soñando', part: 'soñado' },
+  nutram: { inf: 'conversar', ger: 'conversando', part: 'conversado' },
+  monge: { inf: 'vivir', ger: 'viviendo', part: 'sanado' },
+};
+
+const CONJUGACION_AUX = {
+  soler: {
+    pres: { n: 'suelo', ymi: 'sueles', y: 'suele', yu: 'solemos', ymu: 'suelen', yiñ: 'solemos', ymün: 'suelen', yngün: 'suelen' },
+    pas: { n: 'solía', ymi: 'solías', y: 'solía', yu: 'solíamos', ymu: 'solían', yiñ: 'solíamos', ymün: 'solían', yngün: 'solían' },
+    fut: { n: 'soleré', ymi: 'solerás', y: 'solerá', yu: 'soleremos', ymu: 'solerán', yiñ: 'soleremos', ymün: 'solerán', yngün: 'solerán' },
+    cond: { n: 'solería', ymi: 'solerías', y: 'solería', yu: 'soleríamos', ymu: 'solerían', yiñ: 'soleríamos', ymün: 'solerían', yngün: 'solerían' },
+  },
+  ir: {
+    pres: { n: 'voy', ymi: 'vas', y: 'va', yu: 'vamos', ymu: 'van', yiñ: 'vamos', ymün: 'van', yngün: 'van' },
+    pas: { n: 'iba', ymi: 'ibas', y: 'iba', yu: 'íbamos', ymu: 'iban', yiñ: 'íbamos', ymün: 'iban', yngün: 'iban' },
+    fut: { n: 'iré', ymi: 'irás', y: 'irá', yu: 'iremos', ymu: 'irán', yiñ: 'iremos', ymün: 'irán', yngün: 'irán' },
+    cond: { n: 'iría', ymi: 'irías', y: 'iría', yu: 'iríamos', ymu: 'irían', yiñ: 'iríamos', ymün: 'irían', yngün: 'irían' },
+  },
+};
+
 export function generarGlosaEspanol(raizObj, particulasOrdenadas) {
   if (!particulasOrdenadas.length) {
     return `${raizObj.raiz}- : ${raizObj.significado}`;
@@ -68,6 +92,7 @@ export function generarGlosaEspanol(raizObj, particulasOrdenadas) {
   const formas = new Set(particulasOrdenadas.map((p) => p.forma));
   const persona = particulasOrdenadas.find((p) => p.grupo === 'persona');
   const modo = particulasOrdenadas.find((p) => p.grupo === 'modo');
+  const pKey = persona ? persona.forma : 'n';
 
   const v = VERBOS_NATURALES[raizObj.id] || {
     inf: raizObj.significado.split('/')[0].trim(),
@@ -75,12 +100,11 @@ export function generarGlosaEspanol(raizObj, particulasOrdenadas) {
     part: raizObj.significado.split('/')[0].trim(),
   };
 
-  // 1. Encabezado de evidencialidad o modo
+  // 1. Encabezado y sujeto
   const inicio = [];
   if (formas.has('rke')) inicio.push('Dicen que');
   if (formas.has('li')) inicio.push('Si');
 
-  // 2. Sujeto
   const sujetoMap = {
     n: 'yo',
     ymi: 'tú',
@@ -94,7 +118,15 @@ export function generarGlosaEspanol(raizObj, particulasOrdenadas) {
   const sujeto = persona ? sujetoMap[persona.forma] || persona.glosa.toLowerCase() : modo ? 'yo' : '';
   if (sujeto) inicio.push(sujeto);
 
-  // 3. Negación
+  // 2. Tiempo contextual ("antes") ANTES de la negación
+  const esCond = formas.has('a') && formas.has('fu');
+  const esFut = formas.has('a') && !formas.has('fu');
+  const esPas = formas.has('fu') && !formas.has('a');
+  const tiempoKey = esCond ? 'cond' : esFut ? 'fut' : esPas ? 'pas' : 'pres';
+
+  if (esPas) inicio.push('antes');
+
+  // 3. Negación justo antes del verbo conjugado
   if (formas.has('kil')) {
     inicio.push('¡no');
   } else if (formas.has('la')) {
@@ -103,26 +135,24 @@ export function generarGlosaEspanol(raizObj, particulasOrdenadas) {
     inicio.push('ya');
   }
 
-  // 4. Auxiliares de tiempo, aspecto y dirección
+  // 4. Núcleo verbal conjugado
   const nucleo = [];
-  if (formas.has('chi')) nucleo.push('voy a');
-
-  if (formas.has('a') && formas.has('fu')) {
-    nucleo.push('habría de');
-  } else if (formas.has('a')) {
-    nucleo.push('va a');
-  } else if (formas.has('fu')) {
-    nucleo.push('antes');
+  if (formas.has('chi')) {
+    nucleo.push('voy a');
+  } else if (formas.has('ke')) {
+    nucleo.push(CONJUGACION_AUX.soler[tiempoKey][pKey]);
+  } else if (esCond) {
+    nucleo.push(CONJUGACION_AUX.ir.cond[pKey], 'a');
+  } else if (esFut) {
+    nucleo.push(CONJUGACION_AUX.ir.pres[pKey], 'a');
   }
 
-  if (formas.has('ke')) nucleo.push('soler');
   if (formas.has('pe')) nucleo.push('acabar de');
 
   if (formas.has('me')) nucleo.push('ir a');
   else if (formas.has('pa')) nucleo.push('venir a');
   else if (formas.has('pu')) nucleo.push('ir allá a');
 
-  // 5. Verbo principal según voz y aspecto continuo
   let accion = v.inf;
   if (formas.has('nge')) {
     accion = `ser ${v.part}`;
@@ -131,7 +161,7 @@ export function generarGlosaEspanol(raizObj, particulasOrdenadas) {
   }
   nucleo.push(accion);
 
-  // 6. Complementos (objeto, voz aplicativa/reflexiva, reiteración)
+  // 5. Complementos
   const complementos = [];
   if (formas.has('uw')) complementos.push('mutuamente');
   if (formas.has('lel')) complementos.push('para alguien');
