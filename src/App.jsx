@@ -625,7 +625,7 @@ useEffect(() => {
               )}
 
               <a
-                href="https://mercadopago.cl"
+                href="https://link.mercadopago.cl/edicioneschakana2026"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Realizar una donación voluntaria (Trafkin)"

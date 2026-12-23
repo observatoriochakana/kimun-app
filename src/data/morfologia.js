@@ -46,54 +46,18 @@ export const PARTICULAS = [
   { id: 'ymün', forma: 'ymün', grupo: 'persona', categoria: 'Persona', funcion: '2ª plural ("Ustedes")', glosa: 'Ustedes (pl.)', orden: 9 },
   { id: 'yngün', forma: 'yngün', grupo: 'persona', categoria: 'Persona', funcion: '3ª plural ("Ellos / Ellas")', glosa: 'Ellos/as (pl.)', orden: 9 },
 
-    {
-    id: 'lel',
-    forma: '-lel',
-    categoria: 'Voz',
-    orden: 1,
-    significado: 'Indirectizante / aplicativo (hacer algo para o en beneficio de otro)',
-    ejemplo: 'kim-lel-fi-n (dar a conocer / enseñar a alguien)',
-  },
-  {
-    id: 'nma',
-    forma: '-ñma',
-    categoria: 'Voz',
-    orden: 1,
-    significado: 'Indirectizante posesivo / malefactivo (hacer algo respecto a o en perjuicio de otro)',
-    ejemplo: 'kim-ñma-fi-n (saberle algo a alguien)',
-  },
+  // Partículas indirectizantes (Voz)
+  { id: 'lel', forma: 'lel', grupo: 'voz_ind', categoria: 'Voz', funcion: 'Indirectizante / aplicativo ("hacer algo para / en beneficio de otro")', glosa: 'para otro', orden: 1 },
+  { id: 'nma', forma: 'ñma', grupo: 'voz_ind', categoria: 'Voz', funcion: 'Indirectizante posesivo / malefactivo ("hacer algo respecto a o en perjuicio de otro")', glosa: 'a/de otro', orden: 1 },
 
-    {
-    id: 'le',
-    forma: '-le',
-    categoria: 'Aspecto',
-    orden: 3,
-    significado: 'Estative / continuo tras vocal (estar realizando la acción)',
-    ejemplo: 'amu-le-n (estoy yendo)',
-  },
-  {
-    id: 'li',
-    forma: '-li',
-    categoria: 'Modo',
-    orden: 7,
-    significado: 'Condicional / optativo 1ª sing. («si voy / cuando vaya»)',
-    ejemplo: 'amu-li (si voy / cuando vaya)',
-  },
-  {
-    id: 'chi',
-    forma: '-chi',
-    categoria: 'Modo',
-    orden: 7,
-    significado: 'Imperativo / volitivo 1ª sing. («¡voy no más! / que yo haga»)',
-    ejemplo: 'amu-chi (¡me voy no más!)',
-  },
-  {
-    id: 'kil',
-    forma: '-kil',
-    categoria: 'Negación',
-    orden: 5,
-    significado: 'Negación imperativa / prohibitiva («¡no hagas!»)',
-    ejemplo: 'amu-kil-nge (¡no te vayas!) / amu-kil-i (no me voy)',
-  },
+  // Aspecto estativo (-le)
+  { id: 'le', forma: 'le', grupo: 'aspecto', categoria: 'Aspecto', funcion: 'Estativo / continuo tras vocal ("estar realizando la acción")', glosa: 'estar -ndo', orden: 4 },
+
+  // Negación imperativa (-kil)
+  { id: 'kil', forma: 'kil', grupo: 'negacion', categoria: 'Negación', funcion: 'Negación imperativa / prohibitiva ("¡no hagas! / no me voy")', glosa: 'no (imperativo)', orden: 6 },
+
+  // Modo optativo / volitivo (-li, -chi)
+  { id: 'li', forma: 'li', grupo: 'modo', categoria: 'Modo', funcion: 'Condicional / optativo ("si voy / cuando vaya")', glosa: 'si/cuando (opt.)', orden: 8 },
+  { id: 'chi', forma: 'chi', grupo: 'modo', categoria: 'Modo', funcion: 'Volitivo / imperativo 1ª sing. ("¡voy no más! / que yo haga")', glosa: '¡haré no más!', orden: 8 },
 
 ];
