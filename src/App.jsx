@@ -54,6 +54,7 @@ const VariantesTerritoriales = lazy(() => import('./components/VariantesTerritor
 const Quiz = lazy(() => import('./components/Quiz'));
 const InsigniasDiploma = lazy(() => import('./components/InsigniasDiploma'));
 const RelacionesGramaticales = lazy(() => import('./components/RelacionesGramaticales'));
+const AnalizadorInverso = lazy(() => import('./components/AnalizadorInverso'));
 
 function TarjetasFlashcards({ items }) {
   const [categoria, setCategoria] = useState('Todas');
@@ -865,12 +866,14 @@ useEffect(() => {
             {pestana === 'conjugacion' && <Conjugacion key={`conj-${refreshKey}`} />}
             {pestana === 'oraciones' && <RelacionesGramaticales />}
             {pestana === 'laboratorio' && (
+              
               <div className="space-y-6">
                 <LaboratorioMorfologico
                   onGuardarPalabra={(nueva) =>
                     setGlosarioPersonal((prev) => [nueva, ...prev])
                   }
                 />
+                             <AnalizadorInverso />
                 {glosarioPersonal.length > 0 && (
                   <section className="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 backdrop-blur-md space-y-3">
                     <h3 className="text-sm font-bold text-emerald-400">
