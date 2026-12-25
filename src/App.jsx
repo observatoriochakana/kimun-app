@@ -841,8 +841,6 @@ useEffect(() => {
           />
         )}
 
-        {pestana === 'flashcards' && <TarjetasFlashcards items={itemsActivos} />}
-        
         {pestana === 'flashcards' && (
           <div className="space-y-6">
             <TarjetasFlashcards items={itemsActivos} />
