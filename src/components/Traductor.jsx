@@ -20,6 +20,14 @@ const ARTICULOS_IGNORAR = new Set([
 ]);
 
 const FRASES_IDIOMA_ES_MAPU = {
+    'mas o menos': 'Felekan / Felekay / Felen felen',
+  'estoy mas o menos': 'Felekan',
+  'esta mas o menos': 'Felekay',
+  'regular': 'Felekan / Felekay',
+  'esta bien': 'Kümeley / Feley',
+  'esta mal': 'Wedalküley / Felelay',
+  'esta bien o esta mal': '¿Kümeley kam wedalküley am? / ¿Feley kam felelay am?',
+
     'nos vemos': 'Pewayiñ / Pewkallal',
   'nos queremos': 'Ayüwiyiñ',
   'nos ayudamos': 'Kelluwiyiñ',
@@ -293,6 +301,11 @@ estas: '__copula_2s__',
 };
 
 const ADJETIVOS_ES_MAPU = {
+    regular: 'felekay',
+  regulares: 'felekay',
+  bien: 'kümele',
+  mal: 'wedalküle',
+
   // Dimensiones, cantidad y forma
   grande: 'fütra',
   grandes: 'fütake',
