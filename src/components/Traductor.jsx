@@ -20,6 +20,23 @@ const ARTICULOS_IGNORAR = new Set([
 ]);
 
 const FRASES_IDIOMA_ES_MAPU = {
+    'te veo': 'Peeyu',
+  'me ves': 'Peen',
+  'me vio': 'Peenew',
+  'lo veo': 'Pefiñ',
+  'la veo': 'Pefiñ',
+  'te ayudo': 'Kellueyu',
+  'me ayudas': 'Kelluen',
+  'lo ayudo': 'Kellufiñ',
+  'te escucho': 'Allkütueyu',
+  'me escuchas': 'Allkütuen',
+  'te respeto': 'Yameyu',
+  'me respetas': 'Yamen',
+  'soy mapuche': 'Mapuchengen',
+  'eres mapuche': 'Mapuchengemi',
+  'es mapuche': 'Mapuche Ngey',
+  'somos mapuche': 'Mapuchengeiñ',
+
     'ni uno': 'kiñe no rume',
   'ni una': 'kiñe no rume',
   'ningun': 'kiñe no rume',
@@ -59,6 +76,14 @@ const FRASES_IDIOMA_ES_MAPU = {
 };
 
 const CONECTORES_ES_MAPU = {
+  mas: 'doy',
+es: '__copula_3s__',
+esta: '__copula_3s__',
+soy: '__copula_1s__',
+estoy: '__copula_1s__',
+eres: '__copula_2s__',
+estas: '__copula_2s__',
+
   // Identificadores internos de locuciones preprocesadas
   iney: 'iney',
   pingey: 'pingey',
@@ -1087,6 +1112,40 @@ export default function Traductor({ items = [] }) {
         if (habitualPendiente) {
           salidaPalabras.push({ texto: 'rumel', rol: 'adv' });
           habitualPendiente = false;
+        }
+
+                // Predicado no verbal: "es/está/soy/eres + adjetivo" -> verbalización directa (-y / -n / -ymi)
+        if (['es', 'esta', 'soy', 'estoy', 'eres', 'estas'].includes(limpio) && ADJETIVOS_ES_MAPU[sigNorm]) {
+          const adjBase = ADJETIVOS_ES_MAPU[sigNorm].split('/')[0].trim();
+          const consAdj = /[bcdfghjklmnñpqrstvwxyz]$/i.test(adjBase);
+          const sufPers =
+            limpio === 'soy' || limpio === 'estoy'
+              ? consAdj ? 'ün' : 'n'
+              : limpio === 'eres' || limpio === 'estas'
+              ? consAdj ? 'imi' : 'ymi'
+              : consAdj ? 'i' : 'y';
+          const predicadoVerbal = `${adjBase}${sufPers}`;
+          salidaPalabras.push({ texto: predicadoVerbal, rol: 'verbo' });
+          desglose.push({
+            origen: `${tok} ${tokens[idxTok + 1]}`,
+            destino: predicadoVerbal,
+            nota: 'Predicado verbalizado (sin cópula suelta)',
+          });
+          // Marca el siguiente token para omitirlo en la iteración siguiente
+          tokens[idxTok + 1] = '';
+          return;
+        }
+
+        // Comparativo: "más [adjetivo] que [sustantivo]" -> "doy [adjetivo] [sustantivo] mew"
+        if (limpio === 'mas' && ADJETIVOS_ES_MAPU[sigNorm]) {
+          salidaPalabras.push({ texto: 'doy', rol: 'adv' });
+          desglose.push({ origen: tok, destino: 'doy', nota: 'Comparativo de superioridad' });
+          return;
+        }
+        if (limpio === 'que' && salidaPalabras.some((p) => p.texto === 'doy')) {
+          salidaPalabras.push({ texto: 'mew', rol: 'conector' });
+          desglose.push({ origen: tok, destino: 'mew', nota: 'Marca de comparación (se pospone)' });
+          return;
         }
 
         if (ADJETIVOS_ES_MAPU[limpio]) {

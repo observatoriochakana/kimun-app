@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import ConstructorNominal from './ConstructorNominal';
 import PracticaInteraccion from './PracticaInteraccion';
+import CazaErrores from './CazaErrores';
+
 import {
   ArrowRightLeft,
   Volume2,
@@ -175,8 +177,10 @@ export default function RelacionesGramaticales() {
         </div>
       </section>
 
-      <PracticaInteraccion />
-      <ConstructorNominal />
-    </div>
+   <PracticaInteraccion />
+   <ConstructorNominal />
+   <CazaErrores />
+ </div>
+
   );
 }
