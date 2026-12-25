@@ -15,8 +15,8 @@ import { PARTICULAS } from '../data/morfologia';
 import { construirPalabraMapudungun } from '../utils/motorMorfologico';
 
 const ARTICULOS_IGNORAR = new Set([
-  'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas',
-  'de', 'del', 'a', 'que', 'es', 'son', 'se', 'lo', 'le',
+  'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 
+  'del', 'a', 'que', 'es', 'son', 'se', 'lo', 'le',
 ]);
 
 const FRASES_IDIOMA_ES_MAPU = {
@@ -909,6 +909,7 @@ export default function Traductor({ items = [] }) {
       const preProcesado = crudo
         .replace(/c[oó]mo\s+se\s+llaman/gi, 'iney pingeyngün')
         .replace(/c[oó]mo\s+se\s+llama/gi, 'iney pingey')
+        .replace(/no\s+hay/gi, 'ngelay')
         .replace(/por\s+favor/gi, 'fürenen')
         .replace(/buen\s+d[ií]a/gi, 'küme antü')
         .replace(/buenos\s+d[ií]as/gi, 'mari mari')
@@ -921,10 +922,37 @@ export default function Traductor({ items = [] }) {
       let negacionPendiente = false;
       let habitualPendiente = false;
       let condicionalPendiente = false;
+      let perifrasisPendiente = null;
+      let persPerifrasis = '1s';
 
-      tokens.forEach((tok) => {
+      const CATEGORIAS_ANIMADAS = new Set([
+        'Familia',
+        'Animales',
+        'Personas',
+        'Parentesco',
+        'Fauna',
+      ]);
+      const PALABRAS_ANIMADAS = new Set([
+        'che', 'domo', 'wentru', 'pichiche', 'pichikeche', 'weche', 'fücha', 'kuse',
+        'chaw', 'ñuke', 'peñi', 'lamngen', 'ñawe', 'fotüm', 'wenüy', 'kimelfe', 'machi', 'lonko',
+        'trewa', 'kawellu', 'mansun', 'waka', 'ufisa', 'kanchu', 'achawall', 'üñüm', 'challwa', 'pangui', 'ngürü',
+      ]);
+
+      tokens.forEach((tok, idxTok) => {
         const limpio = normalizar(tok);
         if (!limpio) return;
+
+        if (limpio === 'ngelay') {
+          salidaPalabras.push({ texto: 'ngelay', rol: 'verbo' });
+          desglose.push({ origen: 'no hay', destino: 'ngelay', nota: 'Existencia negativa' });
+          return;
+        }
+
+        if (limpio === 'de') {
+          salidaPalabras.push({ texto: 'ñi', rol: 'genitivo' });
+          desglose.push({ origen: tok, destino: 'ñi', nota: 'Posesivo de 3ª pers. (invierte poseedor)' });
+          return;
+        }
 
         if (limpio === 'si') {
           condicionalPendiente = true;
@@ -948,11 +976,70 @@ export default function Traductor({ items = [] }) {
           return;
         }
 
+        const sigNorm = tokens[idxTok + 1] ? normalizar(tokens[idxTok + 1]) : '';
+        const sig2Norm = tokens[idxTok + 2] ? normalizar(tokens[idxTok + 2]) : '';
+        const esInfinitivo = (w) => /^[a-z]+(ar|er|ir)$/.test(w) && w.length >= 4;
+
+        if (['voy', 'vas', 'va', 'vamos', 'van'].includes(limpio) && sigNorm === 'a' && esInfinitivo(sig2Norm)) {
+          const mapaPersIr = { voy: '1s', vas: '2s', va: '3s', vamos: '1p', van: '3p' };
+          perifrasisPendiente = 'fut_ir';
+          persPerifrasis = mapaPersIr[limpio];
+          desglose.push({ origen: `${tok} a`, destino: '-a- (futuro)', nota: 'Perífrasis de futuro inmediato' });
+          return;
+        }
+        if (limpio === 'a' && perifrasisPendiente === 'fut_ir') {
+          return;
+        }
+
+        if (['quiero', 'quieres', 'quiere', 'queremos', 'quieren'].includes(limpio) && esInfinitivo(sigNorm)) {
+          const mapaPersQuerer = { quiero: '1s', quieres: '2s', quiere: '3s', queremos: '1p', quieren: '3p' };
+          perifrasisPendiente = 'kupa';
+          persPerifrasis = mapaPersQuerer[limpio];
+          desglose.push({ origen: tok, destino: 'küpa', nota: 'Partícula desiderativa (querer)' });
+          return;
+        }
+
+        if (['puedo', 'puedes', 'puede', 'podemos', 'pueden'].includes(limpio) && esInfinitivo(sigNorm)) {
+          const mapaPersPoder = { puedo: '1s', puedes: '2s', puede: '3s', podemos: '1p', pueden: '3p' };
+          perifrasisPendiente = 'pepi';
+          persPerifrasis = mapaPersPoder[limpio];
+          desglose.push({ origen: tok, destino: 'pepi', nota: 'Partícula potencial (poder)' });
+          return;
+        }
+        if (perifrasisPendiente && esInfinitivo(limpio)) {
+          const baseInf = limpio.slice(0, -2);
+          const infoVerboInf = indiceVerbosEsMapu.get(baseInf);
+          if (infoVerboInf) {
+            if (perifrasisPendiente === 'fut_ir') {
+              const formaFut = ensamblarConMotorMorfologico(infoVerboInf.raiz, {
+                tiempo: 'fut',
+                pers: persPerifrasis,
+                negado: negacionPendiente,
+              });
+              salidaPalabras.push({ texto: formaFut, rol: 'verbo' });
+              desglose.push({ origen: tok, destino: formaFut, nota: `Futuro (-a-) de ${infoVerboInf.infEs}` });
+            } else {
+              const partPre = perifrasisPendiente === 'kupa' ? 'küpa' : 'pepi';
+              const formaPres = ensamblarConMotorMorfologico(infoVerboInf.raiz, {
+                tiempo: 'pres',
+                pers: persPerifrasis,
+                negado: negacionPendiente,
+              });
+              salidaPalabras.push({ texto: `${partPre} ${formaPres}`, rol: 'verbo' });
+              desglose.push({ origen: tok, destino: `${partPre} ${formaPres}`, nota: `Perífrasis con ${partPre}` });
+            }
+            perifrasisPendiente = null;
+            negacionPendiente = false;
+            return;
+          }
+          perifrasisPendiente = null;
+        }
+
         if (/^\d+$/.test(limpio)) {
           const n = Number(limpio);
           if (n >= 1 && n <= 9999) {
             const numMapu = numeroAMapudungun(n).toLowerCase();
-            salidaPalabras.push(numMapu);
+            salidaPalabras.push({ texto: numMapu, rol: 'num' });
             desglose.push({ origen: tok, destino: numMapu, nota: 'Número' });
             return;
           }
@@ -975,7 +1062,7 @@ export default function Traductor({ items = [] }) {
             cond: 'condicional (-afuy-)',
             hip: 'hipotético (-fuli-)',
           };
-          salidaPalabras.push(formaMorf);
+          salidaPalabras.push({ texto: formaMorf, rol: 'verbo' });
           desglose.push({
             origen: tok,
             destino: formaMorf,
@@ -994,16 +1081,16 @@ export default function Traductor({ items = [] }) {
         }
 
         if (negacionPendiente) {
-          salidaPalabras.push('müngelay');
+          salidaPalabras.push({ texto: 'müngelay', rol: 'verbo' });
           negacionPendiente = false;
         }
         if (habitualPendiente) {
-          salidaPalabras.push('rumel');
+          salidaPalabras.push({ texto: 'rumel', rol: 'adv' });
           habitualPendiente = false;
         }
 
-                if (ADJETIVOS_ES_MAPU[limpio]) {
-          salidaPalabras.push({ texto: ADJETIVOS_ES_MAPU[limpio], esAdj: true });
+        if (ADJETIVOS_ES_MAPU[limpio]) {
+          salidaPalabras.push({ texto: ADJETIVOS_ES_MAPU[limpio], rol: 'adj' });
           desglose.push({
             origen: tok,
             destino: ADJETIVOS_ES_MAPU[limpio],
@@ -1013,7 +1100,12 @@ export default function Traductor({ items = [] }) {
         }
 
         if (CONECTORES_ES_MAPU[limpio]) {
-          salidaPalabras.push(CONECTORES_ES_MAPU[limpio]);
+          const esPos = ['tañi', 'tami', 'taiñ', 'tamün'].includes(CONECTORES_ES_MAPU[limpio]);
+          const esDem = ['tüfa / tüfachi', 'tüfey / feychi', 'tiyechi'].includes(CONECTORES_ES_MAPU[limpio]);
+          salidaPalabras.push({
+            texto: CONECTORES_ES_MAPU[limpio],
+            rol: esPos ? 'pos' : esDem ? 'dem' : 'conector',
+          });
           desglose.push({ origen: tok, destino: CONECTORES_ES_MAPU[limpio], nota: 'Partícula / Pronombre' });
           return;
         }
@@ -1039,16 +1131,20 @@ export default function Traductor({ items = [] }) {
 
         if (encontrada) {
           const baseMapu = encontrada.mapudungun.toLowerCase();
-          const palabraMapu = esPlural ? `pu ${baseMapu}` : baseMapu;
-          salidaPalabras.push(palabraMapu);
+          const esAnimado =
+            CATEGORIAS_ANIMADAS.has(encontrada.categoria) || PALABRAS_ANIMADAS.has(baseMapu);
+          const palabraMapu = esPlural && esAnimado ? `pu ${baseMapu}` : baseMapu;
+          salidaPalabras.push({ texto: palabraMapu, rol: 'sust' });
           desglose.push({
             origen: tok,
             destino: palabraMapu,
-            nota: `${encontrada.categoria} (${encontrada.espanol})`,
+            nota: `${encontrada.categoria} (${encontrada.espanol})${
+              esPlural && !esAnimado ? ' · inanimado sin pu' : ''
+            }`,
           });
         } else {
           const limpiaIntacta = tok.replace(/[¿?¡!]/g, '');
-          salidaPalabras.push(limpiaIntacta);
+          salidaPalabras.push({ texto: limpiaIntacta, rol: 'sust' });
           desglose.push({
             origen: tok,
             destino: limpiaIntacta,
@@ -1056,36 +1152,55 @@ export default function Traductor({ items = [] }) {
           });
         }
       });
+      if (negacionPendiente) salidaPalabras.push({ texto: 'müngelay', rol: 'verbo' });
+      if (habitualPendiente) salidaPalabras.push({ texto: 'rumel', rol: 'adv' });
+      if (condicionalPendiente) salidaPalabras.push({ texto: 'may', rol: 'conector' });
 
-      if (negacionPendiente) salidaPalabras.push('müngelay');
-      if (habitualPendiente) salidaPalabras.push('rumel');
-      if (condicionalPendiente) salidaPalabras.push('may');
-
-      // Normaliza elementos a { texto, esAdj }
       const itemsOrden = salidaPalabras.map((el) =>
-        typeof el === 'string' ? { texto: el, esAdj: false } : el
+        typeof el === 'string' ? { texto: el, rol: 'conector' } : el
       );
 
-      // En mapudungun el adjetivo va ANTES del sustantivo ("trewa" + "wenüy" -> "wenüy trewa")
       for (let i = 1; i < itemsOrden.length; i++) {
-        if (itemsOrden[i].esAdj && !itemsOrden[i - 1].esAdj) {
+        if (itemsOrden[i].rol === 'adj' && itemsOrden[i - 1].rol === 'sust') {
           const temp = itemsOrden[i - 1];
           itemsOrden[i - 1] = itemsOrden[i];
           itemsOrden[i] = temp;
         }
       }
 
-      const soloTextos = itemsOrden.map((el) => el.texto);
+      const conGenitivo = new Array();
+      for (let i = 0; i < itemsOrden.length; i++) {
+        if (
+          i + 2 < itemsOrden.length &&
+          itemsOrden[i].rol === 'sust' &&
+          itemsOrden[i + 1].rol === 'genitivo'
+        ) {
+          const poseido = itemsOrden[i];
+          if (itemsOrden[i + 2].rol === 'pos' && i + 3 < itemsOrden.length) {
+            conGenitivo.push(itemsOrden[i + 2].texto);
+            conGenitivo.push(itemsOrden[i + 3].texto);
+            conGenitivo.push('ñi');
+            conGenitivo.push(poseido.texto);
+            i += 3;
+          } else {
+            conGenitivo.push(itemsOrden[i + 2].texto);
+            conGenitivo.push('ñi');
+            conGenitivo.push(poseido.texto);
+            i += 2;
+          }
+        } else if (itemsOrden[i].rol !== 'genitivo') {
+          conGenitivo.push(itemsOrden[i].texto);
+        }
+      }
 
-      // Reordena posposición "mew" ("en X" -> "X mew" y "en mi/tu X" -> "tañi/tami X mew")
       const reordenadas = new Array();
-      for (let i = 0; i < soloTextos.length; i++) {
-        if (soloTextos[i] === 'mew' && i + 1 < soloTextos.length) {
-          const siguiente = soloTextos[i + 1];
-          const esPosesivo = ['tañi', 'tami', 'taiñ'].includes(siguiente);
-          if (esPosesivo && i + 2 < soloTextos.length) {
+      for (let i = 0; i < conGenitivo.length; i++) {
+        if (conGenitivo[i] === 'mew' && i + 1 < conGenitivo.length) {
+          const siguiente = conGenitivo[i + 1];
+          const esPosesivo = ['tañi', 'tami', 'taiñ', 'tamün'].includes(siguiente);
+          if (esPosesivo && i + 2 < conGenitivo.length) {
             reordenadas.push(siguiente);
-            reordenadas.push(soloTextos[i + 2]);
+            reordenadas.push(conGenitivo[i + 2]);
             reordenadas.push('mew');
             i += 2;
           } else {
@@ -1094,10 +1209,9 @@ export default function Traductor({ items = [] }) {
             i++;
           }
         } else {
-          reordenadas.push(soloTextos[i]);
+          reordenadas.push(conGenitivo[i]);
         }
       }
-
 
       const fraseLimpia = reordenadas
         .join(' ')
