@@ -1188,12 +1188,29 @@ export default function Traductor({ items = [] }) {
           return;
         }
 
+        // Detectar adverbios terminados en "-mente" (ej. "lentamente" -> "lento" -> "ñochikechi")
+        if (limpio.endsWith('mente') && limpio.length > 6) {
+          const baseAdv = limpio.slice(0, -5).replace(/a$/, 'o');
+          const adjEncontrado = ADJETIVOS_ES_MAPU[baseAdv] || ADJETIVOS_ES_MAPU[limpio.slice(0, -5)];
+          if (adjEncontrado) {
+            const raizAdv = adjEncontrado.split('/')[0].trim();
+            const formaKechi = raizAdv.endsWith('kechi') ? raizAdv : `${raizAdv}kechi`;
+            salidaPalabras.push({ texto: formaKechi, rol: 'adv_modo' });
+            desglose.push({
+              origen: tok,
+              destino: formaKechi,
+              nota: 'Adverbio de modo (-kechi, antecede al verbo)',
+            });
+            return;
+          }
+        }
+
         if (ADJETIVOS_ES_MAPU[limpio]) {
           salidaPalabras.push({ texto: ADJETIVOS_ES_MAPU[limpio], rol: 'adj' });
           desglose.push({
             origen: tok,
             destino: ADJETIVOS_ES_MAPU[limpio],
-            nota: 'Adjetivo (antecede al sustantivo)',
+            nota: 'Adjetivo / Modificador',
           });
           return;
         }
@@ -1259,6 +1276,34 @@ export default function Traductor({ items = [] }) {
         typeof el === 'string' ? { texto: el, rol: 'conector' } : el
       );
 
+      // 1A. Adverbios de modo (-kechi) o adjetivos después de un verbo van ANTES del verbo
+      for (let i = 1; i < itemsOrden.length; i++) {
+        const actual = itemsOrden[i];
+        const anterior = itemsOrden[i - 1];
+        const siguiente = itemsOrden[i + 1];
+
+        if (actual.rol === 'adv_modo' && anterior.rol === 'verbo') {
+          itemsOrden[i - 1] = actual;
+          itemsOrden[i] = anterior;
+          continue;
+        }
+
+        if (actual.rol === 'adj' && anterior.rol === 'verbo' && (!siguiente || siguiente.rol !== 'sust')) {
+          const base = actual.texto.split('/')[0].trim();
+          const formaAdv =
+            base === 'kümele'
+              ? 'küme'
+              : base === 'wedalküle'
+              ? 'weda'
+              : base.endsWith('kechi')
+              ? base
+              : `${base}kechi`;
+          itemsOrden[i - 1] = { texto: formaAdv, rol: 'adv_modo' };
+          itemsOrden[i] = anterior;
+        }
+      }
+
+      // 1B. Regla de Frase Nominal estricta: Adjetivo antes del Sustantivo
       for (let i = 1; i < itemsOrden.length; i++) {
         if (itemsOrden[i].rol === 'adj' && itemsOrden[i - 1].rol === 'sust') {
           const temp = itemsOrden[i - 1];
