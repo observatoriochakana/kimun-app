@@ -58,6 +58,20 @@ const FRASES_IDIOMA_ES_MAPU = {
   'por la manana': 'liwen',
 };
 const CONECTORES_ES_MAPU = {
+    como: 'chum',
+  cuanta: 'tunten',
+  cuantas: 'tunten',
+  sabado: 'kayukon antü',
+  domingo: 'küyen antü',
+  lunes: 'kiñekon antü',
+  martes: 'epukon antü',
+  miercoles: 'külakon antü',
+  jueves: 'melikon antü',
+  viernes: 'kechukon antü',
+  casamiento: 'ngapitun',
+  boda: 'ngapitun',
+  jardin: 'rayenwe / tukukanwe',
+
   ningun: 'kiñe no rume',
   ninguno: 'kiñe no rume',
   ninguna: 'kiñe no rume',
@@ -119,6 +133,11 @@ const CONECTORES_ES_MAPU = {
 };
 
 const ADJETIVOS_ES_MAPU = {
+    seco: 'angkün',
+  seca: 'angkün',
+  secos: 'angkün',
+  secas: 'angkün',
+
   amistoso: 'wenüy / küme',
   amistosa: 'wenüy / küme',
   amistosos: 'wenüy / küme',
@@ -337,14 +356,14 @@ function ensamblarConMotorMorfologico(
     if (pCond) particulas.push(pCond);
   }
 
-  const mapaPersonaId = {
-    '1s': 'n_1s',
-    '2s': 'ymi_2s',
-    '3s': 'y_3s',
-    '1p': 'in_1p',
-    '3p': 'yngun_3p',
+  const mapaPersonaForma = {
+    '1s': 'n',
+    '2s': 'ymi',
+    '3s': 'y',
+    '1p': 'yiñ',
+    '3p': 'yngün',
   };
-  const pPers = PARTICULAS.find((p) => p.id === mapaPersonaId[pers]);
+  const pPers = PARTICULAS.find((p) => p.forma === mapaPersonaForma[pers]);
   if (pPers) particulas.push(pPers);
 
   const ordenadas = [...particulas].sort((a, b) => a.orden - b.orden);
@@ -560,10 +579,13 @@ export default function Traductor({ items = [] }) {
       }
 
       const preProcesado = crudo
+        .replace(/c[oó]mo\s+se\s+llaman/gi, 'iney pingeyngün')
+        .replace(/c[oó]mo\s+se\s+llama/gi, 'iney pingey')
         .replace(/por\s+favor/gi, 'fürenen')
         .replace(/buen\s+d[ií]a/gi, 'küme antü')
         .replace(/buenos\s+d[ií]as/gi, 'mari mari')
         .replace(/por\s+la\s+ma[ñn]ana/gi, 'liwen');
+
       const tokens = preProcesado.split(/\s+/);
       const desglose = new Array();
       const salidaPalabras = new Array();
