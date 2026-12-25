@@ -20,6 +20,18 @@ const ARTICULOS_IGNORAR = new Set([
 ]);
 
 const FRASES_IDIOMA_ES_MAPU = {
+    'a que hora te vas': '¿Tunten antü mew amuaymi am? / ¿Chümüll amuaymi am?',
+  'a que hora': '¿Tunten antü mew am?',
+  'es asi': '¿Feley am? / Feley',
+  'no es asi': 'Felelay',
+  'de que manera': '¿Chumngechi am?',
+  'se ven bien todos juntos': 'Küme adküleyngün kom trawülelu',
+  'se ven bien': 'Küme adküleyngün',
+  'todos juntos': 'kom trawülelu / kom kiñewkülelu',
+  'hasta que nos veamos de nuevo': 'Pewkallal ka wiño / Wüla pewaiñ ka wiño',
+  'nos veamos de nuevo': 'Pewaiñ ka wiño',
+  'de nuevo': 'ka wiño / ka rupa',
+
     'mas o menos': 'Felekan / Felekay / Felen felen',
   'estoy mas o menos': 'Felekan',
   'esta mas o menos': 'Felekay',
@@ -93,6 +105,12 @@ const FRASES_IDIOMA_ES_MAPU = {
 };
 
 const CONECTORES_ES_MAPU = {
+    micro: 'mikro',
+  bus: 'bus',
+  manera: 'chumngechi',
+  juntos: 'trawülelu / kiñewkülelu',
+  juntas: 'trawülelu / kiñewkülelu',
+
   mas: 'doy',
 es: '__copula_3s__',
 esta: '__copula_3s__',
@@ -301,6 +319,11 @@ estas: '__copula_2s__',
 };
 
 const ADJETIVOS_ES_MAPU = {
+    ultimo: 'inan',
+  ultima: 'inan',
+  ultimos: 'inanke',
+  ultimas: 'inanke',
+
     regular: 'felekay',
   regulares: 'felekay',
   bien: 'kümele',
@@ -654,7 +677,6 @@ const RAICES_ES_IRREGULARES = {
   tenias: { raiz: 'nie', pers: '2s', tiempo: 'pas', inf: 'tener' },
   tuve: { raiz: 'nie', pers: '1s', tiempo: 'pas', inf: 'tener' },
   tuviste: { raiz: 'nie', pers: '2s', tiempo: 'pas', inf: 'tener' },
-  se: { raiz: 'kim', pers: '1s', tiempo: 'pres', inf: 'saber' },
   sabes: { raiz: 'kim', pers: '2s', tiempo: 'pres', inf: 'saber' },
   sabe: { raiz: 'kim', pers: '3s', tiempo: 'pres', inf: 'saber' },
   sabemos: { raiz: 'kim', pers: '1p', tiempo: 'pres', inf: 'saber' },
@@ -954,6 +976,10 @@ export default function Traductor({ items = [] }) {
       }
 
       const preProcesado = crudo
+        .replace(/a\s+qu[eé]\s+hora/gi, 'tunten antü mew')
+        .replace(/de\s+qu[eé]\s+manera/gi, 'chumngechi')
+        .replace(/de\s+nuevo/gi, 'ka wiño')
+        .replace(/todos\s+juntos/gi, 'kom trawülelu')
         .replace(/c[oó]mo\s+se\s+llaman/gi, 'iney pingeyngün')
         .replace(/c[oó]mo\s+se\s+llama/gi, 'iney pingey')
         .replace(/no\s+hay/gi, 'ngelay')
@@ -1020,6 +1046,16 @@ export default function Traductor({ items = [] }) {
         if (limpio === 'siempre') {
           habitualPendiente = true;
           desglose.push({ origen: tok, destino: '-ke- (sufijo verbal)', nota: 'Aspecto habitual' });
+          return;
+        }
+
+                // Pronombres reflexivos/recíprocos átonos antes de un verbo ("te vas", "se ven", "nos vemos")
+        if (['me', 'te', 'se', 'nos'].includes(limpio) && sigNorm && analizarVerboEs(sigNorm)) {
+          desglose.push({
+            origen: tok,
+            destino: '(reflexivo/recíproco)',
+            nota: 'Implícito en la conjugación verbal',
+          });
           return;
         }
 
