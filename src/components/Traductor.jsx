@@ -20,6 +20,15 @@ const ARTICULOS_IGNORAR = new Set([
 ]);
 
 const FRASES_IDIOMA_ES_MAPU = {
+    'nos vemos': 'Pewayiñ / Pewkallal',
+  'nos queremos': 'Ayüwiyiñ',
+  'nos ayudamos': 'Kelluwiyiñ',
+  'nos conocemos': 'Kimwiyiñ',
+  'me lavo': 'Küchawün',
+  'te lavas': 'Küchawimi',
+  'se lava': 'Küchawi',
+  'me visto': 'Takuluwün',
+
     'te veo': 'Peeyu',
   'me ves': 'Peen',
   'me vio': 'Peenew',
@@ -1114,7 +1123,7 @@ export default function Traductor({ items = [] }) {
           habitualPendiente = false;
         }
 
-                // Predicado no verbal: "es/está/soy/eres + adjetivo" -> verbalización directa (-y / -n / -ymi)
+        // Predicado no verbal: "es/está/soy/eres + adjetivo" -> verbalización directa (-y / -n / -ymi)
         if (['es', 'esta', 'soy', 'estoy', 'eres', 'estas'].includes(limpio) && ADJETIVOS_ES_MAPU[sigNorm]) {
           const adjBase = ADJETIVOS_ES_MAPU[sigNorm].split('/')[0].trim();
           const consAdj = /[bcdfghjklmnñpqrstvwxyz]$/i.test(adjBase);
@@ -1134,6 +1143,24 @@ export default function Traductor({ items = [] }) {
           // Marca el siguiente token para omitirlo en la iteración siguiente
           tokens[idxTok + 1] = '';
           return;
+        }
+
+                // Predicado nominal: "es/soy/eres + sustantivo" -> verbalizador "-nge-" (ej. "es hombre" -> "wentrungey")
+        if (['es', 'soy', 'eres'].includes(limpio) && sigNorm && !ADJETIVOS_ES_MAPU[sigNorm]) {
+          const sustEncontrado = buscarEnDiccionarioEs(sigNorm);
+          if (sustEncontrado) {
+            const baseSust = sustEncontrado.mapudungun.toLowerCase();
+            const sufNge = limpio === 'soy' ? 'ngen' : limpio === 'eres' ? 'ngemi' : 'ngey';
+            const verbalizado = `${baseSust}${sufNge}`;
+            salidaPalabras.push({ texto: verbalizado, rol: 'verbo' });
+            desglose.push({
+              origen: `${tok} ${tokens[idxTok + 1]}`,
+              destino: verbalizado,
+              nota: 'Sustantivo verbalizado con -nge-',
+            });
+            tokens[idxTok + 1] = '';
+            return;
+          }
         }
 
         // Comparativo: "más [adjetivo] que [sustantivo]" -> "doy [adjetivo] [sustantivo] mew"

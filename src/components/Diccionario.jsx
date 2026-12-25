@@ -15,6 +15,8 @@ import {
   CheckCircle2,
   Printer,
   FileCheck,
+  Sun,
+  Info,
 } from 'lucide-react';
 
 import { DICCIONARIO_ITEMS, CATEGORIAS_DICCIONARIO } from '../utils/diccionarioData';
@@ -23,6 +25,40 @@ import { notificarCambioPuntos } from '../utils/gamificacion';
 import { imprimirGuiaVocabulario } from '../utils/generadorGuiasPdf';
 
 const STORAGE_KEY = 'kimun_diccionario_v2';
+
+function normalizarGrafemario(texto) {
+  return String(texto || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/tx/g, 'tr')
+    .replace(/v/g, 'u')
+    .replace(/lh/g, 'l')
+    .replace(/nh/g, 'n')
+    .replace(/sh/g, 's')
+    .replace(/qu/g, 'k')
+    .replace(/c(?=[aou])/g, 'k')
+    .replace(/g(?=[aou])/g, 'ng');
+}
+
+const FALSOS_AMIGOS_MAPU = [
+  {
+    par: 'Wüle vs. Liwen',
+    explicacion: '«Wüle» significa mañana (el día siguiente), mientras que «Liwen» significa la mañana (horas tempranas del día).',
+  },
+  {
+    par: 'Peñi vs. Lamngen',
+    explicacion: '«Peñi» lo usa un hombre hacia otro hombre; «Lamngen» lo usa una mujer hacia cualquier hermano/a y un hombre hacia una mujer.',
+  },
+  {
+    par: 'May vs. -li (Si / Sí)',
+    explicacion: '«May» significa «sí» (afirmación). Para decir «si voy» (condicional), se fusiona «-li» al verbo: «Amuli».',
+  },
+  {
+    par: 'Plural «pu»',
+    explicacion: '«Pu» pluraliza seres animados (pu che, pu trewa). Objetos o plantas (ruka, kura, rayen) no llevan «pu».',
+  },
+];
 
 export default function Diccionario({ onCambiarItems, desbloqueada = true, onPedirAcceso }) {
   const [items, setItems] = useState(() => {
@@ -59,6 +95,18 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
   });
 
   const [grabandoAudio, setGrabandoAudio] = useState(false);
+  const [mostrarFalsosAmigos, setMostrarFalsosAmigos] = useState(false);
+
+const palabraDelDia = useMemo(() => {
+  const candidatas = items.filter(
+    (it) => it && it.mapudungun && it.espanol && it.ejemplo && it.mapudungun.length <= 22
+  );
+  if (candidatas.length === 0) return null;
+  const hoy = new Date();
+  const semilla = hoy.getFullYear() * 1000 + hoy.getMonth() * 32 + hoy.getDate();
+  return candidatas[semilla % candidatas.length];
+}, [items]);
+
   const [mediaRecorderRef, setMediaRecorderRef] = useState(null);
 
   useEffect(() => {
@@ -190,11 +238,19 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
       }
 
       const texto = busqueda.toLowerCase();
+      const textoGraf = normalizarGrafemario(busqueda);
+      const mapuNorm = String(item.mapudungun || '').toLowerCase();
+      const mapuGraf = normalizarGrafemario(item.mapudungun);
+      const espNorm = String(item.espanol || '').toLowerCase();
+      const ejNorm = String(item.ejemplo || '').toLowerCase();
+
       const coincideTexto =
-        String(item.mapudungun || '').toLowerCase().includes(texto) ||
-        String(item.espanol || '').toLowerCase().includes(texto) ||
-        String(item.ejemplo || '').toLowerCase().includes(texto);
+        mapuNorm.includes(texto) ||
+        (textoGraf.length >= 2 && mapuGraf.includes(textoGraf)) ||
+        espNorm.includes(texto) ||
+        ejNorm.includes(texto);
       return coincideCategoria && coincideTexto;
+
     });
   }, [items, categoriaActiva, busqueda, numeralesFiltrados]);
 
@@ -323,6 +379,63 @@ export default function Diccionario({ onCambiarItems, desbloqueada = true, onPed
           className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
         />
       </div>
+
+      {!busqueda.trim() && palabraDelDia && (
+        <div className="rounded-xl bg-gradient-to-r from-emerald-950/70 via-slate-950/90 to-amber-950/40 border border-emerald-500/30 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+              <Sun className="w-3.5 h-3.5" />
+              <span>Palabra del Día · {palabraDelDia.categoria}</span>
+            </div>
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-base sm:text-lg font-extrabold text-white">
+                {palabraDelDia.mapudungun}
+              </span>
+              <span className="text-xs sm:text-sm text-emerald-300 font-semibold">
+                — {palabraDelDia.espanol}
+              </span>
+            </div>
+            {palabraDelDia.ejemplo && (
+              <p className="text-xs text-slate-400 italic">“{palabraDelDia.ejemplo}”</p>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => alternarAprendida(palabraDelDia.id)}
+              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                aprendidas.includes(palabraDelDia.id)
+                  ? 'bg-emerald-600/25 border-emerald-500/50 text-emerald-300'
+                  : 'bg-slate-900 hover:bg-emerald-600 border-slate-700 text-slate-200 hover:text-white'
+              }`}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>{aprendidas.includes(palabraDelDia.id) ? 'Aprendida (+1)' : 'Aprender (+1)'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMostrarFalsosAmigos((prev) => !prev)}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 text-xs font-semibold transition"
+            >
+              <Info className="w-3.5 h-3.5" />
+              <span>{mostrarFalsosAmigos ? 'Ocultar notas' : 'Notas de uso'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {mostrarFalsosAmigos && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-xl bg-slate-950/90 border border-sky-500/30 text-xs">
+          {FALSOS_AMIGOS_MAPU.map((item, idx) => (
+            <div key={idx} className="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 space-y-1">
+              <div className="font-bold text-amber-300">{item.par}</div>
+              <p className="text-slate-300 leading-snug">{item.explicacion}</p>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="sm:hidden">
         <button
